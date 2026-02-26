@@ -20,7 +20,7 @@ const Hero = () => {
   return (
     <section
       ref={containerRef}
-      className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20"
+      className="relative min-h-screen flex items-center justify-center overflow-hidden pt-24"
       data-testid="hero-section"
     >
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-violet-900/20 via-background to-background" />
@@ -92,9 +92,9 @@ const Hero = () => {
             <div className="relative">
               <div className="absolute inset-0 bg-gradient-to-r from-violet-600/30 to-cyan-500/30 rounded-[3rem] blur-3xl" />
               <img
-                src="https://customer-assets.emergentagent.com/job_b71670ac-0ade-4f7b-a046-559285c59ee6/artifacts/27zmyg5p_1330a7d3-c408-4f90-b32a-36c5c3279b85.png"
-                alt="Mockup móvil"
-                className="relative z-10 w-full max-w-md mx-auto drop-shadow-2xl"
+                src="https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/2ide6ooo_servicios%20%288%29.gif"
+                alt="Mockup marketing digital"
+                className="relative z-10 w-full max-w-2xl mx-auto drop-shadow-2xl rounded-3xl"
                 data-testid="hero-mockup-image"
               />
             </div>
