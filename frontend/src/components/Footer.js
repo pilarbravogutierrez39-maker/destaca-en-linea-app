@@ -1,5 +1,6 @@
 import { Mail, Phone, Instagram, Facebook } from 'lucide-react';
 import { SiTiktok } from 'react-icons/si';
+import { Link } from 'react-router-dom';
 
 const Footer = () => {
   return (
@@ -8,9 +9,9 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
           <div className="col-span-1 md:col-span-2">
             <img
-              src="https://customer-assets.emergentagent.com/job_b71670ac-0ade-4f7b-a046-559285c59ee6/artifacts/h5nca7nc_Dise%C3%B1o%20sin%20t%C3%ADtulo%20%2810%29.png"
+              src="https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/eh1zwfhm_Dise%C3%B1o%20sin%20t%C3%ADtulo%20%2841%29.png"
               alt="Destaca en Línea"
-              className="h-16 w-auto mb-6"
+              className="h-20 w-auto mb-6"
               data-testid="footer-logo"
             />
             <p className="text-slate-400 leading-relaxed mb-6 max-w-md">
@@ -21,28 +22,28 @@ const Footer = () => {
                 href="https://www.instagram.com/destacaenlinea_/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 rounded-full bg-slate-900 hover:bg-gradient-to-r hover:from-violet-600 hover:to-fuchsia-600 flex items-center justify-center transition-all duration-300 hover:-translate-y-1"
+                className="w-10 h-10 rounded-full bg-white hover:bg-gradient-to-r hover:from-violet-600 hover:to-fuchsia-600 flex items-center justify-center transition-all duration-300 hover:-translate-y-1"
                 data-testid="footer-instagram-link"
               >
-                <Instagram size={20} />
+                <Instagram size={20} className="text-slate-900 hover:text-white" />
               </a>
               <a
                 href="https://www.facebook.com/destacaenlinea"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 rounded-full bg-slate-900 hover:bg-gradient-to-r hover:from-violet-600 hover:to-fuchsia-600 flex items-center justify-center transition-all duration-300 hover:-translate-y-1"
+                className="w-10 h-10 rounded-full bg-white hover:bg-gradient-to-r hover:from-violet-600 hover:to-fuchsia-600 flex items-center justify-center transition-all duration-300 hover:-translate-y-1"
                 data-testid="footer-facebook-link"
               >
-                <Facebook size={20} />
+                <Facebook size={20} className="text-slate-900 hover:text-white" />
               </a>
               <a
                 href="https://www.tiktok.com/@destacaenlinea"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 rounded-full bg-slate-900 hover:bg-gradient-to-r hover:from-violet-600 hover:to-fuchsia-600 flex items-center justify-center transition-all duration-300 hover:-translate-y-1"
+                className="w-10 h-10 rounded-full bg-white hover:bg-gradient-to-r hover:from-violet-600 hover:to-fuchsia-600 flex items-center justify-center transition-all duration-300 hover:-translate-y-1"
                 data-testid="footer-tiktok-link"
               >
-                <SiTiktok size={18} />
+                <SiTiktok size={18} className="text-slate-900 hover:text-white" />
               </a>
             </div>
           </div>
@@ -80,8 +81,8 @@ const Footer = () => {
             © 2025 Destaca en Línea. Todos los derechos reservados.
           </p>
           <div className="flex space-x-6 mt-4 md:mt-0 text-slate-500 text-sm">
-            <a href="#" className="hover:text-white transition-colors">Política de Privacidad</a>
-            <a href="#" className="hover:text-white transition-colors">Términos y Condiciones</a>
+            <Link to="/politica-privacidad" className="hover:text-white transition-colors">Política de Privacidad</Link>
+            <Link to="/terminos-condiciones" className="hover:text-white transition-colors">Términos y Condiciones</Link>
           </div>
         </div>
       </div>

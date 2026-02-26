@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { Menu, X, Phone, Mail } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -27,45 +28,47 @@ const Navbar = () => {
       data-testid="navbar"
     >
       <div className="max-w-7xl mx-auto px-6 md:px-12">
-        <div className="flex items-center justify-between h-20">
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="flex items-center space-x-2"
-          >
-            <img
-              src="https://customer-assets.emergentagent.com/job_b71670ac-0ade-4f7b-a046-559285c59ee6/artifacts/h5nca7nc_Dise%C3%B1o%20sin%20t%C3%ADtulo%20%2810%29.png"
-              alt="Destaca en Línea"
-              className="h-12 w-auto"
-              data-testid="logo"
-            />
-          </motion.div>
+        <div className="flex items-center justify-between h-24">
+          <Link to="/" className="flex items-center">
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              className="flex items-center space-x-2"
+            >
+              <img
+                src="https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/eh1zwfhm_Dise%C3%B1o%20sin%20t%C3%ADtulo%20%2841%29.png"
+                alt="Destaca en Línea"
+                className="h-20 w-auto"
+                data-testid="logo"
+              />
+            </motion.div>
+          </Link>
 
           <div className="hidden md:flex items-center space-x-8">
             <button
               onClick={() => scrollToSection('servicios')}
-              className="text-slate-300 hover:text-white transition-colors duration-300"
+              className="text-white hover:text-violet-400 transition-colors duration-300 font-medium"
               data-testid="nav-servicios-btn"
             >
               Servicios
             </button>
             <button
               onClick={() => scrollToSection('casos-exito')}
-              className="text-slate-300 hover:text-white transition-colors duration-300"
+              className="text-white hover:text-violet-400 transition-colors duration-300 font-medium"
               data-testid="nav-casos-btn"
             >
               Casos de Éxito
             </button>
             <button
               onClick={() => scrollToSection('proceso')}
-              className="text-slate-300 hover:text-white transition-colors duration-300"
+              className="text-white hover:text-violet-400 transition-colors duration-300 font-medium"
               data-testid="nav-proceso-btn"
             >
               Proceso
             </button>
             <button
               onClick={() => scrollToSection('faq')}
-              className="text-slate-300 hover:text-white transition-colors duration-300"
+              className="text-white hover:text-violet-400 transition-colors duration-300 font-medium"
               data-testid="nav-faq-btn"
             >
               FAQ
@@ -81,7 +84,7 @@ const Navbar = () => {
 
           <button
             onClick={() => setIsOpen(!isOpen)}
-            className="md:hidden p-2 rounded-lg hover:bg-white/5 transition-colors"
+            className="md:hidden p-2 rounded-lg hover:bg-white/5 transition-colors text-white"
             data-testid="mobile-menu-toggle"
           >
             {isOpen ? <X size={24} /> : <Menu size={24} />}
@@ -99,28 +102,28 @@ const Navbar = () => {
           <div className="px-6 py-4 space-y-3">
             <button
               onClick={() => scrollToSection('servicios')}
-              className="block w-full text-left px-4 py-3 text-slate-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors"
+              className="block w-full text-left px-4 py-3 text-white hover:text-violet-400 hover:bg-white/5 rounded-lg transition-colors"
               data-testid="mobile-nav-servicios-btn"
             >
               Servicios
             </button>
             <button
               onClick={() => scrollToSection('casos-exito')}
-              className="block w-full text-left px-4 py-3 text-slate-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors"
+              className="block w-full text-left px-4 py-3 text-white hover:text-violet-400 hover:bg-white/5 rounded-lg transition-colors"
               data-testid="mobile-nav-casos-btn"
             >
               Casos de Éxito
             </button>
             <button
               onClick={() => scrollToSection('proceso')}
-              className="block w-full text-left px-4 py-3 text-slate-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors"
+              className="block w-full text-left px-4 py-3 text-white hover:text-violet-400 hover:bg-white/5 rounded-lg transition-colors"
               data-testid="mobile-nav-proceso-btn"
             >
               Proceso
             </button>
             <button
               onClick={() => scrollToSection('faq')}
-              className="block w-full text-left px-4 py-3 text-slate-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors"
+              className="block w-full text-left px-4 py-3 text-white hover:text-violet-400 hover:bg-white/5 rounded-lg transition-colors"
               data-testid="mobile-nav-faq-btn"
             >
               FAQ
