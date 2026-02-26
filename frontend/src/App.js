@@ -1,29 +1,23 @@
 import '@/App.css';
-import { BrowserRouter } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Toaster } from '@/components/ui/sonner';
-import Navbar from '@/components/Navbar';
-import Hero from '@/components/Hero';
-import Services from '@/components/Services';
-import CasosExito from '@/components/CasosExito';
-import Proceso from '@/components/Proceso';
-import FAQ from '@/components/FAQ';
-import ContactForm from '@/components/ContactForm';
-import Footer from '@/components/Footer';
+import HomePage from '@/pages/HomePage';
+import EmailMarketingPage from '@/pages/EmailMarketingPage';
+import ServiceDetailPage from '@/pages/ServiceDetailPage';
+import PoliticaPrivacidadPage from '@/pages/PoliticaPrivacidadPage';
+import TerminosCondicionesPage from '@/pages/TerminosCondicionesPage';
 
 function App() {
   return (
     <BrowserRouter>
       <div className="App min-h-screen bg-background text-foreground">
-        <Navbar />
-        <main>
-          <Hero />
-          <Services />
-          <CasosExito />
-          <Proceso />
-          <FAQ />
-          <ContactForm />
-        </main>
-        <Footer />
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/servicios/email-marketing" element={<EmailMarketingPage />} />
+          <Route path="/servicios/:slug" element={<ServiceDetailPage />} />
+          <Route path="/politica-privacidad" element={<PoliticaPrivacidadPage />} />
+          <Route path="/terminos-condiciones" element={<TerminosCondicionesPage />} />
+        </Routes>
         <Toaster richColors />
       </div>
     </BrowserRouter>
