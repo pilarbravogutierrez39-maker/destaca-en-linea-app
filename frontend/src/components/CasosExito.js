@@ -9,7 +9,7 @@ const casos = [
     url: 'https://www.pachatattoo.com/',
     descripcion: 'Web premium para studio de tatuaje con más de 15 años de experiencia. Diseño moderno, formularios de contacto y galería de trabajos.',
     resultados: ['Aumento del 200% en reservas online', 'Mejora en visibilidad de marca', 'Integración con redes sociales'],
-    image: 'https://images.unsplash.com/photo-1590246814883-57c511e75ae4?w=800&q=80',
+    image: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="800" height="600"%3E%3Crect fill="%231a1a1a" width="800" height="600"/%3E%3Ctext x="50%25" y="50%25" font-size="24" fill="%23666" text-anchor="middle" dominant-baseline="middle"%3EPacha Tattoo%3C/text%3E%3C/svg%3E',
   },
   {
     nombre: 'Reforma Express',
@@ -18,7 +18,7 @@ const casos = [
     url: 'https://www.reformaexpress.com/',
     descripcion: 'Plataforma de servicios de reformas con sistema de reservas express. Optimizada para conversión y captación de leads cualificados.',
     resultados: ['122 clientes satisfechos', 'Sistema de reservas automatizado', 'Galería de proyectos antes/después'],
-    image: 'https://images.unsplash.com/photo-1581858726788-75bc0f6a952d?w=800&q=80',
+    image: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="800" height="600"%3E%3Crect fill="%233b7a9e" width="800" height="600"/%3E%3Ctext x="50%25" y="50%25" font-size="24" fill="%23fff" text-anchor="middle" dominant-baseline="middle"%3EReforma Express%3C/text%3E%3C/svg%3E',
   },
   {
     nombre: 'Okume Karaoke',
@@ -27,7 +27,7 @@ const casos = [
     url: 'https://www.okumekaraoke.com/',
     descripcion: 'Web premium para el karaoke más exclusivo de Madrid. Catálogo de 30,000+ canciones, promociones especiales y reservas.',
     resultados: ['⭐️ 5 estrellas valoración', 'Integración con Instagram feed', 'Sistema de promociones dinámicas'],
-    image: 'https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?w=800&q=80',
+    image: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="800" height="600"%3E%3Crect fill="%231e5a6b" width="800" height="600"/%3E%3Ctext x="50%25" y="50%25" font-size="24" fill="%23fff" text-anchor="middle" dominant-baseline="middle"%3EOkume Karaoke%3C/text%3E%3C/svg%3E',
   },
 ];
 
@@ -68,7 +68,7 @@ const CasosExito = () => {
               className="group relative rounded-2xl overflow-hidden bg-slate-900/50 border border-white/5 hover:border-violet-500/30 transition-all duration-500"
               data-testid={`caso-card-${index}`}
             >
-              <div className="relative h-64 overflow-hidden">
+              <div className="relative h-64 overflow-hidden bg-slate-800">
                 <img
                   src={caso.image}
                   alt={caso.nombre}
