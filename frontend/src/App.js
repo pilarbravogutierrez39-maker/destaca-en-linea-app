@@ -1,6 +1,6 @@
 import '@/App.css';
 import { BrowserRouter } from 'react-router-dom';
-import { Toaster } from 'sonner';
+import { Toaster } from '@/components/ui/sonner';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
 import Services from '@/components/Services';
@@ -24,7 +24,7 @@ function App() {
           <ContactForm />
         </main>
         <Footer />
-        <Toaster position="top-right" richColors />
+        <Toaster richColors />
       </div>
     </BrowserRouter>
   );
