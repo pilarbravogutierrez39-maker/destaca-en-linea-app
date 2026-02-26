@@ -1,0 +1,142 @@
+import { useState, useEffect } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
+import { Menu, X, Phone, Mail } from 'lucide-react';
+
+const Navbar = () => {
+  const [isOpen, setIsOpen] = useState(false);
+  const { scrollY } = useScroll();
+  const backgroundColor = useTransform(
+    scrollY,
+    [0, 100],
+    ['rgba(2, 6, 23, 0)', 'rgba(2, 6, 23, 0.95)']
+  );
+  const backdropBlur = useTransform(scrollY, [0, 100], ['blur(0px)', 'blur(12px)']);
+
+  const scrollToSection = (sectionId) => {
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+      setIsOpen(false);
+    }
+  };
+
+  return (
+    <motion.nav
+      style={{ backgroundColor, backdropFilter: backdropBlur }}
+      className="fixed top-0 left-0 right-0 z-50 border-b border-white/5"
+      data-testid="navbar"
+    >
+      <div className="max-w-7xl mx-auto px-6 md:px-12">
+        <div className="flex items-center justify-between h-20">
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="flex items-center space-x-2"
+          >
+            <img
+              src="https://customer-assets.emergentagent.com/job_b71670ac-0ade-4f7b-a046-559285c59ee6/artifacts/h5nca7nc_Dise%C3%B1o%20sin%20t%C3%ADtulo%20%2810%29.png"
+              alt="Destaca en Línea"
+              className="h-12 w-auto"
+              data-testid="logo"
+            />
+          </motion.div>
+
+          <div className="hidden md:flex items-center space-x-8">
+            <button
+              onClick={() => scrollToSection('servicios')}
+              className="text-slate-300 hover:text-white transition-colors duration-300"
+              data-testid="nav-servicios-btn"
+            >
+              Servicios
+            </button>
+            <button
+              onClick={() => scrollToSection('casos-exito')}
+              className="text-slate-300 hover:text-white transition-colors duration-300"
+              data-testid="nav-casos-btn"
+            >
+              Casos de Éxito
+            </button>
+            <button
+              onClick={() => scrollToSection('proceso')}
+              className="text-slate-300 hover:text-white transition-colors duration-300"
+              data-testid="nav-proceso-btn"
+            >
+              Proceso
+            </button>
+            <button
+              onClick={() => scrollToSection('faq')}
+              className="text-slate-300 hover:text-white transition-colors duration-300"
+              data-testid="nav-faq-btn"
+            >
+              FAQ
+            </button>
+            <button
+              onClick={() => scrollToSection('contacto')}
+              className="h-12 px-8 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white font-medium transition-all duration-300 shadow-[0_0_20px_-5px_rgba(124,58,237,0.5)] hover:shadow-[0_0_30px_-5px_rgba(124,58,237,0.6)] hover:-translate-y-1"
+              data-testid="nav-contacto-btn"
+            >
+              Contactar
+            </button>
+          </div>
+
+          <button
+            onClick={() => setIsOpen(!isOpen)}
+            className="md:hidden p-2 rounded-lg hover:bg-white/5 transition-colors"
+            data-testid="mobile-menu-toggle"
+          >
+            {isOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
+      </div>
+
+      {isOpen && (
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="md:hidden bg-slate-950/95 backdrop-blur-xl border-t border-white/10"
+          data-testid="mobile-menu"
+        >
+          <div className="px-6 py-4 space-y-3">
+            <button
+              onClick={() => scrollToSection('servicios')}
+              className="block w-full text-left px-4 py-3 text-slate-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors"
+              data-testid="mobile-nav-servicios-btn"
+            >
+              Servicios
+            </button>
+            <button
+              onClick={() => scrollToSection('casos-exito')}
+              className="block w-full text-left px-4 py-3 text-slate-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors"
+              data-testid="mobile-nav-casos-btn"
+            >
+              Casos de Éxito
+            </button>
+            <button
+              onClick={() => scrollToSection('proceso')}
+              className="block w-full text-left px-4 py-3 text-slate-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors"
+              data-testid="mobile-nav-proceso-btn"
+            >
+              Proceso
+            </button>
+            <button
+              onClick={() => scrollToSection('faq')}
+              className="block w-full text-left px-4 py-3 text-slate-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors"
+              data-testid="mobile-nav-faq-btn"
+            >
+              FAQ
+            </button>
+            <button
+              onClick={() => scrollToSection('contacto')}
+              className="block w-full px-4 py-3 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white font-medium text-center"
+              data-testid="mobile-nav-contacto-btn"
+            >
+              Contactar
+            </button>
+          </div>
+        </motion.div>
+      )}
+    </motion.nav>
+  );
+};
+
+export default Navbar;
