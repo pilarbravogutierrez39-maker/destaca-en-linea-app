@@ -95,7 +95,7 @@ async def create_lead(input: LeadFormInput):
         
         result = await db.leads.insert_one(doc)
         
-        logging.info(f"Nuevo lead creado: {lead_obj.nombre} {lead_obj.apellido} - {lead_obj.empresa}")
+        logging.info(f"Nuevo lead creado: {lead_obj.nombre} - {lead_obj.empresa} - {lead_obj.telefono}")
         
         return lead_obj
     except Exception as e:
