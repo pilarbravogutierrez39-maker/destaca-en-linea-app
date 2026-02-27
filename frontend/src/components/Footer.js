@@ -17,7 +17,7 @@ const Footer = () => {
             <p className="text-slate-400 leading-relaxed mb-6 max-w-md">
               Agencia de marketing digital especializada en potenciar tu presencia online y convertir visitantes en clientes.
             </p>
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-4 mb-6">
               <a
                 href="https://www.instagram.com/destacaenlinea_/"
                 target="_blank"
@@ -46,16 +46,49 @@ const Footer = () => {
                 <SiTiktok size={18} className="text-slate-900 hover:text-white" />
               </a>
             </div>
+            <div>
+              <img
+                src="https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/bshdujrn_Dise%C3%B1o%20sin%20t%C3%ADtulo%20%2839%29.png"
+                alt="Google Partner"
+                className="h-12 w-auto opacity-80 hover:opacity-100 transition-opacity"
+                data-testid="google-partner-badge"
+              />
+            </div>
           </div>
 
           <div>
             <h4 className="font-outfit font-semibold text-white mb-4">Servicios</h4>
             <ul className="space-y-3 text-slate-400">
-              <li className="hover:text-white transition-colors cursor-pointer">Email Marketing</li>
-              <li className="hover:text-white transition-colors cursor-pointer">Google Ads</li>
-              <li className="hover:text-white transition-colors cursor-pointer">Desarrollo Web IA</li>
-              <li className="hover:text-white transition-colors cursor-pointer">Ecommerce</li>
-              <li className="hover:text-white transition-colors cursor-pointer">Automatización</li>
+              <li>
+                <Link to="/servicios/email-marketing" className="hover:text-white transition-colors">
+                  Email Marketing
+                </Link>
+              </li>
+              <li>
+                <Link to="/servicios/google-ads" className="hover:text-white transition-colors">
+                  Google Ads
+                </Link>
+              </li>
+              <li>
+                <Link to="/servicios/desarrollo-web-ia" className="hover:text-white transition-colors">
+                  Desarrollo Web IA
+                </Link>
+              </li>
+              <li>
+                <Link to="/servicios/ecommerce" className="hover:text-white transition-colors">
+                  Ecommerce
+                </Link>
+              </li>
+              <li>
+                <Link to="/servicios/automatizacion" className="hover:text-white transition-colors">
+                  Automatización
+                </Link>
+              </li>
+              <li>
+                <Link to="/servicios/escalamiento" className="hover:text-white transition-colors">
+                  Escalamiento
+                </Link>
+              </li>
             </ul>
           </div>
 

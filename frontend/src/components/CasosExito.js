@@ -9,7 +9,7 @@ const casos = [
     url: 'https://www.pachatattoo.com/',
     descripcion: 'Web premium para studio de tatuaje con más de 15 años de experiencia. Diseño moderno, formularios de contacto y galería de trabajos.',
     resultados: ['Aumento del 200% en reservas online', 'Mejora en visibilidad de marca', 'Integración con redes sociales'],
-    image: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="800" height="600"%3E%3Crect fill="%231a1a1a" width="800" height="600"/%3E%3Ctext x="50%25" y="50%25" font-size="24" fill="%23666" text-anchor="middle" dominant-baseline="middle"%3EPacha Tattoo%3C/text%3E%3C/svg%3E',
+    image: 'https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/ii4tmwu7_Pacha%20Tatoo%20portada.PNG',
   },
   {
     nombre: 'Reforma Express',
@@ -18,7 +18,7 @@ const casos = [
     url: 'https://www.reformaexpress.com/',
     descripcion: 'Plataforma de servicios de reformas con sistema de reservas express. Optimizada para conversión y captación de leads cualificados.',
     resultados: ['122 clientes satisfechos', 'Sistema de reservas automatizado', 'Galería de proyectos antes/después'],
-    image: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="800" height="600"%3E%3Crect fill="%233b7a9e" width="800" height="600"/%3E%3Ctext x="50%25" y="50%25" font-size="24" fill="%23fff" text-anchor="middle" dominant-baseline="middle"%3EReforma Express%3C/text%3E%3C/svg%3E',
+    image: 'https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/fq5yxfo0_Reforma%20Express%20portada.PNG',
   },
   {
     nombre: 'Okume Karaoke',
@@ -27,7 +27,7 @@ const casos = [
     url: 'https://www.okumekaraoke.com/',
     descripcion: 'Web premium para el karaoke más exclusivo de Madrid. Catálogo de 30,000+ canciones, promociones especiales y reservas.',
     resultados: ['⭐️ 5 estrellas valoración', 'Integración con Instagram feed', 'Sistema de promociones dinámicas'],
-    image: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="800" height="600"%3E%3Crect fill="%231e5a6b" width="800" height="600"/%3E%3Ctext x="50%25" y="50%25" font-size="24" fill="%23fff" text-anchor="middle" dominant-baseline="middle"%3EOkume Karaoke%3C/text%3E%3C/svg%3E',
+    image: 'https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/5m2cl664_Okume%20portada.PNG',
   },
 ];
 
