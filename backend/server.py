@@ -34,9 +34,9 @@ class StatusCheckCreate(BaseModel):
 
 class LeadFormInput(BaseModel):
     nombre: str
-    apellido: str
+    telefono: str
     empresa: str
-    sitio_web: Optional[str] = None
+    email: str
     interes_principal: str
     presupuesto_mensual: str
     mensaje: str
@@ -47,9 +47,9 @@ class Lead(BaseModel):
     
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     nombre: str
-    apellido: str
+    telefono: str
     empresa: str
-    sitio_web: Optional[str] = None
+    email: str
     interes_principal: str
     presupuesto_mensual: str
     mensaje: str
