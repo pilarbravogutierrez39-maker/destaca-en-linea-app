@@ -3,6 +3,10 @@ import { SiTiktok } from 'react-icons/si';
 import { Link } from 'react-router-dom';
 
 const Footer = () => {
+  const handleLinkClick = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
     <footer className="bg-slate-950 border-t border-white/5" data-testid="footer">
       <div className="max-w-7xl mx-auto px-6 md:px-12 py-16">
@@ -11,7 +15,7 @@ const Footer = () => {
             <img
               src="https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/q28vbdrh_logo_blanco_2000x800.png"
               alt="Destaca en Línea"
-              className="h-16 w-auto mb-6"
+              className="h-20 w-auto mb-6"
               data-testid="footer-logo"
             />
             <p className="text-slate-400 leading-relaxed mb-6 max-w-md">
@@ -60,32 +64,32 @@ const Footer = () => {
             <h4 className="font-outfit font-semibold text-white mb-4">Servicios</h4>
             <ul className="space-y-3 text-slate-400">
               <li>
-                <Link to="/servicios/email-marketing" className="hover:text-white transition-colors">
+                <Link to="/servicios/email-marketing" onClick={handleLinkClick} className="hover:text-white transition-colors">
                   Email Marketing
                 </Link>
               </li>
               <li>
-                <Link to="/servicios/google-ads" className="hover:text-white transition-colors">
+                <Link to="/servicios/google-ads" onClick={handleLinkClick} className="hover:text-white transition-colors">
                   Google Ads
                 </Link>
               </li>
               <li>
-                <Link to="/servicios/desarrollo-web-ia" className="hover:text-white transition-colors">
+                <Link to="/servicios/desarrollo-web-ia" onClick={handleLinkClick} className="hover:text-white transition-colors">
                   Desarrollo Web IA
                 </Link>
               </li>
               <li>
-                <Link to="/servicios/ecommerce" className="hover:text-white transition-colors">
+                <Link to="/servicios/ecommerce" onClick={handleLinkClick} className="hover:text-white transition-colors">
                   Ecommerce
                 </Link>
               </li>
               <li>
-                <Link to="/servicios/automatizacion" className="hover:text-white transition-colors">
+                <Link to="/servicios/automatizacion" onClick={handleLinkClick} className="hover:text-white transition-colors">
                   Automatización
                 </Link>
               </li>
               <li>
-                <Link to="/servicios/escalamiento" className="hover:text-white transition-colors">
+                <Link to="/servicios/escalamiento" onClick={handleLinkClick} className="hover:text-white transition-colors">
                   Escalamiento
                 </Link>
               </li>
@@ -114,8 +118,8 @@ const Footer = () => {
             © 2025 Destaca en Línea. Todos los derechos reservados.
           </p>
           <div className="flex space-x-6 mt-4 md:mt-0 text-slate-500 text-sm">
-            <Link to="/politica-privacidad" className="hover:text-white transition-colors">Política de Privacidad</Link>
-            <Link to="/terminos-condiciones" className="hover:text-white transition-colors">Términos y Condiciones</Link>
+            <Link to="/politica-privacidad" onClick={handleLinkClick} className="hover:text-white transition-colors">Política de Privacidad</Link>
+            <Link to="/terminos-condiciones" onClick={handleLinkClick} className="hover:text-white transition-colors">Términos y Condiciones</Link>
           </div>
         </div>
       </div>
