@@ -3,6 +3,8 @@ import { motion } from 'framer-motion';
 import axios from 'axios';
 import { toast } from 'sonner';
 import { Send, Mail, Phone } from 'lucide-react';
+import PhoneInput from 'react-phone-number-input';
+import 'react-phone-number-input/style.css';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -10,9 +12,9 @@ const API = `${BACKEND_URL}/api`;
 const ContactForm = () => {
   const [formData, setFormData] = useState({
     nombre: '',
-    apellido: '',
+    telefono: '',
     empresa: '',
-    sitio_web: '',
+    email: '',
     interes_principal: '',
     presupuesto_mensual: '',
     mensaje: '',
@@ -25,6 +27,13 @@ const ContactForm = () => {
     setFormData({
       ...formData,
       [name]: type === 'checkbox' ? checked : value,
+    });
+  };
+
+  const handlePhoneChange = (value) => {
+    setFormData({
+      ...formData,
+      telefono: value || '',
     });
   };
 
@@ -45,9 +54,9 @@ const ContactForm = () => {
       
       setFormData({
         nombre: '',
-        apellido: '',
+        telefono: '',
         empresa: '',
-        sitio_web: '',
+        email: '',
         interes_principal: '',
         presupuesto_mensual: '',
         mensaje: '',
@@ -171,19 +180,17 @@ const ContactForm = () => {
                   />
                 </div>
                 <div>
-                  <label htmlFor="apellido" className="block text-sm font-medium text-slate-300 mb-2">
-                    Apellido *
+                  <label htmlFor="telefono" className="block text-sm font-medium text-slate-300 mb-2">
+                    Teléfono *
                   </label>
-                  <input
-                    type="text"
-                    id="apellido"
-                    name="apellido"
-                    value={formData.apellido}
-                    onChange={handleChange}
+                  <PhoneInput
+                    international
+                    defaultCountry="ES"
+                    value={formData.telefono}
+                    onChange={handlePhoneChange}
+                    className="phone-input-custom w-full h-12 rounded-lg bg-slate-950/50 border border-white/10 focus-within:border-violet-500 focus-within:ring-1 focus-within:ring-violet-500 transition-all text-white px-4"
+                    data-testid="form-telefono"
                     required
-                    className="w-full h-12 rounded-lg bg-slate-950/50 border border-white/10 focus:border-violet-500 focus:ring-1 focus:ring-violet-500 transition-all text-white placeholder:text-slate-600 px-4"
-                    placeholder="Tu apellido"
-                    data-testid="form-apellido"
                   />
                 </div>
               </div>
@@ -206,18 +213,19 @@ const ContactForm = () => {
                   />
                 </div>
                 <div>
-                  <label htmlFor="sitio_web" className="block text-sm font-medium text-slate-300 mb-2">
-                    Sitio Web
+                  <label htmlFor="email" className="block text-sm font-medium text-slate-300 mb-2">
+                    Correo Electrónico *
                   </label>
                   <input
-                    type="url"
-                    id="sitio_web"
-                    name="sitio_web"
-                    value={formData.sitio_web}
+                    type="email"
+                    id="email"
+                    name="email"
+                    value={formData.email}
                     onChange={handleChange}
+                    required
                     className="w-full h-12 rounded-lg bg-slate-950/50 border border-white/10 focus:border-violet-500 focus:ring-1 focus:ring-violet-500 transition-all text-white placeholder:text-slate-600 px-4"
-                    placeholder="https://tuweb.com"
-                    data-testid="form-sitio-web"
+                    placeholder="correo@ejemplo.com"
+                    data-testid="form-email"
                   />
                 </div>
               </div>
@@ -324,6 +332,25 @@ const ContactForm = () => {
           </motion.div>
         </div>
       </div>
+
+      <style jsx>{`
+        .phone-input-custom input {
+          background: transparent !important;
+          border: none !important;
+          color: white !important;
+          height: 100%;
+        }
+        .phone-input-custom input:focus {
+          outline: none !important;
+        }
+        .phone-input-custom .PhoneInputCountry {
+          background: transparent !important;
+        }
+        .phone-input-custom select {
+          color: white !important;
+          background: transparent !important;
+        }
+      `}</style>
     </section>
   );
 };
