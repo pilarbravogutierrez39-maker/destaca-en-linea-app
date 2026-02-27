@@ -36,9 +36,9 @@ const Navbar = () => {
               className="flex items-center space-x-2"
             >
               <img
-                src="https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/eh1zwfhm_Dise%C3%B1o%20sin%20t%C3%ADtulo%20%2841%29.png"
+                src="https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/q28vbdrh_logo_blanco_2000x800.png"
                 alt="Destaca en Línea"
-                className="h-20 w-auto"
+                className="h-16 w-auto"
                 data-testid="logo"
               />
             </motion.div>

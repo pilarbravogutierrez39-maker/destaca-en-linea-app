@@ -50,9 +50,8 @@ const Hero = () => {
             </motion.div>
 
             <h1 className="font-outfit font-bold text-5xl md:text-7xl tracking-tight leading-none mb-6" data-testid="hero-title">
-              Acelera tu{' '}
               <span className="bg-clip-text text-transparent bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-400">
-                Crecimiento Digital
+                Acelera tu Crecimiento Digital
               </span>
             </h1>
 
@@ -86,17 +85,57 @@ const Hero = () => {
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.3 }}
-            className="relative hidden lg:block"
+            className="relative hidden lg:flex justify-center items-center"
             data-testid="hero-mockup-container"
           >
-            <div className="relative">
-              <div className="absolute inset-0 bg-gradient-to-r from-violet-600/30 to-cyan-500/30 rounded-[3rem] blur-3xl" />
-              <img
-                src="https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/2ide6ooo_servicios%20%288%29.gif"
-                alt="Mockup marketing digital"
-                className="relative z-10 w-full max-w-2xl mx-auto drop-shadow-2xl rounded-3xl"
-                data-testid="hero-mockup-image"
-              />
+            <div className="flex gap-6 items-center justify-center">
+              <motion.figure
+                initial={{ rotate: -8 }}
+                whileHover={{ scale: 1.06, rotate: -8, y: -4, filter: 'saturate(1.05)' }}
+                transition={{ duration: 0.24 }}
+                className="relative w-[203px] h-[424px] rounded-2xl overflow-hidden cursor-pointer shadow-2xl"
+                style={{ transformOrigin: 'center', zIndex: 1 }}
+              >
+                <img
+                  src="https://assets.zyrosite.com/YyvDQR7w2xsGZbE9/1-YBgjQr64eJFLqWok.png"
+                  alt="Bebida roja en vaso con tapa"
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </motion.figure>
+
+              <motion.figure
+                initial={{ rotate: 0 }}
+                whileHover={{ scale: 1.06, rotate: 0, y: -4, filter: 'saturate(1.05)' }}
+                transition={{ duration: 0.24 }}
+                className="relative w-[203px] h-[424px] rounded-2xl overflow-hidden cursor-pointer shadow-2xl"
+                style={{ transformOrigin: 'center', zIndex: 2 }}
+              >
+                <img
+                  src="https://assets.zyrosite.com/YyvDQR7w2xsGZbE9/2-Yle4avJyLpsVp7rG.png"
+                  alt="Persona mostrando bebida"
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </motion.figure>
+
+              <motion.figure
+                initial={{ rotate: 8 }}
+                whileHover={{ scale: 1.06, rotate: 8, y: -4, filter: 'saturate(1.05)' }}
+                transition={{ duration: 0.24 }}
+                className="relative w-[203px] h-[424px] rounded-2xl overflow-hidden cursor-pointer shadow-2xl"
+                style={{ transformOrigin: 'center', zIndex: 1 }}
+              >
+                <img
+                  src="https://assets.zyrosite.com/YyvDQR7w2xsGZbE9/3-A85Mvwx420UDKzD9.png"
+                  alt="Preparación de smoothie en cocina"
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </motion.figure>
             </div>
           </motion.div>
         </div>

@@ -9,9 +9,9 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
           <div className="col-span-1 md:col-span-2">
             <img
-              src="https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/eh1zwfhm_Dise%C3%B1o%20sin%20t%C3%ADtulo%20%2841%29.png"
+              src="https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/q28vbdrh_logo_blanco_2000x800.png"
               alt="Destaca en Línea"
-              className="h-20 w-auto mb-6"
+              className="h-16 w-auto mb-6"
               data-testid="footer-logo"
             />
             <p className="text-slate-400 leading-relaxed mb-6 max-w-md">
