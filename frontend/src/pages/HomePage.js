@@ -7,6 +7,7 @@ import Proceso from '@/components/Proceso';
 import FAQ from '@/components/FAQ';
 import ContactForm from '@/components/ContactForm';
 import Footer from '@/components/Footer';
+import ChatBot from '@/components/ChatBot';
 
 const HomePage = () => {
   return (
@@ -22,6 +23,7 @@ const HomePage = () => {
         <ContactForm />
       </main>
       <Footer />
+      <ChatBot />
     </div>
   );
 };
