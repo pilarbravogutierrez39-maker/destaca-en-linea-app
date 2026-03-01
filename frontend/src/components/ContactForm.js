@@ -188,7 +188,7 @@ const ContactForm = () => {
                     defaultCountry="ES"
                     value={formData.telefono}
                     onChange={handlePhoneChange}
-                    className="phone-input-custom w-full h-12 rounded-lg bg-slate-950/50 border border-white/10 focus-within:border-violet-500 focus-within:ring-1 focus-within:ring-violet-500 transition-all text-white px-4"
+                    className="phone-input-custom w-full h-12 rounded-lg bg-slate-950/50 border border-white/10 focus-within:border-violet-500 focus-within:ring-1 focus-within:ring-violet-500 transition-all px-4"
                     data-testid="form-telefono"
                     required
                   />
@@ -333,22 +333,39 @@ const ContactForm = () => {
         </div>
       </div>
 
-      <style jsx>{`
+      <style jsx="true">{`
+        .phone-input-custom {
+          display: flex;
+          align-items: center;
+        }
         .phone-input-custom input {
           background: transparent !important;
           border: none !important;
           color: white !important;
           height: 100%;
+          flex: 1;
         }
         .phone-input-custom input:focus {
           outline: none !important;
         }
         .phone-input-custom .PhoneInputCountry {
           background: transparent !important;
+          border: none !important;
+          margin-right: 8px;
         }
-        .phone-input-custom select {
+        .phone-input-custom .PhoneInputCountrySelect {
+          background-color: #0f172a !important;
           color: white !important;
-          background: transparent !important;
+          border: 1px solid rgba(255, 255, 255, 0.1) !important;
+          border-radius: 8px;
+          padding: 4px 8px;
+        }
+        .phone-input-custom .PhoneInputCountrySelect option {
+          background-color: #0f172a !important;
+          color: white !important;
+        }
+        .phone-input-custom .PhoneInputCountryIcon {
+          box-shadow: none !important;
         }
       `}</style>
     </section>
