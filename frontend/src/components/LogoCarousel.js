@@ -20,7 +20,7 @@ const LogoCarousel = () => {
   const duplicatedLogos = [...logos, ...logos];
 
   return (
-    <section className="relative py-20 bg-white overflow-hidden" data-testid="logo-carousel-section">
+    <section className="relative py-20 bg-background overflow-hidden" data-testid="logo-carousel-section">
       <div className="max-w-7xl mx-auto px-6 md:px-12 mb-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -28,18 +28,18 @@ const LogoCarousel = () => {
           viewport={{ once: true }}
           className="text-center"
         >
-          <h3 className="font-outfit font-bold text-3xl md:text-4xl text-slate-900 mb-4">
+          <h3 className="font-outfit font-bold text-3xl md:text-4xl text-white mb-4">
             Confían en Nosotros
           </h3>
-          <p className="text-lg text-slate-600">
+          <p className="text-lg text-slate-300">
             Herramientas y plataformas con las que trabajamos
           </p>
         </motion.div>
       </div>
 
       <div className="relative">
-        <div className="absolute left-0 top-0 bottom-0 w-[15%] bg-gradient-to-r from-white via-white to-transparent z-10 pointer-events-none" />
-        <div className="absolute right-0 top-0 bottom-0 w-[15%] bg-gradient-to-l from-white via-white to-transparent z-10 pointer-events-none" />
+        <div className="absolute left-0 top-0 bottom-0 w-[15%] bg-gradient-to-r from-[#020617] via-[#020617] to-transparent z-10 pointer-events-none" />
+        <div className="absolute right-0 top-0 bottom-0 w-[15%] bg-gradient-to-l from-[#020617] via-[#020617] to-transparent z-10 pointer-events-none" />
         
         <div className="flex overflow-hidden whitespace-nowrap py-4">
           <motion.div
