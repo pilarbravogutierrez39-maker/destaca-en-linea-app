@@ -99,7 +99,7 @@ const ChatBot = () => {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-[9999]">
+    <div className="fixed bottom-24 right-6 z-[9999]">
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -192,13 +192,23 @@ const ChatBot = () => {
       </AnimatePresence>
 
       <motion.button
-        whileHover={{ scale: 1.1 }}
-        whileTap={{ scale: 0.95 }}
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.98 }}
         onClick={() => setIsOpen(!isOpen)}
-        className="bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white rounded-full w-14 h-14 flex items-center justify-center shadow-lg hover:shadow-xl transition-all"
+        className="bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white rounded-full px-5 py-3 flex items-center gap-2 shadow-lg hover:shadow-xl transition-all"
         data-testid="chatbot-toggle-btn"
       >
-        {isOpen ? <X size={24} /> : <MessageCircle size={24} />}
+        {isOpen ? (
+          <>
+            <X size={20} />
+            <span className="font-medium text-sm">Cerrar</span>
+          </>
+        ) : (
+          <>
+            <MessageCircle size={20} />
+            <span className="font-medium text-sm">Consultor IA</span>
+          </>
+        )}
       </motion.button>
     </div>
   );
