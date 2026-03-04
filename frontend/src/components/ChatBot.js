@@ -27,6 +27,18 @@ const ChatBot = () => {
     scrollToBottom();
   }, [messages]);
 
+  // Auto-open chat on first visit
+  useEffect(() => {
+    const hasOpenedBefore = localStorage.getItem('chatbot_opened');
+    if (!hasOpenedBefore) {
+      const timer = setTimeout(() => {
+        setIsOpen(true);
+        localStorage.setItem('chatbot_opened', 'true');
+      }, 2000); // Open after 2 seconds
+      return () => clearTimeout(timer);
+    }
+  }, []);
+
   const handleSend = async () => {
     if (!input.trim()) return;
 
@@ -99,7 +111,7 @@ const ChatBot = () => {
   };
 
   return (
-    <div className="fixed bottom-24 right-6 z-[9999]">
+    <div className="fixed bottom-4 right-4 z-[9999]">
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -192,21 +204,21 @@ const ChatBot = () => {
       </AnimatePresence>
 
       <motion.button
-        whileHover={{ scale: 1.05 }}
+        whileHover={{ scale: 1.03 }}
         whileTap={{ scale: 0.98 }}
         onClick={() => setIsOpen(!isOpen)}
-        className="bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white rounded-full px-5 py-3 flex items-center gap-2 shadow-lg hover:shadow-xl transition-all"
+        className="bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white rounded-full px-6 py-3 flex items-center gap-3 shadow-lg hover:shadow-xl transition-all min-w-[180px] justify-center"
         data-testid="chatbot-toggle-btn"
       >
         {isOpen ? (
           <>
             <X size={20} />
-            <span className="font-medium text-sm">Cerrar</span>
+            <span className="font-semibold text-sm tracking-wide">Cerrar Chat</span>
           </>
         ) : (
           <>
             <MessageCircle size={20} />
-            <span className="font-medium text-sm">Consultor IA</span>
+            <span className="font-semibold text-sm tracking-wide">Consultor IA</span>
           </>
         )}
       </motion.button>
