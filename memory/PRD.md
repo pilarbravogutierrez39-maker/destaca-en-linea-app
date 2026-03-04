@@ -92,10 +92,16 @@ Build a full-stack web platform for the digital marketing agency "Destaca en Lí
   - Multi-turn conversation support
   - Custom "Consultor Senior" persona
   - Conversation stored in database
+  - **Lead Magnet Integration**: 
+    - Guía gratuita "7 Estrategias de Marketing Digital que Funcionan para PYMES en 2025"
+    - Captura automática de emails cuando el usuario proporciona su correo
+    - Leads guardados en colección `chat_leads` de MongoDB
+    - Endpoint `/api/chat-leads` para consultar leads capturados
 
 #### Integrations
 - [x] Chatbot backend with Gemini AI
 - [x] MongoDB for data persistence
+- [x] Lead magnet email capture
 
 ### Pending/Known Issues
 

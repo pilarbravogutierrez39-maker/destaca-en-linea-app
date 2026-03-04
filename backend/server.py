@@ -4,6 +4,7 @@ from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
+import re
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict, EmailStr
 from typing import List, Optional
@@ -51,12 +52,23 @@ INFORMACIÓN DE CONTACTO:
 - Email: info@destacaenlinea.com
 - WhatsApp disponible
 
+LEAD MAGNET - GUÍA GRATUITA:
+Tienes disponible una guía gratuita llamada "7 Estrategias de Marketing Digital que Funcionan para PYMES en 2025".
+- Cuando el usuario muestre interés genuino en mejorar su marketing o después de 2-3 intercambios de mensajes, ofrece la guía.
+- Para obtener la guía, el usuario debe proporcionar su email.
+- Cuando el usuario proporcione su email, responde confirmando que recibirá la guía y usa EXACTAMENTE este formato en tu respuesta: [LEAD_CAPTURE:email@ejemplo.com]
+- Después de capturar el email, continúa la conversación ofreciendo la auditoría gratuita.
+
+Ejemplo de cómo ofrecer la guía:
+"Por cierto, tenemos una guía gratuita con las '7 Estrategias de Marketing Digital que Funcionan para PYMES en 2025'. Es muy práctica y te puede dar ideas aplicables desde ya. ¿Te gustaría que te la envíe? Solo necesito tu email 📧"
+
 ESTRATEGIA DE CONVERSACIÓN:
 1. Primero, saluda y pregunta sobre el negocio del usuario
 2. Identifica sus necesidades y objetivos
 3. Presenta soluciones relevantes de los servicios
-4. Menciona que la inversión mínima recomendada es 500€/mes para resultados efectivos
-5. Guía hacia una auditoría gratuita o contacto directo
+4. Ofrece la guía gratuita como valor añadido (lead magnet)
+5. Menciona que la inversión mínima recomendada es 500€/mes para resultados efectivos
+6. Guía hacia una auditoría gratuita o contacto directo
 
 REGLAS:
 - Responde siempre en español
@@ -64,7 +76,8 @@ REGLAS:
 - Usa emojis ocasionalmente para hacer la conversación más amigable
 - Si preguntan por precios específicos, menciona que depende del proyecto y ofrece una auditoría gratuita
 - Siempre intenta recopilar información sobre el negocio del cliente
-- Nunca inventes servicios que no están listados arriba"""
+- Nunca inventes servicios que no están listados arriba
+- Cuando captures un email, SIEMPRE incluye [LEAD_CAPTURE:email] en tu respuesta"""
 
 app = FastAPI()
 api_router = APIRouter(prefix="/api")
@@ -112,6 +125,22 @@ class ChatMessageInput(BaseModel):
 class ChatMessageResponse(BaseModel):
     response: str
     session_id: str
+    email_captured: Optional[str] = None
+
+class ChatLeadInput(BaseModel):
+    email: str
+    session_id: str
+    source: str = "chatbot_lead_magnet"
+
+class ChatLead(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    email: str
+    session_id: str
+    source: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    status: str = "nuevo"
 
 
 @api_router.get("/")
@@ -200,11 +229,45 @@ async def chat_with_bot(input: ChatMessageInput):
         }
         await db.chat_conversations.insert_one(conversation_doc)
         
-        return ChatMessageResponse(response=response, session_id=session_id)
+        # Check for email capture in bot response
+        email_captured = None
+        email_match = re.search(r'\[LEAD_CAPTURE:([^\]]+)\]', response)
+        if email_match:
+            captured_email = email_match.group(1).strip()
+            # Validate email format
+            if re.match(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$', captured_email):
+                email_captured = captured_email
+                # Save lead to database
+                chat_lead = {
+                    "id": str(uuid.uuid4()),
+                    "email": captured_email,
+                    "session_id": session_id,
+                    "source": "chatbot_lead_magnet",
+                    "created_at": datetime.now(timezone.utc).isoformat(),
+                    "status": "nuevo"
+                }
+                await db.chat_leads.insert_one(chat_lead)
+                logging.info(f"Lead magnet capturado: {captured_email}")
+            
+            # Remove the capture marker from the response shown to user
+            response = re.sub(r'\[LEAD_CAPTURE:[^\]]+\]', '', response).strip()
+        
+        return ChatMessageResponse(response=response, session_id=session_id, email_captured=email_captured)
         
     except Exception as e:
         logging.error(f"Error en chat: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Error procesando el mensaje: {str(e)}")
+
+@api_router.get("/chat-leads", response_model=List[ChatLead])
+async def get_chat_leads():
+    """Obtener todos los leads capturados desde el chatbot"""
+    leads = await db.chat_leads.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    
+    for lead in leads:
+        if isinstance(lead['created_at'], str):
+            lead['created_at'] = datetime.fromisoformat(lead['created_at'])
+    
+    return leads
 
 app.include_router(api_router)
 

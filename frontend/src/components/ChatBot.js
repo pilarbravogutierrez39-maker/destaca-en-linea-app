@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MessageCircle, X, Send } from 'lucide-react';
+import { MessageCircle, X, Send, Gift, CheckCircle } from 'lucide-react';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
 
@@ -16,6 +16,7 @@ const ChatBot = () => {
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [sessionId] = useState(() => `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`);
+  const [emailCaptured, setEmailCaptured] = useState(false);
   const messagesEndRef = useRef(null);
 
   const scrollToBottom = () => {
@@ -58,12 +59,25 @@ const ChatBot = () => {
 
       const data = await response.json();
       
-      const botResponse = {
-        role: 'bot',
-        content: data.response,
-        time: new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
-      };
-      setMessages(prev => [...prev, botResponse]);
+      // Check if email was captured (lead magnet)
+      if (data.email_captured) {
+        setEmailCaptured(true);
+        // Add a special message about the guide
+        const guideMessage = {
+          role: 'bot',
+          content: data.response,
+          time: new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }),
+          isLeadCapture: true
+        };
+        setMessages(prev => [...prev, guideMessage]);
+      } else {
+        const botResponse = {
+          role: 'bot',
+          content: data.response,
+          time: new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
+        };
+        setMessages(prev => [...prev, botResponse]);
+      }
     } catch (error) {
       console.error('Error al enviar mensaje:', error);
       const errorResponse = {
@@ -123,9 +137,17 @@ const ChatBot = () => {
                     className={`max-w-[85%] rounded-2xl px-4 py-3 ${
                       message.role === 'user'
                         ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white'
+                        : message.isLeadCapture
+                        ? 'bg-gradient-to-r from-emerald-600/20 to-cyan-600/20 border border-emerald-500/30 text-slate-200'
                         : 'bg-slate-800 text-slate-200'
                     }`}
                   >
+                    {message.isLeadCapture && (
+                      <div className="flex items-center gap-2 mb-2 text-emerald-400">
+                        <CheckCircle size={16} />
+                        <span className="text-xs font-medium">Guía enviada a tu email</span>
+                      </div>
+                    )}
                     <p className="text-sm whitespace-pre-line leading-relaxed">{message.content}</p>
                     <p className="text-xs opacity-60 mt-1">{message.time}</p>
                   </div>
