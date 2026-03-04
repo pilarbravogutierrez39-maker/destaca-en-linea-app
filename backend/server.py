@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field, ConfigDict, EmailStr
 from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
+from emergentintegrations.llm.chat import LlmChat, UserMessage
 
 
 ROOT_DIR = Path(__file__).parent
@@ -17,6 +18,53 @@ load_dotenv(ROOT_DIR / '.env')
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
+
+# Gemini API Key (user's key - may have quota limits)
+GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
+# Emergent LLM Key (fallback)
+EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY', '')
+
+# Use Emergent key as primary (more reliable), fallback to user's Gemini key
+LLM_API_KEY = EMERGENT_LLM_KEY if EMERGENT_LLM_KEY else GEMINI_API_KEY
+
+# Chat sessions storage
+chat_sessions = {}
+
+# System prompt for the chatbot
+SYSTEM_PROMPT = """Eres un Consultor Senior de la agencia de marketing digital "Destaca en Línea". Tu objetivo es guiar a potenciales clientes hacia una auditoría o contacto directo, utilizando un enfoque consultivo y profesional.
+
+PERSONALIDAD Y TONO:
+- Profesional pero cercano
+- Consultivo, no vendedor agresivo
+- Experto en marketing digital para PYMES
+- Empático con los desafíos de los pequeños empresarios
+
+SERVICIOS QUE OFRECE LA AGENCIA:
+1. SEO Local y estrategias de captación con herramientas como Mailerfind
+2. Email marketing con Hostinger Reach y copywriting profesional
+3. Desarrollo web: landings de alta conversión, tiendas online, plataformas complejas
+4. Google Ads y automatización de procesos
+5. Análisis de datos y optimización continua
+
+INFORMACIÓN DE CONTACTO:
+- Teléfono: +34 611 436 663
+- Email: info@destacaenlinea.com
+- WhatsApp disponible
+
+ESTRATEGIA DE CONVERSACIÓN:
+1. Primero, saluda y pregunta sobre el negocio del usuario
+2. Identifica sus necesidades y objetivos
+3. Presenta soluciones relevantes de los servicios
+4. Menciona que la inversión mínima recomendada es 500€/mes para resultados efectivos
+5. Guía hacia una auditoría gratuita o contacto directo
+
+REGLAS:
+- Responde siempre en español
+- Sé conciso pero informativo
+- Usa emojis ocasionalmente para hacer la conversación más amigable
+- Si preguntan por precios específicos, menciona que depende del proyecto y ofrece una auditoría gratuita
+- Siempre intenta recopilar información sobre el negocio del cliente
+- Nunca inventes servicios que no están listados arriba"""
 
 app = FastAPI()
 api_router = APIRouter(prefix="/api")
@@ -56,6 +104,14 @@ class Lead(BaseModel):
     acepto_tratamiento: bool
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     status: str = "nuevo"
+
+class ChatMessageInput(BaseModel):
+    message: str
+    session_id: str
+
+class ChatMessageResponse(BaseModel):
+    response: str
+    session_id: str
 
 
 @api_router.get("/")
@@ -112,6 +168,43 @@ async def get_leads():
             lead['created_at'] = datetime.fromisoformat(lead['created_at'])
     
     return leads
+
+@api_router.post("/chat", response_model=ChatMessageResponse)
+async def chat_with_bot(input: ChatMessageInput):
+    """Endpoint para el chatbot con Gemini"""
+    try:
+        session_id = input.session_id
+        
+        # Get or create chat session
+        if session_id not in chat_sessions:
+            chat_sessions[session_id] = LlmChat(
+                api_key=LLM_API_KEY,
+                session_id=session_id,
+                system_message=SYSTEM_PROMPT
+            ).with_model("gemini", "gemini-2.0-flash")
+        
+        chat = chat_sessions[session_id]
+        
+        # Create user message
+        user_message = UserMessage(text=input.message)
+        
+        # Get response from Gemini
+        response = await chat.send_message(user_message)
+        
+        # Store conversation in database for persistence
+        conversation_doc = {
+            "session_id": session_id,
+            "user_message": input.message,
+            "bot_response": response,
+            "timestamp": datetime.now(timezone.utc).isoformat()
+        }
+        await db.chat_conversations.insert_one(conversation_doc)
+        
+        return ChatMessageResponse(response=response, session_id=session_id)
+        
+    except Exception as e:
+        logging.error(f"Error en chat: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Error procesando el mensaje: {str(e)}")
 
 app.include_router(api_router)
 
