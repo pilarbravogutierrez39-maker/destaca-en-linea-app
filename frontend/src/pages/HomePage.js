@@ -1,7 +1,6 @@
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
 import LogoCarousel from '@/components/LogoCarousel';
-import GoogleReviews from '@/components/GoogleReviews';
 import Services from '@/components/Services';
 import CasosExito from '@/components/CasosExito';
 import Proceso from '@/components/Proceso';
@@ -17,7 +16,6 @@ const HomePage = () => {
       <main>
         <Hero />
         <LogoCarousel />
-        <GoogleReviews />
         <Services />
         <CasosExito />
         <Proceso />
