@@ -1,0 +1,22 @@
+# Robots.txt para Destaca en Línea
+# https://destacaenlinea.com
+
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://destacaenlinea.com/sitemap.xml
+
+# Bloquear recursos innecesarios
+Disallow: /api/
+Disallow: /*.json$
+
+# Permitir crawlers de redes sociales
+User-agent: facebookexternalhit
+Allow: /
+
+User-agent: Twitterbot
+Allow: /
+
+User-agent: LinkedInBot
+Allow: /
