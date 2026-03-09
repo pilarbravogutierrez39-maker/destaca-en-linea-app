@@ -1,10 +1,15 @@
 import { motion } from 'framer-motion';
+import { useEffect } from 'react';
 import { ArrowLeft, Shield } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 
 const PoliticaPrivacidadPage = () => {
+  useEffect(() => {
+    document.title = 'Política de Privacidad | Destaca en Línea';
+  }, []);
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />

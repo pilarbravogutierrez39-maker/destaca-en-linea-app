@@ -4,8 +4,30 @@ import { Link, useParams } from 'react-router-dom';
 import { Mail, Target, Globe, ShoppingCart, Workflow, TrendingUp } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import { useEffect } from 'react';
 
 const servicesData = {
+  'email-marketing': {
+    icon: Mail,
+    title: 'Email Marketing Profesional',
+    gradient: 'from-violet-600 to-fuchsia-600',
+    subtitle: 'Campañas de email que convierten',
+    description: 'Estrategias de email marketing personalizadas con automatización, segmentación avanzada y copywriting que convierte suscriptores en clientes.',
+    image: 'https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?w=1200&q=80',
+    benefits: [
+      'Diseño de campañas con alta tasa de apertura',
+      'Automatización de secuencias de nurturing',
+      'Segmentación avanzada de audiencias',
+      'Copywriting persuasivo profesional',
+      'A/B testing continuo para optimización',
+      'Análisis de métricas y ROI detallado'
+    ],
+    seo: {
+      title: 'Email Marketing Profesional Madrid | Destaca en Línea',
+      description: 'Agencia de email marketing en Madrid. Campañas automatizadas, copywriting persuasivo y análisis de ROI. Aumenta conversiones hasta 400%. ¡Consulta gratis!',
+      keywords: 'email marketing madrid, agencia email marketing, campañas email, automatización email, newsletter profesional'
+    }
+  },
   'google-ads': {
     icon: Target,
     title: 'Gestión de Google Ads',
@@ -20,7 +42,12 @@ const servicesData = {
       'Landing pages optimizadas para conversiones',
       'Remarketing y audiencias personalizadas',
       'Reportes detallados de ROI y performance'
-    ]
+    ],
+    seo: {
+      title: 'Agencia Google Ads Madrid | Gestión SEM Profesional',
+      description: 'Gestión experta de campañas Google Ads en Madrid. Maximiza tu inversión con ROI garantizado. Certificados Google Partner. ¡Primera auditoría gratis!',
+      keywords: 'google ads madrid, agencia sem madrid, campañas google ads, publicidad google, adwords madrid'
+    }
   },
   'desarrollo-web-ia': {
     icon: Globe,
@@ -36,7 +63,12 @@ const servicesData = {
       'Análisis predictivo de comportamiento',
       'Diseño responsive y rápido',
       'Integración con herramientas de marketing'
-    ]
+    ],
+    seo: {
+      title: 'Diseño Web Profesional Madrid | Webs que Venden',
+      description: 'Desarrollo web a medida en Madrid. Landings de alta conversión, tiendas online y plataformas. Diseño UX/UI + SEO incluido. ¡Presupuesto sin compromiso!',
+      keywords: 'diseño web madrid, desarrollo web madrid, paginas web profesionales, landing pages madrid, web con ia'
+    }
   },
   'ecommerce': {
     icon: ShoppingCart,
@@ -52,7 +84,12 @@ const servicesData = {
       'Estrategias de upselling y cross-selling',
       'Recuperación de carritos abandonados',
       'Optimización de tasas de conversión'
-    ]
+    ],
+    seo: {
+      title: 'Crear Tienda Online Madrid | Ecommerce Profesional',
+      description: 'Desarrollo de tiendas online en Madrid. Shopify, WooCommerce o custom. Pasarelas de pago, SEO y estrategias de conversión incluidas. ¡Consulta gratis!',
+      keywords: 'tienda online madrid, ecommerce madrid, crear tienda online, shopify madrid, woocommerce madrid'
+    }
   },
   'automatizacion': {
     icon: Workflow,
@@ -68,7 +105,12 @@ const servicesData = {
       'Automatización de reportes y análisis',
       'Chatbots y respuestas automáticas',
       'Reducción del 70% en tareas manuales'
-    ]
+    ],
+    seo: {
+      title: 'Automatización Marketing Madrid | Workflows Inteligentes',
+      description: 'Automatización de marketing y ventas en Madrid. Integra CRM, email y redes sociales. Reduce 70% tareas manuales. ¡Diagnóstico gratuito!',
+      keywords: 'automatizacion marketing madrid, workflows automatizados, integracion crm, zapier madrid, make madrid'
+    }
   },
   'escalamiento': {
     icon: TrendingUp,
@@ -84,13 +126,31 @@ const servicesData = {
       'Implementación de growth loops',
       'Testing y experimentación continua',
       'Modelos de atribución multi-canal'
-    ]
+    ],
+    seo: {
+      title: 'Growth Hacking Madrid | Escalamiento de Negocios',
+      description: 'Estrategias de growth hacking y escalamiento en Madrid. Optimización de funnels, adquisición de clientes y aumento de LTV. ¡Análisis gratuito!',
+      keywords: 'growth hacking madrid, escalamiento negocios, captacion clientes madrid, optimizacion funnels, growth marketing'
+    }
   }
 };
 
 const ServiceDetailPage = () => {
   const { slug } = useParams();
   const service = servicesData[slug];
+  
+  // SEO values (with fallback for when service doesn't exist)
+  const seoTitle = service?.seo?.title || (service?.title ? `${service.title} | Destaca en Línea` : 'Servicio no encontrado | Destaca en Línea');
+  const seoDescription = service?.seo?.description || service?.description || '';
+
+  // Update document title
+  useEffect(() => {
+    document.title = seoTitle;
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc && seoDescription) {
+      metaDesc.setAttribute('content', seoDescription);
+    }
+  }, [seoTitle, seoDescription]);
 
   if (!service) {
     return (
@@ -104,6 +164,7 @@ const ServiceDetailPage = () => {
   }
 
   const Icon = service.icon;
+  const canonicalUrl = `https://destacaenlinea.com/servicios/${slug}`;
 
   const scrollToContact = () => {
     window.location.href = '/#contacto';
