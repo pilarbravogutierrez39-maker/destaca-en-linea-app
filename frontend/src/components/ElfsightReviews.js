@@ -78,20 +78,26 @@ const ElfsightReviews = () => {
           color: #ffffff !important;
         }
         
-        /* Review cards - transparent with subtle border */
+        /* Review cards - NO borders, NO backgrounds */
         .elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4 [class*="review-item"],
         .elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4 [class*="review-content"],
-        .elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4 [class*="card"] {
-          background: rgba(255, 255, 255, 0.05) !important;
-          border: 1px solid rgba(255, 255, 255, 0.1) !important;
-          border-radius: 16px !important;
-          backdrop-filter: blur(10px) !important;
+        .elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4 [class*="card"],
+        .elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4 [class*="review"],
+        .elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4 [class*="item"] {
+          background: transparent !important;
+          border: none !important;
+          box-shadow: none !important;
+          border-radius: 0 !important;
         }
         
-        /* Header/summary section */
+        /* Header/summary section - no borders */
         .elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4 [class*="header"],
-        .elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4 [class*="summary"] {
+        .elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4 [class*="summary"],
+        .elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4 [class*="rating-box"],
+        .elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4 [class*="stars-container"] {
           background: transparent !important;
+          border: none !important;
+          box-shadow: none !important;
         }
         
         /* Keep star colors yellow */
@@ -115,12 +121,13 @@ const ElfsightReviews = () => {
           color: #94a3b8 !important;
         }
         
-        /* Buttons styled with gradient */
+        /* Buttons - clean style without box */
         .elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4 button,
         .elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4 [class*="button"],
         .elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4 a[class*="button"] {
           background: linear-gradient(to right, #7c3aed, #d946ef) !important;
           border: none !important;
+          box-shadow: none !important;
           color: #ffffff !important;
           border-radius: 9999px !important;
         }
@@ -130,17 +137,23 @@ const ElfsightReviews = () => {
           color: #a78bfa !important;
         }
         
-        /* Navigation arrows */
+        /* Navigation arrows - minimal style */
         .elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4 [class*="arrow"],
         .elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4 [class*="nav"] button {
-          background: rgba(255, 255, 255, 0.1) !important;
-          border: 1px solid rgba(255, 255, 255, 0.2) !important;
+          background: transparent !important;
+          border: none !important;
+          box-shadow: none !important;
         }
         
         /* Powered by badge - hide or style */
         .elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4 [class*="powered"],
         .elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4 [class*="branding"] {
           opacity: 0.5 !important;
+        }
+        
+        /* Remove any remaining borders/shadows from all elements */
+        .elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4 * {
+          box-shadow: none !important;
         }
       `}</style>
     </section>
