@@ -6,6 +6,7 @@ import CasosExito from '@/components/CasosExito';
 import Proceso from '@/components/Proceso';
 import FAQ from '@/components/FAQ';
 import ContactForm from '@/components/ContactForm';
+import ElfsightReviews from '@/components/ElfsightReviews';
 import Footer from '@/components/Footer';
 import ChatBot from '@/components/ChatBot';
 
@@ -21,6 +22,7 @@ const HomePage = () => {
         <Proceso />
         <FAQ />
         <ContactForm />
+        <ElfsightReviews />
       </main>
       <Footer />
       <ChatBot />
