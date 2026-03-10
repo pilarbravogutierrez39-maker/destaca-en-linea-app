@@ -5,6 +5,8 @@ from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 import re
+import asyncio
+import resend
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict, EmailStr
 from typing import List, Optional
@@ -28,8 +30,34 @@ EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY', '')
 # Use Emergent key as primary (more reliable), fallback to user's Gemini key
 LLM_API_KEY = EMERGENT_LLM_KEY if EMERGENT_LLM_KEY else GEMINI_API_KEY
 
+# Resend email configuration
+RESEND_API_KEY = os.environ.get('RESEND_API_KEY', '')
+NOTIFICATION_EMAIL = os.environ.get('NOTIFICATION_EMAIL', 'info@destacaenlinea.com')
+resend.api_key = RESEND_API_KEY
+
 # Chat sessions storage
 chat_sessions = {}
+
+
+async def send_notification_email(subject: str, html_content: str):
+    """Send notification email to the corporate address"""
+    if not RESEND_API_KEY:
+        logging.warning("RESEND_API_KEY not configured, skipping email notification")
+        return None
+    
+    try:
+        params = {
+            "from": "Destaca en Línea <onboarding@resend.dev>",
+            "to": [NOTIFICATION_EMAIL],
+            "subject": subject,
+            "html": html_content
+        }
+        result = await asyncio.to_thread(resend.Emails.send, params)
+        logging.info(f"Email notification sent: {subject}")
+        return result
+    except Exception as e:
+        logging.error(f"Failed to send email notification: {str(e)}")
+        return None
 
 # System prompt for the chatbot
 SYSTEM_PROMPT = """Eres un Consultor Senior de la agencia de marketing digital "Destaca en Línea". Tu objetivo es guiar a potenciales clientes hacia una auditoría o contacto directo, utilizando un enfoque consultivo y profesional.
@@ -183,6 +211,52 @@ async def create_lead(input: LeadFormInput):
         
         logging.info(f"Nuevo lead creado: {lead_obj.nombre} - {lead_obj.empresa} - {lead_obj.telefono}")
         
+        # Send email notification
+        email_html = f"""
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+            <h2 style="color: #7C3AED; border-bottom: 2px solid #7C3AED; padding-bottom: 10px;">
+                🎯 Nuevo Lead desde el Formulario de Contacto
+            </h2>
+            <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+                <tr style="background-color: #f8f9fa;">
+                    <td style="padding: 12px; border: 1px solid #dee2e6; font-weight: bold; width: 35%;">Nombre</td>
+                    <td style="padding: 12px; border: 1px solid #dee2e6;">{lead_obj.nombre}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 12px; border: 1px solid #dee2e6; font-weight: bold;">Empresa</td>
+                    <td style="padding: 12px; border: 1px solid #dee2e6;">{lead_obj.empresa}</td>
+                </tr>
+                <tr style="background-color: #f8f9fa;">
+                    <td style="padding: 12px; border: 1px solid #dee2e6; font-weight: bold;">Teléfono</td>
+                    <td style="padding: 12px; border: 1px solid #dee2e6;">{lead_obj.telefono}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 12px; border: 1px solid #dee2e6; font-weight: bold;">Email</td>
+                    <td style="padding: 12px; border: 1px solid #dee2e6;">{lead_obj.email}</td>
+                </tr>
+                <tr style="background-color: #f8f9fa;">
+                    <td style="padding: 12px; border: 1px solid #dee2e6; font-weight: bold;">Interés Principal</td>
+                    <td style="padding: 12px; border: 1px solid #dee2e6;">{lead_obj.interes_principal}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 12px; border: 1px solid #dee2e6; font-weight: bold;">Presupuesto Mensual</td>
+                    <td style="padding: 12px; border: 1px solid #dee2e6;">{lead_obj.presupuesto_mensual}</td>
+                </tr>
+            </table>
+            <div style="margin-top: 20px; padding: 15px; background-color: #f8f9fa; border-left: 4px solid #7C3AED;">
+                <strong>Mensaje:</strong><br>
+                {lead_obj.mensaje}
+            </div>
+            <p style="margin-top: 20px; color: #6c757d; font-size: 12px;">
+                Recibido: {datetime.now(timezone.utc).strftime('%d/%m/%Y %H:%M')} UTC
+            </p>
+        </div>
+        """
+        await send_notification_email(
+            subject=f"🎯 Nuevo Lead: {lead_obj.nombre} - {lead_obj.empresa}",
+            html_content=email_html
+        )
+        
         return lead_obj
     except Exception as e:
         logging.error(f"Error creando lead: {str(e)}")
@@ -249,6 +323,40 @@ async def chat_with_bot(input: ChatMessageInput):
                 }
                 await db.chat_leads.insert_one(chat_lead)
                 logging.info(f"Lead magnet capturado: {captured_email}")
+                
+                # Send email notification for chatbot lead
+                email_html = f"""
+                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+                    <h2 style="color: #10B981; border-bottom: 2px solid #10B981; padding-bottom: 10px;">
+                        💬 Nuevo Lead desde el Chatbot (Lead Magnet)
+                    </h2>
+                    <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+                        <tr style="background-color: #f8f9fa;">
+                            <td style="padding: 12px; border: 1px solid #dee2e6; font-weight: bold; width: 35%;">Email</td>
+                            <td style="padding: 12px; border: 1px solid #dee2e6;">{captured_email}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 12px; border: 1px solid #dee2e6; font-weight: bold;">Origen</td>
+                            <td style="padding: 12px; border: 1px solid #dee2e6;">Guía gratuita "7 Estrategias de Marketing Digital"</td>
+                        </tr>
+                        <tr style="background-color: #f8f9fa;">
+                            <td style="padding: 12px; border: 1px solid #dee2e6; font-weight: bold;">Session ID</td>
+                            <td style="padding: 12px; border: 1px solid #dee2e6; font-size: 11px;">{session_id}</td>
+                        </tr>
+                    </table>
+                    <div style="margin-top: 20px; padding: 15px; background-color: #f0fdf4; border-left: 4px solid #10B981;">
+                        <strong>Último mensaje del usuario:</strong><br>
+                        {input.message}
+                    </div>
+                    <p style="margin-top: 20px; color: #6c757d; font-size: 12px;">
+                        Recibido: {datetime.now(timezone.utc).strftime('%d/%m/%Y %H:%M')} UTC
+                    </p>
+                </div>
+                """
+                await send_notification_email(
+                    subject=f"💬 Nuevo Lead Chatbot: {captured_email}",
+                    html_content=email_html
+                )
             
             # Remove the capture marker from the response shown to user
             response = re.sub(r'\[LEAD_CAPTURE:[^\]]+\]', '', response).strip()
