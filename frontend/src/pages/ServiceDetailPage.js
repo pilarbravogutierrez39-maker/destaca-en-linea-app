@@ -205,7 +205,7 @@ const ServiceDetailPage = () => {
             <img
               src={service.image}
               alt={service.title}
-              className="w-full h-96 object-cover rounded-2xl mb-12"
+              className="w-full h-auto object-contain rounded-2xl mb-12"
             />
 
             <div className="prose prose-invert prose-lg max-w-none mb-12">
