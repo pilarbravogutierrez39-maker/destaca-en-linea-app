@@ -143,12 +143,14 @@ const ParallaxImage = ({ src, alt }) => {
     offset: ["start end", "end start"]
   });
   
-  const y = useTransform(scrollYProgress, [0, 1], [-50, 50]);
-  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [1.1, 1, 1.1]);
-  const opacity = useTransform(scrollYProgress, [0, 0.2, 0.8, 1], [0.8, 1, 1, 0.8]);
+  const y = useTransform(scrollYProgress, [0, 1], [-30, 30]);
+  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [1.05, 1, 1.05]);
+  const opacity = useTransform(scrollYProgress, [0, 0.2, 0.8, 1], [0.9, 1, 1, 0.9]);
 
   return (
-    <div ref={ref} className="relative overflow-hidden rounded-2xl mb-12">
+    <div ref={ref} className="relative mb-12 py-8">
+      {/* Subtle glow effect */}
+      <div className="absolute inset-0 bg-gradient-to-r from-violet-600/20 via-fuchsia-600/20 to-violet-600/20 rounded-2xl blur-xl opacity-50 -z-10" />
       <motion.div
         style={{ y, scale, opacity }}
         className="relative"
@@ -156,16 +158,14 @@ const ParallaxImage = ({ src, alt }) => {
         <motion.img
           src={src}
           alt={alt}
-          className="w-full h-auto object-contain"
-          initial={{ scale: 1.1 }}
+          className="w-full h-auto object-contain rounded-2xl"
+          initial={{ scale: 1.02 }}
           whileInView={{ scale: 1 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
         />
         {/* Gradient overlay for depth effect */}
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/30 via-transparent to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/20 via-transparent to-transparent pointer-events-none rounded-2xl" />
       </motion.div>
-      {/* Subtle glow effect */}
-      <div className="absolute -inset-1 bg-gradient-to-r from-violet-600/20 via-fuchsia-600/20 to-violet-600/20 rounded-2xl blur-xl opacity-50 -z-10" />
     </div>
   );
 };
