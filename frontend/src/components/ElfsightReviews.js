@@ -51,12 +51,20 @@ const ElfsightReviews = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.2 }}
-          className="elfsight-reviews-wrapper"
+          className="elfsight-reviews-wrapper relative"
         >
           <div 
             className="elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4" 
             data-elfsight-app-lazy
           />
+          {/* Google Partner badge positioned to cover Elfsight branding */}
+          <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 z-50 bg-slate-950 flex items-center justify-center" style={{ minWidth: '300px', padding: '8px 50px' }}>
+            <img 
+              src="https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/dd5nmi2s_image.png" 
+              alt="Google Partner" 
+              style={{ height: '28px', width: 'auto' }}
+            />
+          </div>
         </motion.div>
       </div>
 
@@ -145,10 +153,18 @@ const ElfsightReviews = () => {
           box-shadow: none !important;
         }
         
-        /* Powered by badge - hide or style */
+        /* Powered by badge - HIDE completely */
         .elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4 [class*="powered"],
-        .elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4 [class*="branding"] {
-          opacity: 0.5 !important;
+        .elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4 [class*="branding"],
+        .elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4 [class*="eapps-link"],
+        .elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4 a[href*="elfsight"],
+        .elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4 [class*="widget-branding"],
+        [class*="eapps-widget-toolbar"] {
+          display: none !important;
+          visibility: hidden !important;
+          opacity: 0 !important;
+          height: 0 !important;
+          overflow: hidden !important;
         }
         
         /* Remove any remaining borders/shadows from all elements */
