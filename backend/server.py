@@ -62,6 +62,62 @@ async def send_notification_email(subject: str, html_content: str):
         return None
 
 
+async def send_confirmation_to_user(user_email: str, user_name: str):
+    """Send confirmation email to the user who filled out the contact form"""
+    if not RESEND_API_KEY:
+        logging.warning("RESEND_API_KEY not configured, skipping confirmation email")
+        return None
+    
+    html_content = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px 20px; background-color: #0f172a;">
+        <div style="text-align: center; margin-bottom: 30px;">
+            <h1 style="color: #ffffff; font-size: 28px; margin: 0;">¡Hola {user_name}!</h1>
+            <p style="color: #94a3b8; font-size: 16px; margin-top: 10px;">Hemos recibido tu mensaje</p>
+        </div>
+        
+        <div style="background: linear-gradient(135deg, #7c3aed 0%, #db2777 100%); border-radius: 16px; padding: 30px; margin-bottom: 30px;">
+            <h2 style="color: #ffffff; font-size: 22px; margin: 0 0 15px 0;">Gracias por contactarnos</h2>
+            <p style="color: #e2e8f0; font-size: 16px; line-height: 1.6; margin: 0;">
+                Tu solicitud ha sido recibida correctamente. Nuestro equipo de expertos en marketing digital 
+                revisará tu información y se pondrá en contacto contigo en las próximas <strong>24-48 horas</strong>.
+            </p>
+        </div>
+        
+        <div style="background-color: #1e293b; border-radius: 12px; padding: 25px; margin-bottom: 30px;">
+            <h3 style="color: #ffffff; font-size: 18px; margin: 0 0 15px 0;">Mientras tanto...</h3>
+            <p style="color: #94a3b8; font-size: 14px; line-height: 1.6; margin: 0 0 15px 0;">
+                Si tienes alguna consulta urgente, no dudes en contactarnos directamente:
+            </p>
+            <p style="color: #a78bfa; font-size: 14px; margin: 0;">
+                📞 +34 611 436 663<br>
+                ✉️ info@destacaenlinea.com<br>
+                🌐 destacaenlinea.com
+            </p>
+        </div>
+        
+        <div style="text-align: center; padding-top: 20px; border-top: 1px solid #334155;">
+            <p style="color: #64748b; font-size: 12px; margin: 0;">
+                © 2026 Destaca en Línea - Agencia de Marketing Digital en Madrid
+            </p>
+        </div>
+    </div>
+    """
+    
+    try:
+        params = {
+            "from": "Destaca en Línea <onboarding@resend.dev>",
+            "to": [user_email],
+            "subject": f"✅ {user_name}, hemos recibido tu solicitud - Destaca en Línea",
+            "html": html_content
+        }
+        result = await asyncio.to_thread(resend.Emails.send, params)
+        logging.info(f"Confirmation email sent to user: {user_email}")
+        return result
+    except Exception as e:
+        logging.error(f"Failed to send confirmation to user {user_email}: {str(e)}")
+        return None
+
+
 async def send_guide_to_client(client_email: str):
     """Send the marketing guide PDF to the client as attachment"""
     if not RESEND_API_KEY:
@@ -329,6 +385,9 @@ async def create_lead(input: LeadFormInput):
             subject=f"🎯 Nuevo Lead: {lead_obj.nombre} - {lead_obj.empresa}",
             html_content=email_html
         )
+        
+        # Send confirmation email to the user who filled out the form
+        await send_confirmation_to_user(lead_obj.email, lead_obj.nombre)
         
         return lead_obj
     except Exception as e:
