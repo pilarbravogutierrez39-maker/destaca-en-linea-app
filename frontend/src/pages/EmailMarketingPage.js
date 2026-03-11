@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { useRef } from 'react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import ChatBot from '@/components/ChatBot';
 
 // Parallax Image Component
 const ParallaxImage = ({ src, alt }) => {
@@ -177,6 +178,7 @@ const EmailMarketingPage = () => {
       </div>
 
       <Footer />
+      <ChatBot />
     </div>
   );
 };

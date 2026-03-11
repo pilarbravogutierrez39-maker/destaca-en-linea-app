@@ -4,6 +4,7 @@ import { ArrowLeft, FileText } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import ChatBot from '@/components/ChatBot';
 
 const TerminosCondicionesPage = () => {
   useEffect(() => {
@@ -215,6 +216,7 @@ const TerminosCondicionesPage = () => {
       </div>
 
       <Footer />
+      <ChatBot />
     </div>
   );
 };

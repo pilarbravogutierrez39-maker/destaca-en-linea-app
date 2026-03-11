@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import { Mail, Target, Globe, ShoppingCart, Workflow, TrendingUp } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import ChatBot from '@/components/ChatBot';
 import { useEffect, useRef } from 'react';
 
 const servicesData = {
@@ -275,6 +276,7 @@ const ServiceDetailPage = () => {
       </div>
 
       <Footer />
+      <ChatBot />
     </div>
   );
 };
