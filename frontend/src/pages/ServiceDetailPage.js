@@ -1,10 +1,10 @@
-import { motion } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowLeft, CheckCircle } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { Mail, Target, Globe, ShoppingCart, Workflow, TrendingUp } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 const servicesData = {
   'email-marketing': {
@@ -135,6 +135,41 @@ const servicesData = {
   }
 };
 
+// Parallax Image Component
+const ParallaxImage = ({ src, alt }) => {
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"]
+  });
+  
+  const y = useTransform(scrollYProgress, [0, 1], [-50, 50]);
+  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [1.1, 1, 1.1]);
+  const opacity = useTransform(scrollYProgress, [0, 0.2, 0.8, 1], [0.8, 1, 1, 0.8]);
+
+  return (
+    <div ref={ref} className="relative overflow-hidden rounded-2xl mb-12">
+      <motion.div
+        style={{ y, scale, opacity }}
+        className="relative"
+      >
+        <motion.img
+          src={src}
+          alt={alt}
+          className="w-full h-auto object-contain"
+          initial={{ scale: 1.1 }}
+          whileInView={{ scale: 1 }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
+        />
+        {/* Gradient overlay for depth effect */}
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/30 via-transparent to-transparent pointer-events-none" />
+      </motion.div>
+      {/* Subtle glow effect */}
+      <div className="absolute -inset-1 bg-gradient-to-r from-violet-600/20 via-fuchsia-600/20 to-violet-600/20 rounded-2xl blur-xl opacity-50 -z-10" />
+    </div>
+  );
+};
+
 const ServiceDetailPage = () => {
   const { slug } = useParams();
   const service = servicesData[slug];
@@ -202,11 +237,7 @@ const ServiceDetailPage = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
           >
-            <img
-              src={service.image}
-              alt={service.title}
-              className="w-full h-auto object-contain rounded-2xl mb-12"
-            />
+            <ParallaxImage src={service.image} alt={service.title} />
 
             <div className="prose prose-invert prose-lg max-w-none mb-12">
               <h2 className="font-outfit font-bold text-3xl text-white mb-6">¿Qué incluye este servicio?</h2>

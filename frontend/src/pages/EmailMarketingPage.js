@@ -1,8 +1,42 @@
-import { motion } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowLeft, Mail, CheckCircle, Target, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useRef } from 'react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+
+// Parallax Image Component
+const ParallaxImage = ({ src, alt }) => {
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"]
+  });
+  
+  const y = useTransform(scrollYProgress, [0, 1], [-50, 50]);
+  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [1.1, 1, 1.1]);
+  const opacity = useTransform(scrollYProgress, [0, 0.2, 0.8, 1], [0.8, 1, 1, 0.8]);
+
+  return (
+    <div ref={ref} className="relative overflow-hidden rounded-2xl mb-8">
+      <motion.div
+        style={{ y, scale, opacity }}
+        className="relative"
+      >
+        <motion.img
+          src={src}
+          alt={alt}
+          className="w-full h-auto object-contain"
+          initial={{ scale: 1.1 }}
+          whileInView={{ scale: 1 }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/30 via-transparent to-transparent pointer-events-none" />
+      </motion.div>
+      <div className="absolute -inset-1 bg-gradient-to-r from-violet-600/20 via-fuchsia-600/20 to-violet-600/20 rounded-2xl blur-xl opacity-50 -z-10" />
+    </div>
+  );
+};
 
 const EmailMarketingPage = () => {
   const scrollToContact = () => {
@@ -42,10 +76,9 @@ const EmailMarketingPage = () => {
             transition={{ delay: 0.2 }}
             className="prose prose-invert prose-lg max-w-none"
           >
-            <img
+            <ParallaxImage 
               src="https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/s6og1lca_Gemini_Generated_Image_pwbn83pwbn83pwbn.png"
               alt="Guía Esencial de Email Marketing"
-              className="w-full rounded-2xl mb-8"
             />
 
             <h2 className="font-outfit font-bold text-3xl text-white mb-6">¿Por qué Email Marketing?</h2>
