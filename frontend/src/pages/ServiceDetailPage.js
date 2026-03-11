@@ -118,7 +118,7 @@ const servicesData = {
     gradient: 'from-indigo-600 to-violet-600',
     subtitle: 'Crece de forma sostenible',
     description: 'Estrategias de growth hacking y optimización de funnels para escalar tu negocio de forma rentable y sostenible.',
-    image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1200&q=80',
+    image: 'https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/egv4mwp2_Gemini_Generated_Image_nvgfw8nvgfw8nvgf.png',
     benefits: [
       'Análisis profundo de funnels de conversión',
       'Estrategias de adquisición de clientes',
