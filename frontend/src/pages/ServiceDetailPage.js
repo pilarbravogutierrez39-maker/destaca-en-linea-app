@@ -13,7 +13,7 @@ const servicesData = {
     gradient: 'from-violet-600 to-fuchsia-600',
     subtitle: 'Campañas de email que convierten',
     description: 'Estrategias de email marketing personalizadas con automatización, segmentación avanzada y copywriting que convierte suscriptores en clientes.',
-    image: 'https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?w=1200&q=80',
+    image: 'https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/s6og1lca_Gemini_Generated_Image_pwbn83pwbn83pwbn.png',
     benefits: [
       'Diseño de campañas con alta tasa de apertura',
       'Automatización de secuencias de nurturing',

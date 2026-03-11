@@ -43,9 +43,9 @@ const EmailMarketingPage = () => {
             className="prose prose-invert prose-lg max-w-none"
           >
             <img
-              src="https://images.unsplash.com/photo-1563986768609-322da13575f3?w=1200&q=80"
-              alt="Email Marketing"
-              className="w-full h-96 object-cover rounded-2xl mb-8"
+              src="https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/s6og1lca_Gemini_Generated_Image_pwbn83pwbn83pwbn.png"
+              alt="Guía Esencial de Email Marketing"
+              className="w-full rounded-2xl mb-8"
             />
 
             <h2 className="font-outfit font-bold text-3xl text-white mb-6">¿Por qué Email Marketing?</h2>
