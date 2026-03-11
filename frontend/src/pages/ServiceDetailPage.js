@@ -97,7 +97,7 @@ const servicesData = {
     gradient: 'from-orange-600 to-red-600',
     subtitle: 'Ahorra tiempo y reduce errores',
     description: 'Automatización de procesos de marketing y ventas mediante integraciones inteligentes entre tus herramientas.',
-    image: 'https://images.unsplash.com/photo-1518186285589-2f7649de83e0?w=1200&q=80',
+    image: 'https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/r9hxokq3_Gemini_Generated_Image_wz6u53wz6u53wz6u.png',
     benefits: [
       'Integración entre CRM, email y redes sociales',
       'Workflows automatizados de nurturing',
