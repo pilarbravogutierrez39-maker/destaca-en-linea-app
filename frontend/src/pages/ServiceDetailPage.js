@@ -55,7 +55,7 @@ const servicesData = {
     gradient: 'from-fuchsia-600 to-pink-600',
     subtitle: 'Páginas web inteligentes que convierten',
     description: 'Desarrollo de sitios web modernos con inteligencia artificial que personalizan la experiencia del usuario y maximizan las conversiones.',
-    image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=1200&q=80',
+    image: 'https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/iw0qcf6r_Gemini_Generated_Image_vvoapwvvoapwvvoa.png',
     benefits: [
       'Landing pages con personalización dinámica',
       'Chatbots inteligentes integrados',
