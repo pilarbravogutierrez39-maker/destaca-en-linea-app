@@ -59,6 +59,66 @@ async def send_notification_email(subject: str, html_content: str):
         logging.error(f"Failed to send email notification: {str(e)}")
         return None
 
+
+async def send_guide_to_client(client_email: str):
+    """Send the marketing guide PDF to the client"""
+    if not RESEND_API_KEY:
+        logging.warning("RESEND_API_KEY not configured, skipping guide email")
+        return None
+    
+    guide_url = "https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/3s5kjy9u_Gu%C3%ADa%20Maestra%20de%20Marketing%202026.pdf"
+    
+    html_content = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px 20px; background-color: #0f172a;">
+        <div style="text-align: center; margin-bottom: 30px;">
+            <h1 style="color: #ffffff; font-size: 28px; margin: 0;">¡Gracias por tu interés!</h1>
+        </div>
+        
+        <div style="background: linear-gradient(135deg, #7c3aed 0%, #db2777 100%); border-radius: 16px; padding: 30px; margin-bottom: 30px;">
+            <h2 style="color: #ffffff; font-size: 22px; margin: 0 0 15px 0;">Tu Guía Maestra de Marketing 2026</h2>
+            <p style="color: #e2e8f0; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">
+                Hemos preparado esta guía especialmente para ayudarte a impulsar tu negocio con las estrategias de marketing más efectivas para este año.
+            </p>
+            <a href="{guide_url}" 
+               style="display: inline-block; background-color: #ffffff; color: #7c3aed; padding: 14px 28px; border-radius: 50px; text-decoration: none; font-weight: bold; font-size: 16px;">
+                📥 Descargar Guía PDF
+            </a>
+        </div>
+        
+        <div style="background-color: #1e293b; border-radius: 12px; padding: 25px; margin-bottom: 30px;">
+            <h3 style="color: #ffffff; font-size: 18px; margin: 0 0 15px 0;">¿Quieres ir más allá?</h3>
+            <p style="color: #94a3b8; font-size: 14px; line-height: 1.6; margin: 0 0 15px 0;">
+                Agenda una auditoría gratuita con nuestro equipo y descubre cómo podemos ayudarte a escalar tu negocio.
+            </p>
+            <p style="color: #a78bfa; font-size: 14px; margin: 0;">
+                📞 +34 611 436 663<br>
+                ✉️ info@destacaenlinea.com<br>
+                🌐 destacaenlinea.com
+            </p>
+        </div>
+        
+        <div style="text-align: center; padding-top: 20px; border-top: 1px solid #334155;">
+            <p style="color: #64748b; font-size: 12px; margin: 0;">
+                © 2026 Destaca en Línea - Agencia de Marketing Digital en Madrid
+            </p>
+        </div>
+    </div>
+    """
+    
+    try:
+        params = {
+            "from": "Destaca en Línea <onboarding@resend.dev>",
+            "to": [client_email],
+            "subject": "📚 Tu Guía Maestra de Marketing 2026 - Destaca en Línea",
+            "html": html_content
+        }
+        result = await asyncio.to_thread(resend.Emails.send, params)
+        logging.info(f"Guide sent to client: {client_email}")
+        return result
+    except Exception as e:
+        logging.error(f"Failed to send guide to client {client_email}: {str(e)}")
+        return None
+
 # System prompt for the chatbot
 SYSTEM_PROMPT = """Eres un Consultor Senior de la agencia de marketing digital "Destaca en Línea". Tu objetivo es guiar a potenciales clientes hacia una auditoría o contacto directo, utilizando un enfoque consultivo y profesional.
 
@@ -82,14 +142,14 @@ INFORMACIÓN DE CONTACTO:
 - WhatsApp disponible
 
 LEAD MAGNET - GUÍA GRATUITA:
-Tienes disponible una guía gratuita llamada "7 Estrategias de Marketing Digital que Funcionan para PYMES en 2025".
+Tienes disponible una guía gratuita llamada "Guía Maestra de Marketing 2026".
 - Cuando el usuario muestre interés genuino en mejorar su marketing o después de 2-3 intercambios de mensajes, ofrece la guía.
 - Para obtener la guía, el usuario debe proporcionar su email.
 - Cuando el usuario proporcione su email, responde confirmando que recibirá la guía y usa EXACTAMENTE este formato en tu respuesta: [LEAD_CAPTURE:email@ejemplo.com]
 - Después de capturar el email, continúa la conversación ofreciendo la auditoría gratuita.
 
 Ejemplo de cómo ofrecer la guía:
-"Por cierto, tenemos una guía gratuita con las '7 Estrategias de Marketing Digital que Funcionan para PYMES en 2025'. Es muy práctica y te puede dar ideas aplicables desde ya. ¿Te gustaría que te la envíe? Solo necesito tu email 📧"
+"Por cierto, tenemos una guía gratuita: la 'Guía Maestra de Marketing 2026'. Es muy completa y práctica, con estrategias que puedes aplicar desde ya. ¿Te gustaría que te la envíe? Solo necesito tu email 📧"
 
 ESTRATEGIA DE CONVERSACIÓN:
 1. Primero, saluda y pregunta sobre el negocio del usuario
