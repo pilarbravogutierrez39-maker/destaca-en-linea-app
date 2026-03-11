@@ -11,6 +11,8 @@ from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict, EmailStr
 from typing import List, Optional
 import uuid
+import base64
+import httpx
 from datetime import datetime, timezone
 from emergentintegrations.llm.chat import LlmChat, UserMessage
 
@@ -61,14 +63,14 @@ async def send_notification_email(subject: str, html_content: str):
 
 
 async def send_guide_to_client(client_email: str):
-    """Send the marketing guide PDF to the client"""
+    """Send the marketing guide PDF to the client as attachment"""
     if not RESEND_API_KEY:
         logging.warning("RESEND_API_KEY not configured, skipping guide email")
         return None
     
     guide_url = "https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/3s5kjy9u_Gu%C3%ADa%20Maestra%20de%20Marketing%202026.pdf"
     
-    html_content = f"""
+    html_content = """
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px 20px; background-color: #0f172a;">
         <div style="text-align: center; margin-bottom: 30px;">
             <h1 style="color: #ffffff; font-size: 28px; margin: 0;">¡Gracias por tu interés!</h1>
@@ -79,10 +81,9 @@ async def send_guide_to_client(client_email: str):
             <p style="color: #e2e8f0; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">
                 Hemos preparado esta guía especialmente para ayudarte a impulsar tu negocio con las estrategias de marketing más efectivas para este año.
             </p>
-            <a href="{guide_url}" 
-               style="display: inline-block; background-color: #ffffff; color: #7c3aed; padding: 14px 28px; border-radius: 50px; text-decoration: none; font-weight: bold; font-size: 16px;">
-                📥 Descargar Guía PDF
-            </a>
+            <p style="color: #ffffff; font-size: 16px; line-height: 1.6; margin: 0;">
+                📎 <strong>Encontrarás la guía adjunta a este email.</strong>
+            </p>
         </div>
         
         <div style="background-color: #1e293b; border-radius: 12px; padding: 25px; margin-bottom: 30px;">
@@ -106,14 +107,26 @@ async def send_guide_to_client(client_email: str):
     """
     
     try:
+        # Download PDF and encode as base64
+        async with httpx.AsyncClient() as http_client:
+            pdf_response = await http_client.get(guide_url)
+            pdf_response.raise_for_status()
+            pdf_content = base64.b64encode(pdf_response.content).decode('utf-8')
+        
         params = {
             "from": "Destaca en Línea <onboarding@resend.dev>",
             "to": [client_email],
             "subject": "📚 Tu Guía Maestra de Marketing 2026 - Destaca en Línea",
-            "html": html_content
+            "html": html_content,
+            "attachments": [
+                {
+                    "filename": "Guia_Maestra_Marketing_2026.pdf",
+                    "content": pdf_content
+                }
+            ]
         }
         result = await asyncio.to_thread(resend.Emails.send, params)
-        logging.info(f"Guide sent to client: {client_email}")
+        logging.info(f"Guide with PDF attachment sent to client: {client_email}")
         return result
     except Exception as e:
         logging.error(f"Failed to send guide to client {client_email}: {str(e)}")
@@ -417,6 +430,9 @@ async def chat_with_bot(input: ChatMessageInput):
                     subject=f"💬 Nuevo Lead Chatbot: {captured_email}",
                     html_content=email_html
                 )
+                
+                # Send the guide PDF to the client
+                await send_guide_to_client(captured_email)
             
             # Remove the capture marker from the response shown to user
             response = re.sub(r'\[LEAD_CAPTURE:[^\]]+\]', '', response).strip()

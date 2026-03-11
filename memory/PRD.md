@@ -15,23 +15,24 @@ Build a full-stack web platform for the digital marketing agency "Destaca en Lí
 - Dark theme with violet/fuchsia gradients
 - Responsive design
 - Micro-interactions and animations (Framer Motion)
+- Parallax effects on service page images
 
 ### Key Sections
 - Hero section with interactive mobile mockup animation
 - Services section (Email Marketing, Google Ads, AI Web Dev, etc.)
 - Logo carousel (social proof)
 - Case studies ("Casos de Éxito")
+- Google Reviews section (Elfsight widget)
 - Process section
 - FAQ section
-- Contact form with webhook integration
+- Contact form with email notifications
 - Full footer with legal links
 
 ### Functionality
-- Lead capture forms (stored in MongoDB)
-- SEO optimized
-- Analytics-ready
-- Google Reviews widget (requires user to enable Google Cloud APIs)
-- AI-powered Chatbot (Gemini integration)
+- Lead capture forms (stored in MongoDB + email notifications via Resend)
+- SEO optimized (meta tags, schema, sitemap, robots.txt)
+- AI-powered Chatbot (Gemini integration) with Lead Magnet feature
+- Automatic PDF guide delivery to leads
 
 ## Architecture
 
@@ -40,36 +41,44 @@ Build a full-stack web platform for the digital marketing agency "Destaca en Lí
 - **Backend**: FastAPI (Python)
 - **Database**: MongoDB
 - **AI/LLM**: Gemini 2.0 Flash via Emergent LLM Key
-- **APIs**: Google Places API (for reviews)
+- **Email**: Resend API
+- **Reviews**: Elfsight widget
 
 ### File Structure
 ```
 /app/
 ├── backend/
-│   ├── .env          # MONGO_URL, GEMINI_API_KEY, EMERGENT_LLM_KEY
+│   ├── .env          # MONGO_URL, GEMINI_API_KEY, EMERGENT_LLM_KEY, RESEND_API_KEY
 │   ├── requirements.txt
-│   └── server.py     # FastAPI endpoints: /api/leads, /api/chat
+│   └── server.py     # FastAPI endpoints: /api/leads, /api/chat, /api/chat-leads
 └── frontend/
     ├── .env
+    ├── public/
+    │   ├── index.html   # SEO meta tags, schema markup
+    │   ├── robots.txt
+    │   ├── sitemap.xml
+    │   └── favicon.ico
     ├── src/
-    │   ├── components/  # Navbar, Hero, ChatBot, GoogleReviews, etc.
+    │   ├── components/  # Navbar, Hero, ChatBot, ElfsightReviews, etc.
     │   └── pages/       # HomePage, ServiceDetailPage, etc.
 ```
 
 ### API Endpoints
-- `POST /api/leads` - Submit contact form
+- `POST /api/leads` - Submit contact form (+ email notification)
 - `GET /api/leads` - Retrieve leads
-- `POST /api/chat` - Chatbot endpoint (Gemini AI)
+- `POST /api/chat` - Chatbot endpoint (Gemini AI + lead capture + PDF delivery)
+- `GET /api/chat-leads` - Retrieve chatbot leads
 
 ### Database Schema
 - **leads**: `{ nombre, telefono, email, empresa, interes_principal, presupuesto_mensual, mensaje, created_at, status }`
+- **chat_leads**: `{ email, session_id, source, created_at, status }`
 - **chat_conversations**: `{ session_id, user_message, bot_response, timestamp }`
 
 ---
 
 ## Implementation Status
 
-### Completed Features (December 2025)
+### Completed Features (March 2026)
 
 #### UI/UX
 - [x] Navbar with smooth scroll navigation
@@ -77,63 +86,63 @@ Build a full-stack web platform for the digital marketing agency "Destaca en Lí
 - [x] Logo carousel
 - [x] Services section with cards
 - [x] Case studies section
+- [x] Google Reviews section (Elfsight widget with custom CSS styling)
 - [x] Process section
 - [x] FAQ accordion
 - [x] Contact form with country code selector
 - [x] Footer with legal links
-- [x] Service detail pages (dynamic routing)
+- [x] Service detail pages with parallax images
 - [x] Privacy Policy and Terms & Conditions pages
+- [x] Custom favicon and social media preview images
+- [x] ScrollToTop component
 
-#### Functionality
-- [x] Lead capture form (MongoDB integration)
-- [x] ScrollToTop component for navigation
-- [x] Navigation links work from sub-pages
-- [x] AI Chatbot with Gemini 2.0 Flash (Emergent LLM Key)
-  - Multi-turn conversation support
-  - Custom "Consultor Senior" persona
-  - Conversation stored in database
-  - **Lead Magnet Integration**: 
-    - Guía gratuita "7 Estrategias de Marketing Digital que Funcionan para PYMES en 2025"
-    - Captura automática de emails cuando el usuario proporciona su correo
-    - Leads guardados en colección `chat_leads` de MongoDB
-    - Endpoint `/api/chat-leads` para consultar leads capturados
+#### AI Chatbot (Complete)
+- [x] Gemini 2.0 Flash via Emergent LLM Key
+- [x] Multi-turn conversation support
+- [x] Custom "Consultor Senior" persona
+- [x] Conversations stored in MongoDB
+- [x] Elongated button design on all pages
+- [x] Auto-opens on first visit
+- [x] **Lead Magnet Feature**:
+  - Offers "Guía Maestra de Marketing 2026" PDF
+  - Automatic email capture
+  - **PDF attachment sent automatically to user via Resend**
+  - Notification email sent to business
 
-#### Integrations
-- [x] Chatbot backend with Gemini AI
-- [x] MongoDB for data persistence
-- [x] Lead magnet email capture
+#### Email Integration (Resend)
+- [x] Contact form submissions trigger email notifications
+- [x] Chatbot lead captures trigger email notifications
+- [x] PDF guide automatically sent as attachment to leads
 
-### Pending/Known Issues
+#### SEO (Complete)
+- [x] Dynamic page titles for all pages
+- [x] Meta descriptions optimized
+- [x] Open Graph tags for social sharing
+- [x] JSON-LD schema markup (LocalBusiness, FAQPage)
+- [x] robots.txt configured
+- [x] sitemap.xml generated
 
-#### Google Reviews Widget
-- **Status**: Code implemented but requires user action
-- **Issue**: `ApiNotActivatedMapError` - User needs to enable APIs in Google Cloud Console
-- **Required Actions**:
-  1. Enable "Maps JavaScript API" in Google Cloud
-  2. Enable "Places API" in Google Cloud
-  3. Configure HTTP referrers in API key settings
+---
 
-#### User's Gemini API Key
-- **Status**: Quota exceeded on free tier
-- **Current Solution**: Using Emergent LLM Key as fallback
-- **Note**: User can switch to their own key when quota renews or billing is enabled
+## Pending / Notes
+
+### Resend Domain Verification
+- **Current Status**: Emails sent from `onboarding@resend.dev` (Resend sandbox)
+- **For Production**: User must verify domain `destacaenlinea.com` in Resend dashboard
+- **After verification**: Change `from` address to `notificaciones@destacaenlinea.com`
 
 ---
 
 ## Backlog / Future Tasks
 
-### P0 (Critical)
-- [ ] User must configure Google Cloud APIs for Reviews widget
-
 ### P1 (High Priority)
-- [ ] SEO meta tags optimization
-- [ ] Analytics integration (Google Analytics)
-- [ ] Contact form webhook integration (e.g., Mailerfind)
+- [ ] Verify domain in Resend for production emails
+- [ ] Google Analytics integration
+- [ ] Performance optimization (lazy loading)
 
 ### P2 (Medium Priority)
-- [ ] Performance optimization (lazy loading)
-- [ ] Image optimization
 - [ ] Accessibility improvements (ARIA labels)
+- [ ] Image optimization (WebP format)
 
 ### P3 (Nice to Have)
 - [ ] Blog/News section
@@ -149,4 +158,4 @@ Build a full-stack web platform for the digital marketing agency "Destaca en Lí
 
 ---
 
-*Last updated: December 4, 2025*
+*Last updated: March 11, 2026*
