@@ -76,7 +76,7 @@ const servicesData = {
     gradient: 'from-emerald-600 to-teal-600',
     subtitle: 'Ecommerce escalable y rentable',
     description: 'Creación de tiendas online completas con pasarelas de pago, gestión de inventario y estrategias de conversión.',
-    image: 'https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=1200&q=80',
+    image: 'https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/ls8y2zd8_Gemini_Generated_Image_tnny36tnny36tnny.png',
     benefits: [
       'Plataformas Shopify, WooCommerce o custom',
       'Integración de múltiples pasarelas de pago',
