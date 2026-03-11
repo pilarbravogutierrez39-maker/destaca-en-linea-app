@@ -34,7 +34,7 @@ const servicesData = {
     gradient: 'from-blue-600 to-cyan-600',
     subtitle: 'Maximiza tu ROI con campañas optimizadas',
     description: 'Creación y gestión profesional de campañas de Google Ads con enfoque en performance y resultados medibles. Convierte clics en clientes.',
-    image: 'https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/yuhhdnfo_Gemini_Generated_Image_sffrqesffrqesffr.png',
+    image: 'https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/jw9vnc15_Gemini_Generated_Image_me68xome68xome68.png',
     benefits: [
       'Investigación de palabras clave y competencia',
       'Creación de anuncios de alto rendimiento',
