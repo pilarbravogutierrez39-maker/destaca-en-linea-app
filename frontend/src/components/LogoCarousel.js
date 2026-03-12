@@ -64,9 +64,9 @@ const LogoCarousel = () => {
                 <img
                   src={logo}
                   alt={`Logo ${index + 1}`}
-                  className="h-16 w-auto object-contain opacity-80 hover:opacity-100 transition-all duration-300 hover:scale-110"
+                  className="h-16 w-auto object-contain opacity-70 hover:opacity-100 transition-all duration-300 hover:scale-110"
                   style={{
-                    filter: 'grayscale(40%) brightness(1.1)',
+                    filter: 'grayscale(65%)',
                   }}
                 />
               </div>
