@@ -2,6 +2,7 @@ import '@/App.css';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Toaster } from '@/components/ui/sonner';
 import ScrollToTop from '@/components/ScrollToTop';
+import CookieBanner, { CookieSettingsButton } from '@/components/CookieBanner';
 import HomePage from '@/pages/HomePage';
 import EmailMarketingPage from '@/pages/EmailMarketingPage';
 import ServiceDetailPage from '@/pages/ServiceDetailPage';
@@ -21,6 +22,8 @@ function App() {
           <Route path="/terminos-condiciones" element={<TerminosCondicionesPage />} />
         </Routes>
         <Toaster richColors />
+        <CookieBanner />
+        <CookieSettingsButton />
       </div>
     </BrowserRouter>
   );

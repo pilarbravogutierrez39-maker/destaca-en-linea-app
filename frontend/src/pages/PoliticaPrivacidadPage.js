@@ -33,7 +33,7 @@ const PoliticaPrivacidadPage = () => {
             <h1 className="font-outfit font-bold text-5xl md:text-6xl text-white mb-6">
               Política de Privacidad
             </h1>
-            <p className="text-slate-400">Última actualización: 26 de Febrero de 2025</p>
+            <p className="text-slate-400">Última actualización: 26 de Marzo de 2026</p>
           </motion.div>
 
           <motion.div
@@ -157,9 +157,59 @@ const PoliticaPrivacidadPage = () => {
             </section>
 
             <section>
-              <h2 className="font-outfit font-bold text-3xl text-white mb-4">9. Cookies</h2>
+              <h2 className="font-outfit font-bold text-3xl text-white mb-4">9. Política de Cookies</h2>
+              <p className="text-slate-300 leading-relaxed mb-4">
+                Este sitio web utiliza cookies propias y de terceros para mejorar la experiencia de navegación y ofrecer contenidos de interés. En cumplimiento de la Ley 34/2002, de 11 de julio, de servicios de la sociedad de la información y de comercio electrónico (LSSI-CE), le informamos sobre las cookies que utilizamos:
+              </p>
+              
+              <h3 className="font-outfit font-semibold text-xl text-white mb-3 mt-6">¿Qué son las cookies?</h3>
               <p className="text-slate-300 leading-relaxed">
-                Este sitio web utiliza cookies propias y de terceros para mejorar la experiencia de navegación y ofrecer contenidos de interés. Puede consultar nuestra Política de Cookies para más información sobre el uso de cookies y cómo gestionarlas.
+                Las cookies son pequeños archivos de texto que se almacenan en su dispositivo cuando visita un sitio web. Permiten recordar sus preferencias y mejorar su experiencia de navegación.
+              </p>
+              
+              <h3 className="font-outfit font-semibold text-xl text-white mb-3 mt-6">Tipos de cookies que utilizamos</h3>
+              
+              <div className="overflow-x-auto mt-4">
+                <table className="w-full text-sm text-slate-300">
+                  <thead className="bg-slate-800/50">
+                    <tr>
+                      <th className="text-left p-3 text-white font-semibold">Tipo</th>
+                      <th className="text-left p-3 text-white font-semibold">Finalidad</th>
+                      <th className="text-left p-3 text-white font-semibold">Duración</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/5">
+                    <tr>
+                      <td className="p-3 font-medium text-violet-400">Necesarias</td>
+                      <td className="p-3">Esenciales para el funcionamiento del sitio. Incluyen cookies de sesión y preferencias de consentimiento.</td>
+                      <td className="p-3">Sesión / 1 año</td>
+                    </tr>
+                    <tr>
+                      <td className="p-3 font-medium text-violet-400">Analíticas</td>
+                      <td className="p-3">Nos ayudan a entender cómo interactúan los visitantes con el sitio web (Google Analytics).</td>
+                      <td className="p-3">2 años</td>
+                    </tr>
+                    <tr>
+                      <td className="p-3 font-medium text-violet-400">Marketing</td>
+                      <td className="p-3">Utilizadas para mostrar anuncios relevantes y medir la efectividad de las campañas publicitarias.</td>
+                      <td className="p-3">Variable</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              
+              <h3 className="font-outfit font-semibold text-xl text-white mb-3 mt-6">Gestión de cookies</h3>
+              <p className="text-slate-300 leading-relaxed mb-4">
+                Puede configurar sus preferencias de cookies en cualquier momento haciendo clic en el icono de cookie que aparece en la esquina inferior izquierda de la pantalla, o configurando su navegador:
+              </p>
+              <ul className="list-disc list-inside space-y-2 text-slate-300">
+                <li><a href="https://support.google.com/chrome/answer/95647" target="_blank" rel="noopener noreferrer" className="text-violet-400 hover:text-violet-300">Chrome</a></li>
+                <li><a href="https://support.mozilla.org/es/kb/habilitar-y-deshabilitar-cookies-sitios-web-rastrear-preferencias" target="_blank" rel="noopener noreferrer" className="text-violet-400 hover:text-violet-300">Firefox</a></li>
+                <li><a href="https://support.apple.com/es-es/guide/safari/sfri11471/mac" target="_blank" rel="noopener noreferrer" className="text-violet-400 hover:text-violet-300">Safari</a></li>
+                <li><a href="https://support.microsoft.com/es-es/windows/eliminar-y-administrar-cookies-168dab11-0753-043d-7c16-ede5947fc64d" target="_blank" rel="noopener noreferrer" className="text-violet-400 hover:text-violet-300">Edge</a></li>
+              </ul>
+              <p className="text-slate-300 leading-relaxed mt-4">
+                Tenga en cuenta que desactivar ciertas cookies puede afectar la funcionalidad del sitio web.
               </p>
             </section>
 
