@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 const logos = [
   'https://assets.zyrosite.com/YyvDQR7w2xsGZbE9/1-YBgj5QZkvefR3WGJ.png',
   'https://assets.zyrosite.com/YyvDQR7w2xsGZbE9/2-m5K8e5E9Qei7eBR6.png',
-  'https://assets.zyrosite.com/YyvDQR7w2xsGZbE9/4-YKb82ejkXECPReOQ.png',
   'https://assets.zyrosite.com/YyvDQR7w2xsGZbE9/3-YNqMZa7k3Gu5MrM4.png',
   'https://assets.zyrosite.com/YyvDQR7w2xsGZbE9/5-AMqDMBEkZ3cMzXXv.png',
   'https://assets.zyrosite.com/YyvDQR7w2xsGZbE9/6-AE07O8nkWZhD3aKj.png',
