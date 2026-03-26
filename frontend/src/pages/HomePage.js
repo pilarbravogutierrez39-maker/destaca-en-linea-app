@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
 import LogoCarousel from '@/components/LogoCarousel';
@@ -11,6 +13,22 @@ import Footer from '@/components/Footer';
 import ChatBot from '@/components/ChatBot';
 
 const HomePage = () => {
+  const location = useLocation();
+
+  useEffect(() => {
+    // Handle hash navigation (e.g., /#contacto)
+    if (location.hash) {
+      const elementId = location.hash.replace('#', '');
+      // Small delay to ensure the page is loaded
+      setTimeout(() => {
+        const element = document.getElementById(elementId);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 100);
+    }
+  }, [location]);
+
   return (
     <div>
       <Navbar />
