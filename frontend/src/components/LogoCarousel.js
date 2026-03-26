@@ -11,7 +11,6 @@ const logos = [
   'https://assets.zyrosite.com/YyvDQR7w2xsGZbE9/9-mv0P9nB6n7tjo3eg.png',
   'https://assets.zyrosite.com/YyvDQR7w2xsGZbE9/10-A0xv2aOJjbUb31Ox.png',
   'https://assets.zyrosite.com/YyvDQR7w2xsGZbE9/11-mjE401Na7xH376Zq.png',
-  'https://assets.zyrosite.com/YyvDQR7w2xsGZbE9/12-mxB206On4jCq1Pp1.png',
   'https://assets.zyrosite.com/YyvDQR7w2xsGZbE9/13-AR01njNkM3txnbNq.png',
 ];
 
