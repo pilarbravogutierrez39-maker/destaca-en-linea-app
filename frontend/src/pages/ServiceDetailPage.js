@@ -1,11 +1,19 @@
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { ArrowLeft, CheckCircle } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { Mail, Target, Globe, ShoppingCart, Workflow, TrendingUp } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import ChatBot from '@/components/ChatBot';
-import { useEffect, useRef } from 'react';
+import { 
+  EmailMarketingGuide, 
+  GoogleAdsGuide, 
+  WebDevGuide, 
+  EcommerceGuide, 
+  AutomationGuide, 
+  ScalingGuide 
+} from '@/components/ServiceGuides';
+import { useEffect } from 'react';
 
 const servicesData = {
   'email-marketing': {
@@ -14,7 +22,7 @@ const servicesData = {
     gradient: 'from-violet-600 to-fuchsia-600',
     subtitle: 'Campañas de email que convierten',
     description: 'Estrategias de email marketing personalizadas con automatización, segmentación avanzada y copywriting que convierte suscriptores en clientes.',
-    image: 'https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/s6og1lca_Gemini_Generated_Image_pwbn83pwbn83pwbn.png',
+    guideComponent: 'email',
     benefits: [
       'Diseño de campañas con alta tasa de apertura',
       'Automatización de secuencias de nurturing',
@@ -35,7 +43,7 @@ const servicesData = {
     gradient: 'from-blue-600 to-cyan-600',
     subtitle: 'Maximiza tu ROI con campañas optimizadas',
     description: 'Creación y gestión profesional de campañas de Google Ads con enfoque en performance y resultados medibles. Convierte clics en clientes.',
-    image: 'https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/jw9vnc15_Gemini_Generated_Image_me68xome68xome68.png',
+    guideComponent: 'googleads',
     benefits: [
       'Investigación de palabras clave y competencia',
       'Creación de anuncios de alto rendimiento',
@@ -56,7 +64,7 @@ const servicesData = {
     gradient: 'from-fuchsia-600 to-pink-600',
     subtitle: 'Páginas web inteligentes que convierten',
     description: 'Desarrollo de sitios web modernos con inteligencia artificial que personalizan la experiencia del usuario y maximizan las conversiones.',
-    image: 'https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/iw0qcf6r_Gemini_Generated_Image_vvoapwvvoapwvvoa.png',
+    guideComponent: 'webdev',
     benefits: [
       'Landing pages con personalización dinámica',
       'Chatbots inteligentes integrados',
@@ -77,7 +85,7 @@ const servicesData = {
     gradient: 'from-emerald-600 to-teal-600',
     subtitle: 'Ecommerce escalable y rentable',
     description: 'Creación de tiendas online completas con pasarelas de pago, gestión de inventario y estrategias de conversión.',
-    image: 'https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/ls8y2zd8_Gemini_Generated_Image_tnny36tnny36tnny.png',
+    guideComponent: 'ecommerce',
     benefits: [
       'Plataformas Shopify, WooCommerce o custom',
       'Integración de múltiples pasarelas de pago',
@@ -98,7 +106,7 @@ const servicesData = {
     gradient: 'from-orange-600 to-red-600',
     subtitle: 'Ahorra tiempo y reduce errores',
     description: 'Automatización de procesos de marketing y ventas mediante integraciones inteligentes entre tus herramientas.',
-    image: 'https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/r9hxokq3_Gemini_Generated_Image_wz6u53wz6u53wz6u.png',
+    guideComponent: 'automation',
     benefits: [
       'Integración entre CRM, email y redes sociales',
       'Workflows automatizados de nurturing',
@@ -119,7 +127,7 @@ const servicesData = {
     gradient: 'from-indigo-600 to-violet-600',
     subtitle: 'Crece de forma sostenible',
     description: 'Estrategias de growth hacking y optimización de funnels para escalar tu negocio de forma rentable y sostenible.',
-    image: 'https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/egv4mwp2_Gemini_Generated_Image_nvgfw8nvgfw8nvgf.png',
+    guideComponent: 'scaling',
     benefits: [
       'Análisis profundo de funnels de conversión',
       'Estrategias de adquisición de clientes',
@@ -136,39 +144,24 @@ const servicesData = {
   }
 };
 
-// Parallax Image Component
-const ParallaxImage = ({ src, alt }) => {
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"]
-  });
-  
-  const y = useTransform(scrollYProgress, [0, 1], [-30, 30]);
-  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [1.05, 1, 1.05]);
-  const opacity = useTransform(scrollYProgress, [0, 0.2, 0.8, 1], [0.9, 1, 1, 0.9]);
-
-  return (
-    <div ref={ref} className="relative mb-12 py-8">
-      {/* Subtle glow effect */}
-      <div className="absolute inset-0 bg-gradient-to-r from-violet-600/20 via-fuchsia-600/20 to-violet-600/20 rounded-2xl blur-xl opacity-50 -z-10" />
-      <motion.div
-        style={{ y, scale, opacity }}
-        className="relative"
-      >
-        <motion.img
-          src={src}
-          alt={alt}
-          className="w-full h-auto object-contain rounded-2xl"
-          initial={{ scale: 1.02 }}
-          whileInView={{ scale: 1 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-        />
-        {/* Gradient overlay for depth effect */}
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/20 via-transparent to-transparent pointer-events-none rounded-2xl" />
-      </motion.div>
-    </div>
-  );
+// Service Guide Component Renderer
+const ServiceGuideRenderer = ({ guideType }) => {
+  switch(guideType) {
+    case 'email':
+      return <EmailMarketingGuide />;
+    case 'googleads':
+      return <GoogleAdsGuide />;
+    case 'webdev':
+      return <WebDevGuide />;
+    case 'ecommerce':
+      return <EcommerceGuide />;
+    case 'automation':
+      return <AutomationGuide />;
+    case 'scaling':
+      return <ScalingGuide />;
+    default:
+      return null;
+  }
 };
 
 const ServiceDetailPage = () => {
@@ -238,7 +231,10 @@ const ServiceDetailPage = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
           >
-            <ParallaxImage src={service.image} alt={service.title} />
+            {/* Interactive Service Guide */}
+            <div className="mb-12">
+              <ServiceGuideRenderer guideType={service.guideComponent} />
+            </div>
 
             <div className="prose prose-invert prose-lg max-w-none mb-12">
               <h2 className="font-outfit font-bold text-3xl text-white mb-6">¿Qué incluye este servicio?</h2>

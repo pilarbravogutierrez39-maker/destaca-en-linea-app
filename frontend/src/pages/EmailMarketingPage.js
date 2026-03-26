@@ -1,45 +1,10 @@
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { ArrowLeft, Mail, CheckCircle, Target, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useRef } from 'react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import ChatBot from '@/components/ChatBot';
-
-// Parallax Image Component
-const ParallaxImage = ({ src, alt }) => {
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"]
-  });
-  
-  const y = useTransform(scrollYProgress, [0, 1], [-30, 30]);
-  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [1.05, 1, 1.05]);
-  const opacity = useTransform(scrollYProgress, [0, 0.2, 0.8, 1], [0.9, 1, 1, 0.9]);
-
-  return (
-    <div ref={ref} className="relative mb-8 py-6">
-      {/* Subtle glow effect */}
-      <div className="absolute inset-0 bg-gradient-to-r from-violet-600/20 via-fuchsia-600/20 to-violet-600/20 rounded-2xl blur-xl opacity-50 -z-10" />
-      <motion.div
-        style={{ y, scale, opacity }}
-        className="relative"
-      >
-        <motion.img
-          src={src}
-          alt={alt}
-          className="w-full h-auto object-contain rounded-2xl"
-          initial={{ scale: 1.02 }}
-          whileInView={{ scale: 1 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-        />
-        {/* Gradient overlay for depth effect */}
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/20 via-transparent to-transparent pointer-events-none rounded-2xl" />
-      </motion.div>
-    </div>
-  );
-};
+import { EmailMarketingGuide } from '@/components/ServiceGuides';
 
 const EmailMarketingPage = () => {
   const scrollToContact = () => {
@@ -79,10 +44,10 @@ const EmailMarketingPage = () => {
             transition={{ delay: 0.2 }}
             className="prose prose-invert prose-lg max-w-none"
           >
-            <ParallaxImage 
-              src="https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/s6og1lca_Gemini_Generated_Image_pwbn83pwbn83pwbn.png"
-              alt="Guía Esencial de Email Marketing"
-            />
+            {/* Interactive Email Marketing Guide */}
+            <div className="mb-8">
+              <EmailMarketingGuide />
+            </div>
 
             <h2 className="font-outfit font-bold text-3xl text-white mb-6">¿Por qué Email Marketing?</h2>
             <p className="text-slate-300 leading-relaxed mb-6">
