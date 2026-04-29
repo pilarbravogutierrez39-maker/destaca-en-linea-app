@@ -6,7 +6,6 @@ import os
 import logging
 import re
 import asyncio
-import resend
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict, EmailStr
 from typing import List, Optional
@@ -15,6 +14,14 @@ import base64
 import httpx
 from datetime import datetime, timezone
 from emergentintegrations.llm.chat import LlmChat, UserMessage
+
+# Importar el servicio de email con Hostinger SMTP
+from email_service import (
+    email_service, 
+    get_lead_notification_template, 
+    get_user_confirmation_template,
+    get_guide_email_template
+)
 
 
 ROOT_DIR = Path(__file__).parent
@@ -32,30 +39,25 @@ EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY', '')
 # Use Emergent key as primary (more reliable), fallback to user's Gemini key
 LLM_API_KEY = EMERGENT_LLM_KEY if EMERGENT_LLM_KEY else GEMINI_API_KEY
 
-# Resend email configuration
-RESEND_API_KEY = os.environ.get('RESEND_API_KEY', '')
+# Email configuration
 NOTIFICATION_EMAIL = os.environ.get('NOTIFICATION_EMAIL', 'info@destacaenlinea.com')
-resend.api_key = RESEND_API_KEY
 
 # Chat sessions storage
 chat_sessions = {}
 
 
 async def send_notification_email(subject: str, html_content: str):
-    """Send notification email to the corporate address"""
-    if not RESEND_API_KEY:
-        logging.warning("RESEND_API_KEY not configured, skipping email notification")
-        return None
-    
+    """Send notification email to the corporate address using Hostinger SMTP"""
     try:
-        params = {
-            "from": "Destaca en Línea <onboarding@resend.dev>",
-            "to": [NOTIFICATION_EMAIL],
-            "subject": subject,
-            "html": html_content
-        }
-        result = await asyncio.to_thread(resend.Emails.send, params)
-        logging.info(f"Email notification sent: {subject}")
+        result = await email_service.send_email(
+            to=NOTIFICATION_EMAIL,
+            subject=subject,
+            html_content=html_content
+        )
+        if result["success"]:
+            logging.info(f"Email notification sent: {subject}")
+        else:
+            logging.error(f"Failed to send notification: {result['message']}")
         return result
     except Exception as e:
         logging.error(f"Failed to send email notification: {str(e)}")
@@ -64,54 +66,17 @@ async def send_notification_email(subject: str, html_content: str):
 
 async def send_confirmation_to_user(user_email: str, user_name: str):
     """Send confirmation email to the user who filled out the contact form"""
-    if not RESEND_API_KEY:
-        logging.warning("RESEND_API_KEY not configured, skipping confirmation email")
-        return None
-    
-    html_content = f"""
-    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px 20px; background-color: #0f172a;">
-        <div style="text-align: center; margin-bottom: 30px;">
-            <h1 style="color: #ffffff; font-size: 28px; margin: 0;">¡Hola {user_name}!</h1>
-            <p style="color: #94a3b8; font-size: 16px; margin-top: 10px;">Hemos recibido tu mensaje</p>
-        </div>
-        
-        <div style="background: linear-gradient(135deg, #7c3aed 0%, #db2777 100%); border-radius: 16px; padding: 30px; margin-bottom: 30px;">
-            <h2 style="color: #ffffff; font-size: 22px; margin: 0 0 15px 0;">Gracias por contactarnos</h2>
-            <p style="color: #e2e8f0; font-size: 16px; line-height: 1.6; margin: 0;">
-                Tu solicitud ha sido recibida correctamente. Nuestro equipo de expertos en marketing digital 
-                revisará tu información y se pondrá en contacto contigo en las próximas <strong>24-48 horas</strong>.
-            </p>
-        </div>
-        
-        <div style="background-color: #1e293b; border-radius: 12px; padding: 25px; margin-bottom: 30px;">
-            <h3 style="color: #ffffff; font-size: 18px; margin: 0 0 15px 0;">Mientras tanto...</h3>
-            <p style="color: #94a3b8; font-size: 14px; line-height: 1.6; margin: 0 0 15px 0;">
-                Si tienes alguna consulta urgente, no dudes en contactarnos directamente:
-            </p>
-            <p style="color: #a78bfa; font-size: 14px; margin: 0;">
-                📞 +34 611 436 663<br>
-                ✉️ info@destacaenlinea.com<br>
-                🌐 destacaenlinea.com
-            </p>
-        </div>
-        
-        <div style="text-align: center; padding-top: 20px; border-top: 1px solid #334155;">
-            <p style="color: #64748b; font-size: 12px; margin: 0;">
-                © 2026 Destaca en Línea - Agencia de Marketing Digital en Madrid
-            </p>
-        </div>
-    </div>
-    """
-    
     try:
-        params = {
-            "from": "Destaca en Línea <onboarding@resend.dev>",
-            "to": [user_email],
-            "subject": f"✅ {user_name}, hemos recibido tu solicitud - Destaca en Línea",
-            "html": html_content
-        }
-        result = await asyncio.to_thread(resend.Emails.send, params)
-        logging.info(f"Confirmation email sent to user: {user_email}")
+        html_content = get_user_confirmation_template(user_name)
+        result = await email_service.send_email(
+            to=user_email,
+            subject=f"✅ {user_name}, hemos recibido tu solicitud - Destaca en Línea",
+            html_content=html_content
+        )
+        if result["success"]:
+            logging.info(f"Confirmation email sent to user: {user_email}")
+        else:
+            logging.error(f"Failed to send confirmation: {result['message']}")
         return result
     except Exception as e:
         logging.error(f"Failed to send confirmation to user {user_email}: {str(e)}")
@@ -119,74 +84,37 @@ async def send_confirmation_to_user(user_email: str, user_name: str):
 
 
 async def send_guide_to_client(client_email: str):
-    """Send the marketing guide PDF to the client as attachment"""
-    if not RESEND_API_KEY:
-        logging.warning("RESEND_API_KEY not configured, skipping guide email")
-        return None
-    
+    """Send the marketing guide PDF to the client as attachment using Hostinger SMTP"""
     guide_url = "https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/3s5kjy9u_Gu%C3%ADa%20Maestra%20de%20Marketing%202026.pdf"
     
-    html_content = """
-    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px 20px; background-color: #0f172a;">
-        <div style="text-align: center; margin-bottom: 30px;">
-            <h1 style="color: #ffffff; font-size: 28px; margin: 0;">¡Gracias por tu interés!</h1>
-        </div>
-        
-        <div style="background: linear-gradient(135deg, #7c3aed 0%, #db2777 100%); border-radius: 16px; padding: 30px; margin-bottom: 30px;">
-            <h2 style="color: #ffffff; font-size: 22px; margin: 0 0 15px 0;">Tu Guía Maestra de Marketing 2026</h2>
-            <p style="color: #e2e8f0; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">
-                Hemos preparado esta guía especialmente para ayudarte a impulsar tu negocio con las estrategias de marketing más efectivas para este año.
-            </p>
-            <p style="color: #ffffff; font-size: 16px; line-height: 1.6; margin: 0;">
-                📎 <strong>Encontrarás la guía adjunta a este email.</strong>
-            </p>
-        </div>
-        
-        <div style="background-color: #1e293b; border-radius: 12px; padding: 25px; margin-bottom: 30px;">
-            <h3 style="color: #ffffff; font-size: 18px; margin: 0 0 15px 0;">¿Quieres ir más allá?</h3>
-            <p style="color: #94a3b8; font-size: 14px; line-height: 1.6; margin: 0 0 15px 0;">
-                Agenda una auditoría gratuita con nuestro equipo y descubre cómo podemos ayudarte a escalar tu negocio.
-            </p>
-            <p style="color: #a78bfa; font-size: 14px; margin: 0;">
-                📞 +34 611 436 663<br>
-                ✉️ info@destacaenlinea.com<br>
-                🌐 destacaenlinea.com
-            </p>
-        </div>
-        
-        <div style="text-align: center; padding-top: 20px; border-top: 1px solid #334155;">
-            <p style="color: #64748b; font-size: 12px; margin: 0;">
-                © 2026 Destaca en Línea - Agencia de Marketing Digital en Madrid
-            </p>
-        </div>
-    </div>
-    """
-    
     try:
-        # Download PDF and encode as base64
+        # Download PDF
         async with httpx.AsyncClient() as http_client:
             pdf_response = await http_client.get(guide_url)
             pdf_response.raise_for_status()
-            pdf_content = base64.b64encode(pdf_response.content).decode('utf-8')
+            pdf_content = pdf_response.content
         
-        params = {
-            "from": "Destaca en Línea <onboarding@resend.dev>",
-            "to": [client_email],
-            "subject": "📚 Tu Guía Maestra de Marketing 2026 - Destaca en Línea",
-            "html": html_content,
-            "attachments": [
-                {
-                    "filename": "Guia_Maestra_Marketing_2026.pdf",
-                    "content": pdf_content
-                }
-            ]
-        }
-        result = await asyncio.to_thread(resend.Emails.send, params)
-        logging.info(f"Guide with PDF attachment sent to client: {client_email}")
+        html_content = get_guide_email_template()
+        
+        result = await email_service.send_email(
+            to=client_email,
+            subject="📚 Tu Guía Maestra de Marketing 2026 - Destaca en Línea",
+            html_content=html_content,
+            attachments=[{
+                "filename": "Guia_Maestra_Marketing_2026.pdf",
+                "content": pdf_content
+            }]
+        )
+        
+        if result["success"]:
+            logging.info(f"Guide with PDF attachment sent to client: {client_email}")
+        else:
+            logging.error(f"Failed to send guide: {result['message']}")
         return result
     except Exception as e:
         logging.error(f"Failed to send guide to client {client_email}: {str(e)}")
         return None
+
 
 # System prompt for the chatbot
 SYSTEM_PROMPT = """Eres un Consultor Senior de la agencia de marketing digital "Destaca en Línea". Tu objetivo es guiar a potenciales clientes hacia una auditoría o contacto directo, utilizando un enfoque consultivo y profesional.
@@ -512,6 +440,90 @@ async def get_chat_leads():
             lead['created_at'] = datetime.fromisoformat(lead['created_at'])
     
     return leads
+
+
+# ============================================
+# RUTA DE PRUEBA DE EMAIL
+# ============================================
+# Esta ruta permite verificar que la conexión SMTP funciona correctamente
+# 
+# Uso: POST /api/test-email
+# Body: {"to": "destinatario@ejemplo.com"}
+# 
+# Configuración:
+# - FROM: Se usa SMTP_USER (info@destacaenlinea.com)
+# - TO: Se especifica en el body de la petición
+# ============================================
+
+class TestEmailRequest(BaseModel):
+    # ============================================
+    # DESTINATARIO (TO/PARA)
+    # Cambia este valor para enviar a otra dirección
+    # ============================================
+    to: EmailStr = Field(..., description="Email del destinatario")
+
+@api_router.post("/test-email")
+async def test_email(request: TestEmailRequest):
+    """
+    Ruta de prueba para verificar la conexión SMTP con Hostinger
+    
+    Envía un email de prueba al destinatario especificado.
+    
+    Parámetros:
+    - to: Email del destinatario (PARA)
+    
+    El remitente (FROM) será: info@destacaenlinea.com
+    """
+    html_content = """
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px 20px; background-color: #0f172a;">
+        <div style="text-align: center; margin-bottom: 30px;">
+            <h1 style="color: #a78bfa; font-size: 28px; margin: 0;">✅ Prueba de Email Exitosa</h1>
+        </div>
+        
+        <div style="background: linear-gradient(135deg, #7c3aed 0%, #db2777 100%); border-radius: 16px; padding: 30px; margin-bottom: 30px;">
+            <h2 style="color: #ffffff; font-size: 22px; margin: 0 0 15px 0;">¡Conexión SMTP Verificada!</h2>
+            <p style="color: #e2e8f0; font-size: 16px; line-height: 1.6; margin: 0;">
+                Este es un email de prueba enviado desde el sistema de Destaca en Línea usando el servidor SMTP de Hostinger.
+            </p>
+        </div>
+        
+        <div style="background-color: #1e293b; border-radius: 12px; padding: 25px;">
+            <h3 style="color: #ffffff; font-size: 18px; margin: 0 0 15px 0;">Configuración verificada:</h3>
+            <ul style="color: #94a3b8; font-size: 14px; line-height: 1.8; margin: 0; padding-left: 20px;">
+                <li>Servidor SMTP: smtp.hostinger.com</li>
+                <li>Puerto: 465 (SSL/TLS)</li>
+                <li>Remitente: info@destacaenlinea.com</li>
+            </ul>
+        </div>
+        
+        <div style="text-align: center; padding-top: 20px; margin-top: 30px; border-top: 1px solid #334155;">
+            <p style="color: #64748b; font-size: 12px; margin: 0;">
+                © 2026 Destaca en Línea - Sistema de Email
+            </p>
+        </div>
+    </div>
+    """
+    
+    result = await email_service.send_email(
+        to=request.to,
+        subject="🧪 Prueba de Conexión SMTP - Destaca en Línea",
+        html_content=html_content
+    )
+    
+    if result["success"]:
+        return {
+            "success": True,
+            "message": f"Email de prueba enviado correctamente a {request.to}",
+            "details": {
+                "from": "info@destacaenlinea.com",
+                "to": request.to,
+                "smtp_host": "smtp.hostinger.com",
+                "smtp_port": 465
+            }
+        }
+    else:
+        raise HTTPException(status_code=500, detail=result["message"])
+
 
 app.include_router(api_router)
 
