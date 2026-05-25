@@ -8,6 +8,8 @@ import EmailMarketingPage from '@/pages/EmailMarketingPage';
 import ServiceDetailPage from '@/pages/ServiceDetailPage';
 import PoliticaPrivacidadPage from '@/pages/PoliticaPrivacidadPage';
 import TerminosCondicionesPage from '@/pages/TerminosCondicionesPage';
+import BlogsPage from '@/pages/BlogsPage';
+import BlogDetailPage from '@/pages/BlogDetailPage';
 
 function App() {
   return (
@@ -20,6 +22,8 @@ function App() {
           <Route path="/servicios/:slug" element={<ServiceDetailPage />} />
           <Route path="/politica-privacidad" element={<PoliticaPrivacidadPage />} />
           <Route path="/terminos-condiciones" element={<TerminosCondicionesPage />} />
+          <Route path="/blog" element={<BlogsPage />} />
+          <Route path="/blog/:slug" element={<BlogDetailPage />} />
         </Routes>
         <Toaster richColors />
         <CookieBanner />

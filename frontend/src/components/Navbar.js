@@ -85,6 +85,13 @@ const Navbar = () => {
             >
               FAQ
             </button>
+            <Link
+              to="/blog"
+              className="text-white hover:text-violet-400 transition-colors duration-300 font-medium"
+              data-testid="nav-blog-btn"
+            >
+              Blog
+            </Link>
             <button
               onClick={() => scrollToSection('contacto')}
               className="h-12 px-8 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white font-medium transition-all duration-300 shadow-[0_0_20px_-5px_rgba(124,58,237,0.5)] hover:shadow-[0_0_30px_-5px_rgba(124,58,237,0.6)] hover:-translate-y-1"
@@ -140,6 +147,14 @@ const Navbar = () => {
             >
               FAQ
             </button>
+            <Link
+              to="/blog"
+              onClick={() => setIsOpen(false)}
+              className="block w-full text-left px-4 py-3 text-white hover:text-violet-400 hover:bg-white/5 rounded-lg transition-colors"
+              data-testid="mobile-nav-blog-btn"
+            >
+              Blog
+            </Link>
             <button
               onClick={() => scrollToSection('contacto')}
               className="block w-full px-4 py-3 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white font-medium text-center"
