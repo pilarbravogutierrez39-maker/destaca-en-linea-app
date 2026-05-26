@@ -9,6 +9,23 @@ import { useEffect } from 'react';
 // Blog posts data
 const blogPosts = [
   {
+    id: 'claude-code-empresas-rrhh',
+    title: 'Claude Code para Empresas',
+    subtitle: 'Cómo Claude Code transforma el desarrollo de aplicaciones web empresariales y automatiza procesos de Recursos Humanos en grandes equipos',
+    excerpt: 'En 2026, el 75% de las empresas ya usan Claude Code. Descubre cómo esta herramienta de codificación agéntica de Anthropic puede revolucionar el desarrollo de apps web y la automatización de RRHH.',
+    author: 'Iván Marcelo Flores Bejarano',
+    date: '2026-05-20',
+    readTime: '15 min',
+    category: 'IA Empresarial',
+    tags: ['Claude Code', 'Anthropic', 'RRHH', 'Automatización', 'Apps Empresariales'],
+    image: 'https://images.unsplash.com/photo-1551434678-e076c223a692?w=800&h=500&fit=crop',
+    featured: true,
+    stats: {
+      conversion: '75%',
+      development: '3x'
+    }
+  },
+  {
     id: 'ia-ecommerce-automatiza-escala-vende',
     title: 'IA que vende productos reales',
     subtitle: 'Cómo la inteligencia artificial transforma el desarrollo de apps web para empresas que comercializan productos físicos',
@@ -19,7 +36,7 @@ const blogPosts = [
     category: 'E-commerce',
     tags: ['IA', 'Automatización', 'E-commerce', 'Apps Web'],
     image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=800&h=500&fit=crop',
-    featured: true,
+    featured: false,
     stats: {
       conversion: '+47%',
       development: '-60%'
