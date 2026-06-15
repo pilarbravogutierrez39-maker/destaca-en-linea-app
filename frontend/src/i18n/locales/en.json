@@ -1,0 +1,185 @@
+{
+  "common": {
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add",
+    "search": "Search",
+    "close": "Close",
+    "back": "Back",
+    "next": "Next",
+    "previous": "Previous",
+    "viewMore": "View more",
+    "learnMore": "Learn more",
+    "contactUs": "Contact us",
+    "readMore": "Read more"
+  },
+  "nav": {
+    "home": "Home",
+    "services": "Services",
+    "cases": "Success Stories",
+    "process": "Process",
+    "faq": "FAQ",
+    "blog": "Blog",
+    "contact": "Contact"
+  },
+  "hero": {
+    "badge": "Premium Digital Marketing Agency",
+    "title1": "We transform your",
+    "title2": "digital presence",
+    "title3": "into results",
+    "subtitle": "Personalized digital marketing strategies for SMEs that want to grow. SEO, advertising, web development and more.",
+    "cta1": "Request Free Consultation",
+    "cta2": "View Success Stories",
+    "trustedBy": "Companies trust us"
+  },
+  "services": {
+    "title": "Our Services",
+    "subtitle": "Comprehensive digital solutions to grow your business",
+    "badge": "Services",
+    "seo": {
+      "title": "Local SEO",
+      "description": "Position your business in the top Google search results for local searches"
+    },
+    "ads": {
+      "title": "Google Ads",
+      "description": "Optimized advertising campaigns to maximize your return on investment"
+    },
+    "email": {
+      "title": "Email Marketing",
+      "description": "Email strategies that convert subscribers into loyal customers"
+    },
+    "web": {
+      "title": "Web Development",
+      "description": "Modern, fast websites optimized for conversion"
+    },
+    "social": {
+      "title": "Social Media",
+      "description": "Professional management of your profiles to increase engagement"
+    },
+    "analytics": {
+      "title": "Analytics",
+      "description": "Data and metrics for making decisions based on real information"
+    }
+  },
+  "cases": {
+    "title": "Real Success Stories",
+    "subtitle": "Projects we transformed with our digital marketing strategies",
+    "badge": "Portfolio",
+    "viewProject": "View project"
+  },
+  "process": {
+    "title": "Our Process",
+    "subtitle": "A proven methodology to boost your business",
+    "badge": "How we work",
+    "step1": {
+      "title": "Audit",
+      "description": "We analyze your current situation and competition"
+    },
+    "step2": {
+      "title": "Strategy",
+      "description": "We design a personalized plan for your goals"
+    },
+    "step3": {
+      "title": "Execution",
+      "description": "We implement actions with excellence"
+    },
+    "step4": {
+      "title": "Optimization",
+      "description": "We continuously improve based on data"
+    }
+  },
+  "faq": {
+    "title": "Frequently Asked Questions",
+    "subtitle": "We answer your most common questions",
+    "badge": "FAQ"
+  },
+  "contact": {
+    "title": "Ready to Stand Out?",
+    "subtitle": "Tell us about your project and we'll respond in less than 24 hours",
+    "badge": "Contact",
+    "form": {
+      "name": "Full name",
+      "phone": "Phone",
+      "company": "Company",
+      "email": "Email",
+      "interest": "Main interest",
+      "budget": "Monthly budget",
+      "message": "Message",
+      "privacy": "I accept the data processing",
+      "submit": "Request Free Consultation"
+    },
+    "interests": {
+      "seo": "Local SEO",
+      "ads": "Google Ads",
+      "web": "Web Development",
+      "email": "Email Marketing",
+      "social": "Social Media",
+      "other": "Other"
+    },
+    "budgets": {
+      "low": "Less than €500/month",
+      "medium": "€500 - €1000/month",
+      "high": "€1000 - €2500/month",
+      "enterprise": "More than €2500/month"
+    }
+  },
+  "footer": {
+    "description": "Digital marketing agency specialized in helping SMEs stand out in the online world.",
+    "quickLinks": "Quick links",
+    "legal": "Legal",
+    "privacy": "Privacy Policy",
+    "terms": "Terms and Conditions",
+    "cookies": "Cookies",
+    "contact": "Contact",
+    "rights": "All rights reserved"
+  },
+  "blog": {
+    "title": "Blog",
+    "subtitle": "Articles, tips and news about digital marketing",
+    "badge": "Resources",
+    "readTime": "min read",
+    "by": "By",
+    "publishedOn": "Published on"
+  },
+  "cookies": {
+    "title": "Destaca en Línea uses cookies",
+    "description": "We use cookies to improve your experience, analyze traffic and personalize content.",
+    "necessary": "Necessary",
+    "necessaryDesc": "Essential for website functionality",
+    "analytics": "Analytics",
+    "analyticsDesc": "Help us improve the site",
+    "marketing": "Marketing",
+    "marketingDesc": "To show you relevant content",
+    "acceptAll": "Accept all",
+    "acceptSelected": "Accept selected",
+    "rejectAll": "Reject all",
+    "moreInfo": "More information"
+  },
+  "chatbot": {
+    "title": "AI Consultant",
+    "subtitle": "Virtual assistant",
+    "placeholder": "Type your message...",
+    "welcome": "Hello! 👋 I'm your digital consultant. How can I help you today?"
+  },
+  "admin": {
+    "title": "Admin Dashboard",
+    "login": "Login",
+    "logout": "Logout",
+    "email": "Email",
+    "password": "Password",
+    "wrongCredentials": "Wrong credentials",
+    "tabs": {
+      "leads": "Form Leads",
+      "chatbot": "Chatbot Leads",
+      "cases": "Success Stories",
+      "blogs": "Blogs"
+    },
+    "noData": "No data",
+    "confirmDelete": "Are you sure you want to delete this item?"
+  }
+}

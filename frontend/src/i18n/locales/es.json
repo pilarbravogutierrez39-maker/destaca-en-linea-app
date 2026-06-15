@@ -1,0 +1,185 @@
+{
+  "common": {
+    "loading": "Cargando...",
+    "error": "Error",
+    "success": "Éxito",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "add": "Añadir",
+    "search": "Buscar",
+    "close": "Cerrar",
+    "back": "Volver",
+    "next": "Siguiente",
+    "previous": "Anterior",
+    "viewMore": "Ver más",
+    "learnMore": "Saber más",
+    "contactUs": "Contáctanos",
+    "readMore": "Leer más"
+  },
+  "nav": {
+    "home": "Inicio",
+    "services": "Servicios",
+    "cases": "Casos de Éxito",
+    "process": "Proceso",
+    "faq": "FAQ",
+    "blog": "Blog",
+    "contact": "Contacto"
+  },
+  "hero": {
+    "badge": "Agencia de Marketing Digital Premium",
+    "title1": "Transformamos tu",
+    "title2": "presencia digital",
+    "title3": "en resultados",
+    "subtitle": "Estrategias de marketing digital personalizadas para PYMES que quieren crecer. SEO, publicidad, desarrollo web y más.",
+    "cta1": "Solicitar Consultoría Gratuita",
+    "cta2": "Ver Casos de Éxito",
+    "trustedBy": "Empresas confían en nosotros"
+  },
+  "services": {
+    "title": "Nuestros Servicios",
+    "subtitle": "Soluciones digitales integrales para hacer crecer tu negocio",
+    "badge": "Servicios",
+    "seo": {
+      "title": "SEO Local",
+      "description": "Posiciona tu negocio en los primeros resultados de Google para búsquedas locales"
+    },
+    "ads": {
+      "title": "Google Ads",
+      "description": "Campañas publicitarias optimizadas para maximizar tu retorno de inversión"
+    },
+    "email": {
+      "title": "Email Marketing",
+      "description": "Estrategias de email que convierten suscriptores en clientes fieles"
+    },
+    "web": {
+      "title": "Desarrollo Web",
+      "description": "Sitios web modernos, rápidos y optimizados para conversión"
+    },
+    "social": {
+      "title": "Redes Sociales",
+      "description": "Gestión profesional de tus perfiles para aumentar engagement"
+    },
+    "analytics": {
+      "title": "Analítica",
+      "description": "Datos y métricas para tomar decisiones basadas en información real"
+    }
+  },
+  "cases": {
+    "title": "Casos de Éxito Reales",
+    "subtitle": "Proyectos que transformamos con nuestras estrategias de marketing digital",
+    "badge": "Portfolio",
+    "viewProject": "Ver proyecto"
+  },
+  "process": {
+    "title": "Nuestro Proceso",
+    "subtitle": "Una metodología probada para impulsar tu negocio",
+    "badge": "Cómo trabajamos",
+    "step1": {
+      "title": "Auditoría",
+      "description": "Analizamos tu situación actual y competencia"
+    },
+    "step2": {
+      "title": "Estrategia",
+      "description": "Diseñamos un plan personalizado para tus objetivos"
+    },
+    "step3": {
+      "title": "Ejecución",
+      "description": "Implementamos las acciones con excelencia"
+    },
+    "step4": {
+      "title": "Optimización",
+      "description": "Mejoramos continuamente basándonos en datos"
+    }
+  },
+  "faq": {
+    "title": "Preguntas Frecuentes",
+    "subtitle": "Resolvemos tus dudas más comunes",
+    "badge": "FAQ"
+  },
+  "contact": {
+    "title": "¿Listo para Destacar?",
+    "subtitle": "Cuéntanos sobre tu proyecto y te responderemos en menos de 24 horas",
+    "badge": "Contacto",
+    "form": {
+      "name": "Nombre completo",
+      "phone": "Teléfono",
+      "company": "Empresa",
+      "email": "Email",
+      "interest": "Interés principal",
+      "budget": "Presupuesto mensual",
+      "message": "Mensaje",
+      "privacy": "Acepto el tratamiento de mis datos",
+      "submit": "Solicitar Consultoría Gratuita"
+    },
+    "interests": {
+      "seo": "SEO Local",
+      "ads": "Google Ads",
+      "web": "Desarrollo Web",
+      "email": "Email Marketing",
+      "social": "Redes Sociales",
+      "other": "Otro"
+    },
+    "budgets": {
+      "low": "Menos de 500€/mes",
+      "medium": "500€ - 1000€/mes",
+      "high": "1000€ - 2500€/mes",
+      "enterprise": "Más de 2500€/mes"
+    }
+  },
+  "footer": {
+    "description": "Agencia de marketing digital especializada en ayudar a PYMES a destacar en el mundo online.",
+    "quickLinks": "Enlaces rápidos",
+    "legal": "Legal",
+    "privacy": "Política de Privacidad",
+    "terms": "Términos y Condiciones",
+    "cookies": "Cookies",
+    "contact": "Contacto",
+    "rights": "Todos los derechos reservados"
+  },
+  "blog": {
+    "title": "Blog",
+    "subtitle": "Artículos, consejos y novedades del marketing digital",
+    "badge": "Recursos",
+    "readTime": "min de lectura",
+    "by": "Por",
+    "publishedOn": "Publicado el"
+  },
+  "cookies": {
+    "title": "Destaca en Línea utiliza cookies",
+    "description": "Utilizamos cookies para mejorar tu experiencia, analizar el tráfico y personalizar el contenido.",
+    "necessary": "Necesarias",
+    "necessaryDesc": "Esenciales para el funcionamiento del sitio",
+    "analytics": "Analíticas",
+    "analyticsDesc": "Nos ayudan a mejorar el sitio",
+    "marketing": "Marketing",
+    "marketingDesc": "Para mostrarte contenido relevante",
+    "acceptAll": "Aceptar todo",
+    "acceptSelected": "Aceptar selección",
+    "rejectAll": "Rechazar todo",
+    "moreInfo": "Más información"
+  },
+  "chatbot": {
+    "title": "Consultor IA",
+    "subtitle": "Asistente virtual",
+    "placeholder": "Escribe tu mensaje...",
+    "welcome": "¡Hola! 👋 Soy tu consultor digital. ¿En qué puedo ayudarte hoy?"
+  },
+  "admin": {
+    "title": "Panel de Administración",
+    "login": "Iniciar sesión",
+    "logout": "Cerrar sesión",
+    "email": "Email",
+    "password": "Contraseña",
+    "wrongCredentials": "Credenciales incorrectas",
+    "tabs": {
+      "leads": "Leads Formulario",
+      "chatbot": "Leads Chatbot",
+      "cases": "Casos de Éxito",
+      "blogs": "Blogs"
+    },
+    "noData": "No hay datos",
+    "confirmDelete": "¿Estás seguro de eliminar este elemento?"
+  }
+}

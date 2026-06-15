@@ -1,0 +1,185 @@
+{
+  "common": {
+    "loading": "Laddar...",
+    "error": "Fel",
+    "success": "Framgång",
+    "save": "Spara",
+    "cancel": "Avbryt",
+    "delete": "Ta bort",
+    "edit": "Redigera",
+    "add": "Lägg till",
+    "search": "Sök",
+    "close": "Stäng",
+    "back": "Tillbaka",
+    "next": "Nästa",
+    "previous": "Föregående",
+    "viewMore": "Visa mer",
+    "learnMore": "Läs mer",
+    "contactUs": "Kontakta oss",
+    "readMore": "Läs mer"
+  },
+  "nav": {
+    "home": "Hem",
+    "services": "Tjänster",
+    "cases": "Framgångshistorier",
+    "process": "Process",
+    "faq": "FAQ",
+    "blog": "Blogg",
+    "contact": "Kontakt"
+  },
+  "hero": {
+    "badge": "Premium Digital Marknadsföringsbyrå",
+    "title1": "Vi förvandlar din",
+    "title2": "digitala närvaro",
+    "title3": "till resultat",
+    "subtitle": "Personliga digitala marknadsföringsstrategier för små och medelstora företag som vill växa. SEO, annonsering, webbutveckling och mer.",
+    "cta1": "Begär Gratis Konsultation",
+    "cta2": "Se Framgångshistorier",
+    "trustedBy": "Företag litar på oss"
+  },
+  "services": {
+    "title": "Våra Tjänster",
+    "subtitle": "Omfattande digitala lösningar för att växa ditt företag",
+    "badge": "Tjänster",
+    "seo": {
+      "title": "Lokal SEO",
+      "description": "Placera ditt företag i toppen av Googles sökresultat för lokala sökningar"
+    },
+    "ads": {
+      "title": "Google Ads",
+      "description": "Optimerade reklamkampanjer för att maximera din avkastning"
+    },
+    "email": {
+      "title": "E-postmarknadsföring",
+      "description": "E-poststrategier som omvandlar prenumeranter till lojala kunder"
+    },
+    "web": {
+      "title": "Webbutveckling",
+      "description": "Moderna, snabba webbplatser optimerade för konvertering"
+    },
+    "social": {
+      "title": "Sociala Medier",
+      "description": "Professionell hantering av dina profiler för att öka engagemanget"
+    },
+    "analytics": {
+      "title": "Analys",
+      "description": "Data och mätvärden för att fatta beslut baserade på verklig information"
+    }
+  },
+  "cases": {
+    "title": "Verkliga Framgångshistorier",
+    "subtitle": "Projekt vi har transformerat med våra digitala marknadsföringsstrategier",
+    "badge": "Portfolio",
+    "viewProject": "Visa projekt"
+  },
+  "process": {
+    "title": "Vår Process",
+    "subtitle": "En beprövad metodik för att lyfta ditt företag",
+    "badge": "Hur vi arbetar",
+    "step1": {
+      "title": "Granskning",
+      "description": "Vi analyserar din nuvarande situation och konkurrens"
+    },
+    "step2": {
+      "title": "Strategi",
+      "description": "Vi utformar en personlig plan för dina mål"
+    },
+    "step3": {
+      "title": "Genomförande",
+      "description": "Vi genomför åtgärder med excellens"
+    },
+    "step4": {
+      "title": "Optimering",
+      "description": "Vi förbättrar kontinuerligt baserat på data"
+    }
+  },
+  "faq": {
+    "title": "Vanliga Frågor",
+    "subtitle": "Vi svarar på dina vanligaste frågor",
+    "badge": "FAQ"
+  },
+  "contact": {
+    "title": "Redo att Sticka Ut?",
+    "subtitle": "Berätta om ditt projekt och vi svarar inom 24 timmar",
+    "badge": "Kontakt",
+    "form": {
+      "name": "Fullständigt namn",
+      "phone": "Telefon",
+      "company": "Företag",
+      "email": "E-post",
+      "interest": "Huvudintresse",
+      "budget": "Månadsbudget",
+      "message": "Meddelande",
+      "privacy": "Jag godkänner databehandlingen",
+      "submit": "Begär Gratis Konsultation"
+    },
+    "interests": {
+      "seo": "Lokal SEO",
+      "ads": "Google Ads",
+      "web": "Webbutveckling",
+      "email": "E-postmarknadsföring",
+      "social": "Sociala Medier",
+      "other": "Annat"
+    },
+    "budgets": {
+      "low": "Mindre än 500€/månad",
+      "medium": "500€ - 1000€/månad",
+      "high": "1000€ - 2500€/månad",
+      "enterprise": "Mer än 2500€/månad"
+    }
+  },
+  "footer": {
+    "description": "Digital marknadsföringsbyrå specialiserad på att hjälpa små och medelstora företag att sticka ut online.",
+    "quickLinks": "Snabblänkar",
+    "legal": "Juridiskt",
+    "privacy": "Integritetspolicy",
+    "terms": "Villkor",
+    "cookies": "Cookies",
+    "contact": "Kontakt",
+    "rights": "Alla rättigheter förbehållna"
+  },
+  "blog": {
+    "title": "Blogg",
+    "subtitle": "Artiklar, tips och nyheter om digital marknadsföring",
+    "badge": "Resurser",
+    "readTime": "min läsning",
+    "by": "Av",
+    "publishedOn": "Publicerad"
+  },
+  "cookies": {
+    "title": "Destaca en Línea använder cookies",
+    "description": "Vi använder cookies för att förbättra din upplevelse, analysera trafik och anpassa innehåll.",
+    "necessary": "Nödvändiga",
+    "necessaryDesc": "Väsentliga för webbplatsens funktion",
+    "analytics": "Analys",
+    "analyticsDesc": "Hjälper oss att förbättra sajten",
+    "marketing": "Marknadsföring",
+    "marketingDesc": "För att visa relevant innehåll",
+    "acceptAll": "Acceptera alla",
+    "acceptSelected": "Acceptera valda",
+    "rejectAll": "Avvisa alla",
+    "moreInfo": "Mer information"
+  },
+  "chatbot": {
+    "title": "AI-konsult",
+    "subtitle": "Virtuell assistent",
+    "placeholder": "Skriv ditt meddelande...",
+    "welcome": "Hej! 👋 Jag är din digitala konsult. Hur kan jag hjälpa dig idag?"
+  },
+  "admin": {
+    "title": "Adminpanel",
+    "login": "Logga in",
+    "logout": "Logga ut",
+    "email": "E-post",
+    "password": "Lösenord",
+    "wrongCredentials": "Fel inloggningsuppgifter",
+    "tabs": {
+      "leads": "Formulärleads",
+      "chatbot": "Chatbot-leads",
+      "cases": "Framgångshistorier",
+      "blogs": "Bloggar"
+    },
+    "noData": "Inga data",
+    "confirmDelete": "Är du säker på att du vill ta bort detta?"
+  }
+}

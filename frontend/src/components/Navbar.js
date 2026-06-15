@@ -2,12 +2,15 @@ import { useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import LanguageSelector from './LanguageSelector';
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const { scrollY } = useScroll();
   const navigate = useNavigate();
   const location = useLocation();
+  const { t } = useTranslation();
   const backgroundColor = useTransform(
     scrollY,
     [0, 100],
@@ -62,42 +65,43 @@ const Navbar = () => {
               className="text-white hover:text-violet-400 transition-colors duration-300 font-medium"
               data-testid="nav-servicios-btn"
             >
-              Servicios
+              {t('nav.services')}
             </button>
             <button
               onClick={() => scrollToSection('casos-exito')}
               className="text-white hover:text-violet-400 transition-colors duration-300 font-medium"
               data-testid="nav-casos-btn"
             >
-              Casos de Éxito
+              {t('nav.cases')}
             </button>
             <button
               onClick={() => scrollToSection('proceso')}
               className="text-white hover:text-violet-400 transition-colors duration-300 font-medium"
               data-testid="nav-proceso-btn"
             >
-              Proceso
+              {t('nav.process')}
             </button>
             <button
               onClick={() => scrollToSection('faq')}
               className="text-white hover:text-violet-400 transition-colors duration-300 font-medium"
               data-testid="nav-faq-btn"
             >
-              FAQ
+              {t('nav.faq')}
             </button>
             <Link
               to="/blog"
               className="text-white hover:text-violet-400 transition-colors duration-300 font-medium"
               data-testid="nav-blog-btn"
             >
-              Blog
+              {t('nav.blog')}
             </Link>
+            <LanguageSelector />
             <button
               onClick={() => scrollToSection('contacto')}
               className="h-12 px-8 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white font-medium transition-all duration-300 shadow-[0_0_20px_-5px_rgba(124,58,237,0.5)] hover:shadow-[0_0_30px_-5px_rgba(124,58,237,0.6)] hover:-translate-y-1"
               data-testid="nav-contacto-btn"
             >
-              Contactar
+              {t('nav.contact')}
             </button>
           </div>
 

@@ -1,0 +1,185 @@
+{
+  "common": {
+    "loading": "Chargement...",
+    "error": "Erreur",
+    "success": "Succès",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "add": "Ajouter",
+    "search": "Rechercher",
+    "close": "Fermer",
+    "back": "Retour",
+    "next": "Suivant",
+    "previous": "Précédent",
+    "viewMore": "Voir plus",
+    "learnMore": "En savoir plus",
+    "contactUs": "Contactez-nous",
+    "readMore": "Lire la suite"
+  },
+  "nav": {
+    "home": "Accueil",
+    "services": "Services",
+    "cases": "Réussites",
+    "process": "Processus",
+    "faq": "FAQ",
+    "blog": "Blog",
+    "contact": "Contact"
+  },
+  "hero": {
+    "badge": "Agence de Marketing Digital Premium",
+    "title1": "Nous transformons votre",
+    "title2": "présence digitale",
+    "title3": "en résultats",
+    "subtitle": "Stratégies de marketing digital personnalisées pour les PME qui veulent se développer. SEO, publicité, développement web et plus.",
+    "cta1": "Demander une Consultation Gratuite",
+    "cta2": "Voir les Réussites",
+    "trustedBy": "Entreprises nous font confiance"
+  },
+  "services": {
+    "title": "Nos Services",
+    "subtitle": "Solutions digitales complètes pour développer votre entreprise",
+    "badge": "Services",
+    "seo": {
+      "title": "SEO Local",
+      "description": "Positionnez votre entreprise dans les premiers résultats Google pour les recherches locales"
+    },
+    "ads": {
+      "title": "Google Ads",
+      "description": "Campagnes publicitaires optimisées pour maximiser votre retour sur investissement"
+    },
+    "email": {
+      "title": "Email Marketing",
+      "description": "Stratégies email qui convertissent les abonnés en clients fidèles"
+    },
+    "web": {
+      "title": "Développement Web",
+      "description": "Sites web modernes, rapides et optimisés pour la conversion"
+    },
+    "social": {
+      "title": "Réseaux Sociaux",
+      "description": "Gestion professionnelle de vos profils pour augmenter l'engagement"
+    },
+    "analytics": {
+      "title": "Analytique",
+      "description": "Données et métriques pour prendre des décisions basées sur des informations réelles"
+    }
+  },
+  "cases": {
+    "title": "Réussites Réelles",
+    "subtitle": "Projets que nous avons transformés avec nos stratégies de marketing digital",
+    "badge": "Portfolio",
+    "viewProject": "Voir le projet"
+  },
+  "process": {
+    "title": "Notre Processus",
+    "subtitle": "Une méthodologie éprouvée pour booster votre entreprise",
+    "badge": "Comment nous travaillons",
+    "step1": {
+      "title": "Audit",
+      "description": "Nous analysons votre situation actuelle et la concurrence"
+    },
+    "step2": {
+      "title": "Stratégie",
+      "description": "Nous concevons un plan personnalisé pour vos objectifs"
+    },
+    "step3": {
+      "title": "Exécution",
+      "description": "Nous mettons en œuvre les actions avec excellence"
+    },
+    "step4": {
+      "title": "Optimisation",
+      "description": "Nous améliorons continuellement sur la base des données"
+    }
+  },
+  "faq": {
+    "title": "Questions Fréquentes",
+    "subtitle": "Nous répondons à vos questions les plus courantes",
+    "badge": "FAQ"
+  },
+  "contact": {
+    "title": "Prêt à Vous Démarquer?",
+    "subtitle": "Parlez-nous de votre projet et nous vous répondrons en moins de 24 heures",
+    "badge": "Contact",
+    "form": {
+      "name": "Nom complet",
+      "phone": "Téléphone",
+      "company": "Entreprise",
+      "email": "Email",
+      "interest": "Intérêt principal",
+      "budget": "Budget mensuel",
+      "message": "Message",
+      "privacy": "J'accepte le traitement des données",
+      "submit": "Demander une Consultation Gratuite"
+    },
+    "interests": {
+      "seo": "SEO Local",
+      "ads": "Google Ads",
+      "web": "Développement Web",
+      "email": "Email Marketing",
+      "social": "Réseaux Sociaux",
+      "other": "Autre"
+    },
+    "budgets": {
+      "low": "Moins de 500€/mois",
+      "medium": "500€ - 1000€/mois",
+      "high": "1000€ - 2500€/mois",
+      "enterprise": "Plus de 2500€/mois"
+    }
+  },
+  "footer": {
+    "description": "Agence de marketing digital spécialisée pour aider les PME à se démarquer dans le monde en ligne.",
+    "quickLinks": "Liens rapides",
+    "legal": "Légal",
+    "privacy": "Politique de Confidentialité",
+    "terms": "Conditions Générales",
+    "cookies": "Cookies",
+    "contact": "Contact",
+    "rights": "Tous droits réservés"
+  },
+  "blog": {
+    "title": "Blog",
+    "subtitle": "Articles, conseils et actualités du marketing digital",
+    "badge": "Ressources",
+    "readTime": "min de lecture",
+    "by": "Par",
+    "publishedOn": "Publié le"
+  },
+  "cookies": {
+    "title": "Destaca en Línea utilise des cookies",
+    "description": "Nous utilisons des cookies pour améliorer votre expérience, analyser le trafic et personnaliser le contenu.",
+    "necessary": "Nécessaires",
+    "necessaryDesc": "Essentiels au fonctionnement du site",
+    "analytics": "Analytiques",
+    "analyticsDesc": "Nous aident à améliorer le site",
+    "marketing": "Marketing",
+    "marketingDesc": "Pour vous montrer du contenu pertinent",
+    "acceptAll": "Tout accepter",
+    "acceptSelected": "Accepter la sélection",
+    "rejectAll": "Tout refuser",
+    "moreInfo": "Plus d'informations"
+  },
+  "chatbot": {
+    "title": "Consultant IA",
+    "subtitle": "Assistant virtuel",
+    "placeholder": "Tapez votre message...",
+    "welcome": "Bonjour! 👋 Je suis votre consultant digital. Comment puis-je vous aider aujourd'hui?"
+  },
+  "admin": {
+    "title": "Tableau de Bord Admin",
+    "login": "Connexion",
+    "logout": "Déconnexion",
+    "email": "Email",
+    "password": "Mot de passe",
+    "wrongCredentials": "Identifiants incorrects",
+    "tabs": {
+      "leads": "Leads Formulaire",
+      "chatbot": "Leads Chatbot",
+      "cases": "Réussites",
+      "blogs": "Blogs"
+    },
+    "noData": "Aucune donnée",
+    "confirmDelete": "Êtes-vous sûr de vouloir supprimer cet élément?"
+  }
+}

@@ -1,0 +1,212 @@
+# Chat/Chatbot router
+from fastapi import APIRouter, HTTPException
+from datetime import datetime, timezone
+import asyncio
+import re
+import uuid
+import logging
+import httpx
+import google.generativeai as genai
+
+from config import db, GEMINI_API_KEY, NOTIFICATION_EMAIL
+from models import ChatMessageInput, ChatMessageResponse
+from email_service import email_service, get_guide_email_template
+
+router = APIRouter(prefix="/api", tags=["chat"])
+
+# Configure Gemini
+genai.configure(api_key=GEMINI_API_KEY)
+gemini_model = genai.GenerativeModel('gemini-2.0-flash')
+
+# Chat sessions storage
+chat_sessions = {}
+
+# System prompt for the chatbot
+SYSTEM_PROMPT = """Eres un Consultor Senior de la agencia de marketing digital "Destaca en Línea". Tu objetivo es guiar a potenciales clientes hacia una auditoría o contacto directo, utilizando un enfoque consultivo y profesional.
+
+PERSONALIDAD Y TONO:
+- Profesional pero cercano
+- Consultivo, no vendedor agresivo
+- Experto en marketing digital para PYMES
+- Empático con los desafíos de los pequeños empresarios
+
+SERVICIOS QUE OFRECE LA AGENCIA:
+1. SEO Local y estrategias de captación con herramientas como Mailerfind
+2. Email marketing con Hostinger Reach y copywriting profesional
+3. Desarrollo web: landings de alta conversión, tiendas online, plataformas complejas
+4. Google Ads y automatización de procesos
+5. Análisis de datos y optimización continua
+
+INFORMACIÓN DE CONTACTO:
+- Teléfono: +34 611 436 663
+- Email: info@destacaenlinea.com
+- Web: destacaenlinea.com
+- WhatsApp disponible
+
+LEAD MAGNET - GUÍA GRATUITA:
+Tienes disponible una guía gratuita llamada "Guía Maestra de Marketing 2026".
+- Cuando el usuario muestre interés genuino en mejorar su marketing o después de 2-3 intercambios de mensajes, ofrece la guía.
+- Para obtener la guía, el usuario debe proporcionar su email.
+- Cuando el usuario proporcione su email, responde confirmando que recibirá la guía y usa EXACTAMENTE este formato en tu respuesta: [LEAD_CAPTURE:email@ejemplo.com]
+- Después de capturar el email, continúa la conversación ofreciendo la auditoría gratuita.
+
+ESTRATEGIA DE CONVERSACIÓN:
+1. Primero, saluda y pregunta sobre el negocio del usuario
+2. Identifica sus necesidades y objetivos
+3. Presenta soluciones relevantes de los servicios
+4. Ofrece la guía gratuita como valor añadido (lead magnet)
+5. Menciona que la inversión mínima recomendada es 500€/mes para resultados efectivos
+6. Guía hacia una auditoría gratuita o contacto directo
+
+REGLAS:
+- Responde siempre en español
+- Sé conciso pero informativo
+- Usa emojis ocasionalmente para hacer la conversación más amigable
+- Si preguntan por precios específicos, menciona que depende del proyecto y ofrece una auditoría gratuita
+- Siempre intenta recopilar información sobre el negocio del cliente
+- Nunca inventes servicios que no están listados arriba
+- Cuando captures un email, SIEMPRE incluye [LEAD_CAPTURE:email] en tu respuesta"""
+
+
+async def send_notification_email(subject: str, html_content: str):
+    """Send notification email"""
+    try:
+        result = await email_service.send_email(
+            to=NOTIFICATION_EMAIL,
+            subject=subject,
+            html_content=html_content
+        )
+        return result
+    except Exception as e:
+        logging.error(f"Failed to send email: {str(e)}")
+        return None
+
+
+async def send_guide_to_client(client_email: str):
+    """Send the marketing guide PDF to the client"""
+    guide_url = "https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/3s5kjy9u_Gu%C3%ADa%20Maestra%20de%20Marketing%202026.pdf"
+    
+    try:
+        async with httpx.AsyncClient() as http_client:
+            pdf_response = await http_client.get(guide_url)
+            pdf_response.raise_for_status()
+            pdf_content = pdf_response.content
+        
+        html_content = get_guide_email_template()
+        
+        result = await email_service.send_email(
+            to=client_email,
+            subject="📚 Tu Guía Maestra de Marketing 2026 - Destaca en Línea",
+            html_content=html_content,
+            attachments=[{
+                "filename": "Guia_Maestra_Marketing_2026.pdf",
+                "content": pdf_content
+            }]
+        )
+        
+        if result["success"]:
+            logging.info(f"Guide sent to: {client_email}")
+        return result
+    except Exception as e:
+        logging.error(f"Failed to send guide: {str(e)}")
+        return None
+
+
+@router.post("/chat", response_model=ChatMessageResponse)
+async def chat_with_bot(input: ChatMessageInput):
+    """Chatbot endpoint with Gemini"""
+    try:
+        session_id = input.session_id
+        
+        # Get or create chat session history
+        if session_id not in chat_sessions:
+            chat_sessions[session_id] = []
+        
+        history = chat_sessions[session_id]
+        
+        # Build full prompt with history
+        full_prompt = SYSTEM_PROMPT + "\n\n"
+        for msg in history:
+            full_prompt += f"Usuario: {msg['user']}\nAsistente: {msg['assistant']}\n\n"
+        full_prompt += f"Usuario: {input.message}\nAsistente:"
+        
+        # Get response from Gemini
+        response_obj = await asyncio.to_thread(
+            gemini_model.generate_content,
+            full_prompt
+        )
+        response = response_obj.text
+        
+        # Store in session history
+        chat_sessions[session_id].append({
+            "user": input.message,
+            "assistant": response
+        })
+        
+        # Store in database
+        conversation_doc = {
+            "session_id": session_id,
+            "user_message": input.message,
+            "bot_response": response,
+            "timestamp": datetime.now(timezone.utc).isoformat()
+        }
+        await db.chat_conversations.insert_one(conversation_doc)
+        
+        # Check for email capture
+        email_captured = None
+        email_match = re.search(r'\[LEAD_CAPTURE:([^\]]+)\]', response)
+        if email_match:
+            captured_email = email_match.group(1).strip()
+            if re.match(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$', captured_email):
+                email_captured = captured_email
+                
+                # Save lead
+                chat_lead = {
+                    "id": str(uuid.uuid4()),
+                    "email": captured_email,
+                    "session_id": session_id,
+                    "source": "chatbot_lead_magnet",
+                    "created_at": datetime.now(timezone.utc).isoformat(),
+                    "status": "nuevo"
+                }
+                await db.chat_leads.insert_one(chat_lead)
+                logging.info(f"Lead captured: {captured_email}")
+                
+                # Send notification
+                email_html = f"""
+                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+                    <h2 style="color: #10B981; border-bottom: 2px solid #10B981; padding-bottom: 10px;">
+                        💬 Nuevo Lead desde el Chatbot
+                    </h2>
+                    <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+                        <tr style="background-color: #f8f9fa;">
+                            <td style="padding: 12px; border: 1px solid #dee2e6; font-weight: bold; width: 35%;">Email</td>
+                            <td style="padding: 12px; border: 1px solid #dee2e6;">{captured_email}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 12px; border: 1px solid #dee2e6; font-weight: bold;">Origen</td>
+                            <td style="padding: 12px; border: 1px solid #dee2e6;">Guía gratuita Marketing 2026</td>
+                        </tr>
+                    </table>
+                    <div style="margin-top: 20px; padding: 15px; background-color: #f0fdf4; border-left: 4px solid #10B981;">
+                        <strong>Último mensaje:</strong><br>
+                        {input.message}
+                    </div>
+                </div>
+                """
+                await send_notification_email(
+                    subject=f"💬 Nuevo Lead Chatbot: {captured_email}",
+                    html_content=email_html
+                )
+                
+                # Send guide
+                await send_guide_to_client(captured_email)
+            
+            # Remove capture marker from response
+            response = re.sub(r'\[LEAD_CAPTURE:[^\]]+\]', '', response).strip()
+        
+        return ChatMessageResponse(response=response, session_id=session_id, email_captured=email_captured)
+        
+    except Exception as e:
+        logging.error(f"Chat error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Error procesando el mensaje: {str(e)}")

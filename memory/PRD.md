@@ -7,6 +7,7 @@ Build a full-stack web platform for the digital marketing agency "Destaca en Lí
 - Small and medium businesses (PYMES) looking for digital marketing services
 - Business owners seeking to grow their online presence
 - Spanish-speaking clients (primarily Spain)
+- **International clients (7 languages supported)**
 
 ## Core Requirements
 
@@ -16,84 +17,104 @@ Build a full-stack web platform for the digital marketing agency "Destaca en Lí
 - Responsive design
 - Micro-interactions and animations (Framer Motion)
 - Parallax effects on service page images
+- **RTL support for Arabic**
 
 ### Key Sections
 - Hero section with interactive mobile mockup animation
 - Services section (Email Marketing, Google Ads, AI Web Dev, etc.)
 - Logo carousel (social proof)
-- Case studies ("Casos de Éxito") - **NOW DYNAMIC CAROUSEL**
+- Case studies ("Casos de Éxito") - Dynamic carousel from database
 - Google Reviews section (Elfsight widget)
 - Process section
 - FAQ section
 - Contact form with email notifications
-- Blog section
+- Blog section (database-driven)
 - Full footer with legal links
-- **Admin Dashboard** (NEW)
+- Admin Dashboard
 
 ### Functionality
 - Lead capture forms (stored in MongoDB + email notifications via Hostinger SMTP)
 - SEO optimized (meta tags, schema, sitemap, robots.txt)
 - AI-powered Chatbot (Gemini integration) with Lead Magnet feature
 - Automatic PDF guide delivery to leads
-- **Admin Dashboard for managing leads and success cases** (NEW)
+- Admin Dashboard for managing leads, success cases, and blogs
+- **Multi-language support (7 languages)**
 
 ## Architecture
 
 ### Tech Stack
-- **Frontend**: React, Tailwind CSS, Framer Motion, React Router
-- **Backend**: FastAPI (Python)
+- **Frontend**: React, Tailwind CSS, Framer Motion, React Router, **react-i18next**
+- **Backend**: FastAPI (Python) - **REFACTORED into modular routers**
 - **Database**: MongoDB
 - **AI/LLM**: Google Gemini 2.0 Flash (Direct API)
 - **Email**: Hostinger SMTP via aiosmtplib
 - **Reviews**: Elfsight widget
+- **Rich Text Editor**: React Quill (for blog editing)
 
-### File Structure
+### File Structure (REFACTORED)
 ```
 /app/
 ├── backend/
-│   ├── .env                # MONGO_URL, GEMINI_API_KEY, ADMIN credentials, SMTP config
-│   ├── email_service.py    # Hostinger SMTP email handling
+│   ├── .env
+│   ├── config.py           # Shared configuration (NEW)
+│   ├── models.py           # Pydantic models (NEW)
+│   ├── email_service.py
 │   ├── requirements.txt
-│   ├── server.py           # FastAPI endpoints (~850 lines)
-│   └── uploads/            # Success case images
+│   ├── server.py           # Main app (~100 lines now)
+│   ├── routers/            # Modular routers (NEW)
+│   │   ├── __init__.py
+│   │   ├── auth.py         # Admin authentication
+│   │   ├── leads.py        # Leads management
+│   │   ├── chat.py         # Chatbot
+│   │   ├── cases.py        # Success cases
+│   │   └── blogs.py        # Blog management
+│   └── uploads/
 └── frontend/
     ├── .env
     ├── public/
-    │   ├── index.html      # SEO meta tags, schema markup
-    │   ├── robots.txt
-    │   ├── sitemap.xml
-    │   └── favicon.ico
     ├── src/
-    │   ├── components/     # Navbar, Hero, ChatBot, CasosExito, CookieBanner, etc.
-    │   └── pages/          # HomePage, ServiceDetailPage, AdminDashboard, Blogs, etc.
+    │   ├── i18n/           # Internationalization (NEW)
+    │   │   ├── index.js
+    │   │   └── locales/
+    │   │       ├── es.json
+    │   │       ├── en.json
+    │   │       ├── zh.json
+    │   │       ├── fr.json
+    │   │       ├── it.json
+    │   │       ├── sv.json
+    │   │       └── ar.json
+    │   ├── components/
+    │   │   ├── LanguageSelector.js (NEW)
+    │   │   └── ...
+    │   └── pages/
 ```
 
 ### API Endpoints
 
 #### Public Endpoints
-- `POST /api/leads` - Submit contact form (+ email notification)
+- `POST /api/leads` - Submit contact form
 - `GET /api/leads` - Retrieve leads
-- `POST /api/chat` - Chatbot endpoint (Gemini AI + lead capture + PDF delivery)
+- `POST /api/chat` - Chatbot endpoint
 - `GET /api/chat-leads` - Retrieve chatbot leads
-- `GET /api/success-cases` - Public list of success cases for carousel
+- `GET /api/success-cases?lang=es` - Success cases (with language param)
+- `GET /api/blogs?lang=es` - Public blogs list
+- `GET /api/blogs/{slug}?lang=es` - Single blog by slug
+- `GET /api/health` - Health check
 
 #### Admin Endpoints (Require Token)
-- `POST /api/admin/login` - Admin login (returns token)
-- `GET /api/admin/leads` - Get all contact form leads
-- `DELETE /api/admin/leads/{id}` - Delete a lead
-- `GET /api/admin/chatbot-leads` - Get all chatbot leads
-- `DELETE /api/admin/chatbot-leads/{id}` - Delete a chatbot lead
-- `GET /api/admin/success-cases` - Get all success cases
-- `POST /api/admin/success-cases` - Create success case
-- `PUT /api/admin/success-cases/{id}` - Update success case
-- `DELETE /api/admin/success-cases/{id}` - Delete success case
+- `POST /api/admin/login` - Admin login
+- `GET/DELETE /api/admin/leads` - Manage leads
+- `GET/DELETE /api/admin/chatbot-leads` - Manage chatbot leads
+- `GET/POST/PUT/DELETE /api/admin/success-cases` - Manage cases
+- `GET/POST/PUT/DELETE /api/admin/blogs` - Manage blogs (NEW)
 - `POST /api/admin/success-cases/upload-image` - Upload image
 
 ### Database Schema
-- **leads**: `{ id, nombre, telefono, email, empresa, interes_principal, presupuesto_mensual, mensaje, created_at, status }`
-- **chat_leads**: `{ id, email, session_id, source, created_at, status }`
-- **chat_conversations**: `{ session_id, user_message, bot_response, timestamp }`
-- **success_cases**: `{ id, title, category, location, url, description, results[], image_url, created_at }` (NEW)
+- **leads**: Contact form submissions
+- **chat_leads**: Chatbot email captures
+- **chat_conversations**: Chat history
+- **success_cases**: Portfolio items (with translations)
+- **blogs**: Blog posts (with translations) - NEW
 
 ---
 
@@ -101,60 +122,45 @@ Build a full-stack web platform for the digital marketing agency "Destaca en Lí
 
 ### Completed Features (June 2026)
 
-#### UI/UX
-- [x] Navbar with smooth scroll navigation
-- [x] Hero section with animated mobile mockups
-- [x] Logo carousel
-- [x] Services section with interactive code-based components (not static images)
-- [x] **Case studies section - CONTINUOUS CAROUSEL from database** (UPDATED)
-- [x] Google Reviews section (Elfsight widget with custom CSS styling)
-- [x] Process section
-- [x] FAQ accordion
-- [x] Contact form with country code selector
-- [x] Footer with legal links
-- [x] Service detail pages with parallax images
-- [x] Privacy Policy and Terms & Conditions pages
-- [x] Custom favicon and social media preview images
-- [x] ScrollToTop component
-- [x] **GDPR Cookie Banner** (AEPD compliant)
-- [x] **Blog Section** with 2 articles
+#### Backend Refactoring ✅
+- [x] Split server.py into modular routers (~850 lines → ~100 lines main file)
+- [x] Created config.py for shared configuration
+- [x] Created models.py for Pydantic models
+- [x] Created routers/auth.py, leads.py, chat.py, cases.py, blogs.py
 
-#### Admin Dashboard (NEW - June 2026)
-- [x] Login page with token-based authentication
-- [x] Leads management (view, delete)
-- [x] Chatbot leads management (view, delete)
-- [x] Success cases CRUD (create, read, update, delete)
-- [x] Image URL support for success cases
-- [x] Responsive design
-- [x] Cookie banner hidden on admin pages
+#### Blog System ✅
+- [x] Blog API endpoints (CRUD)
+- [x] Database seeding with 2 articles
+- [x] Multi-language support in blog model (translations field)
+- [x] Public endpoints with language parameter
 
-#### AI Chatbot (Complete)
-- [x] **Google Gemini 2.0 Flash via Direct API** (Updated from Emergent wrapper)
-- [x] Multi-turn conversation support
-- [x] Custom "Consultor Senior" persona
-- [x] Conversations stored in MongoDB
-- [x] Elongated button design on all pages
-- [x] Auto-opens on first visit
-- [x] **Lead Magnet Feature**:
-  - Offers "Guía Maestra de Marketing 2026" PDF
-  - Automatic email capture
-  - **PDF attachment sent automatically via Hostinger SMTP**
-  - Notification email sent to business
+#### Multi-language System (IN PROGRESS)
+- [x] react-i18next installed and configured
+- [x] 7 language files created (es, en, zh, fr, it, sv, ar)
+- [x] LanguageSelector component created
+- [x] Navbar translated
+- [x] RTL support for Arabic configured
+- [ ] Hero section translation
+- [ ] Services section translation
+- [ ] All other sections translation
+- [ ] Blog content translation UI in admin
+- [ ] Success cases translation UI in admin
 
-#### Email Integration (Hostinger SMTP)
-- [x] **Migrated from Resend to Hostinger SMTP** (UPDATED)
-- [x] Contact form submissions trigger email notifications
-- [x] Chatbot lead captures trigger email notifications
-- [x] PDF guide automatically sent as attachment to leads
-- [x] User confirmation emails
+#### Admin Dashboard
+- [x] Authentication with brute force protection
+- [x] Leads management
+- [x] Chatbot leads management
+- [x] Success cases CRUD
+- [ ] Blogs CRUD with rich text editor
+- [ ] Translation management UI
 
-#### SEO (Complete)
-- [x] Dynamic page titles for all pages
-- [x] Meta descriptions optimized
-- [x] Open Graph tags for social sharing
-- [x] JSON-LD schema markup (LocalBusiness, FAQPage)
-- [x] robots.txt configured
-- [x] sitemap.xml generated
+#### Previous Features (Complete)
+- [x] AI Chatbot with Gemini
+- [x] Lead Magnet with PDF delivery
+- [x] Email notifications (Hostinger SMTP)
+- [x] GDPR Cookie Banner
+- [x] SEO optimizations
+- [x] Service pages with interactive components
 
 ---
 
@@ -165,49 +171,62 @@ Build a full-stack web platform for the digital marketing agency "Destaca en Lí
 
 ---
 
+## Supported Languages
+| Code | Language | Flag | Direction |
+|------|----------|------|-----------|
+| es | Español | 🇪🇸 | LTR |
+| en | English | 🇬🇧 | LTR |
+| zh | 中文 | 🇨🇳 | LTR |
+| fr | Français | 🇫🇷 | LTR |
+| it | Italiano | 🇮🇹 | LTR |
+| sv | Svenska | 🇸🇪 | LTR |
+| ar | العربية | 🇸🇦 | RTL |
+
+---
+
+## Backlog / Remaining Tasks
+
+### P0 (Critical - Multi-language)
+- [ ] Translate remaining page sections (Hero, Services, Cases, Process, FAQ, Contact, Footer)
+- [ ] Add blog management UI in admin dashboard
+- [ ] Add translation editing for blogs and cases in admin
+- [ ] Test all languages end-to-end
+
+### P1 (High Priority)
+- [ ] JWT tokens for admin (persist across restarts)
+- [ ] Google Analytics integration
+- [ ] Performance optimization
+
+### P2 (Medium Priority)
+- [ ] Facebook Pixel integration
+- [ ] Image upload to cloud storage
+
+---
+
 ## Technical Notes
 
 ### Authentication
-- Admin uses token-based authentication (not HTTP Basic Auth)
-- Token stored in localStorage as 'adminToken'
-- Tokens are in-memory only (lost on server restart)
-- For production: migrate to JWT or persist in DB
+- Token-based authentication with brute force protection
+- Max 5 attempts, then 5-minute lockout
+- Tokens expire after 24 hours
 
-### Gemini API
-- Using user's direct API key: AIzaSyBOg1skVj09x1A8wB0b0z_j-U615z1YAtI
-- May have quota limits (429 errors possible)
+### Multi-language
+- Uses react-i18next with browser language detection
+- Translations stored in JSON files
+- Dynamic content (blogs, cases) have translations field in MongoDB
+- RTL support configured for Arabic
 
-### Cookie Banner
-- Hidden on /admin routes
-- GDPR/AEPD compliant
-- Supports necessary, analytics, and marketing categories
-
----
-
-## Backlog / Future Tasks
-
-### P1 (High Priority)
-- [ ] JWT tokens for admin authentication (persist across restarts)
-- [ ] Token expiration logic
-- [ ] Google Analytics integration
-
-### P2 (Medium Priority)
-- [ ] Refactor server.py into separate router files
-- [ ] Migrate blogs to database (admin manageable)
-- [ ] Performance optimization (lazy loading)
-
-### P3 (Nice to Have)
-- [ ] Facebook Pixel integration
-- [ ] Multi-language support
-- [ ] Image upload to cloud storage (currently URL-based)
+### Database Translations
+```json
+{
+  "title": "Original Spanish title",
+  "translations": {
+    "en": { "title": "English title", "description": "..." },
+    "fr": { "title": "French title", "description": "..." }
+  }
+}
+```
 
 ---
 
-## Contact Information (in the app)
-- Phone: +34 611 436 663
-- Email: info@destacaenlinea.com
-- WhatsApp available
-
----
-
-*Last updated: June 15, 2026*
+*Last updated: June 16, 2026*
