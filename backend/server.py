@@ -16,7 +16,7 @@ from typing import List, Optional
 import uuid
 import base64
 import httpx
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import google.generativeai as genai
 
 # Importar el servicio de email con Hostinger SMTP
@@ -565,10 +565,48 @@ class AdminTokenResponse(BaseModel):
 # Simple token storage (in production, use JWT or a proper session store)
 admin_tokens = {}
 
+# Brute force protection
+login_attempts = {}  # IP -> {"count": int, "locked_until": datetime}
+MAX_LOGIN_ATTEMPTS = 5
+LOCKOUT_DURATION = 300  # 5 minutes in seconds
+TOKEN_EXPIRY_HOURS = 24  # Token expires after 24 hours
+
+def check_brute_force(client_ip: str) -> bool:
+    """Check if IP is locked out due to too many failed attempts"""
+    if client_ip in login_attempts:
+        attempt_data = login_attempts[client_ip]
+        if attempt_data.get("locked_until"):
+            if datetime.now(timezone.utc) < attempt_data["locked_until"]:
+                return False  # Still locked
+            else:
+                # Lockout expired, reset
+                del login_attempts[client_ip]
+    return True
+
+def record_failed_attempt(client_ip: str):
+    """Record a failed login attempt"""
+    if client_ip not in login_attempts:
+        login_attempts[client_ip] = {"count": 0}
+    
+    login_attempts[client_ip]["count"] += 1
+    
+    if login_attempts[client_ip]["count"] >= MAX_LOGIN_ATTEMPTS:
+        login_attempts[client_ip]["locked_until"] = datetime.now(timezone.utc) + timedelta(seconds=LOCKOUT_DURATION)
+        logging.warning(f"IP {client_ip} locked out due to too many failed login attempts")
+
+def clear_failed_attempts(client_ip: str):
+    """Clear failed attempts after successful login"""
+    if client_ip in login_attempts:
+        del login_attempts[client_ip]
+
 def generate_admin_token(email: str) -> str:
-    """Generate a simple admin token"""
+    """Generate a simple admin token with expiry"""
     token = secrets.token_urlsafe(32)
-    admin_tokens[token] = {"email": email, "created_at": datetime.now(timezone.utc)}
+    admin_tokens[token] = {
+        "email": email, 
+        "created_at": datetime.now(timezone.utc),
+        "expires_at": datetime.now(timezone.utc) + timedelta(hours=TOKEN_EXPIRY_HOURS)
+    }
     return token
 
 def verify_admin_token(authorization: str = None):
@@ -586,7 +624,16 @@ def verify_admin_token(authorization: str = None):
             detail="Token inválido o expirado",
         )
     
-    return admin_tokens[token]["email"]
+    # Check token expiry
+    token_data = admin_tokens[token]
+    if datetime.now(timezone.utc) > token_data["expires_at"]:
+        del admin_tokens[token]
+        raise HTTPException(
+            status_code=401,
+            detail="Token expirado. Por favor, inicia sesión de nuevo.",
+        )
+    
+    return token_data["email"]
 
 async def get_admin_from_header(authorization: str = None):
     """Dependency to get admin from header"""
@@ -635,13 +682,37 @@ class SuccessCaseUpdate(BaseModel):
 # ============================================
 admin_router = APIRouter(prefix="/api/admin")
 
+from fastapi import Request
+
 @admin_router.post("/login", response_model=AdminTokenResponse)
-async def admin_login(input: AdminLoginInput):
-    """Admin login endpoint with JSON body"""
+async def admin_login(input: AdminLoginInput, request: Request):
+    """Admin login endpoint with brute force protection"""
+    client_ip = request.client.host if request.client else "unknown"
+    
+    # Check if IP is locked out
+    if not check_brute_force(client_ip):
+        remaining_time = (login_attempts[client_ip]["locked_until"] - datetime.now(timezone.utc)).seconds
+        raise HTTPException(
+            status_code=429, 
+            detail=f"Demasiados intentos fallidos. Intenta de nuevo en {remaining_time} segundos."
+        )
+    
+    # Verify credentials
     if input.email == ADMIN_EMAIL and input.password == ADMIN_PASSWORD:
+        clear_failed_attempts(client_ip)
         token = generate_admin_token(input.email)
+        logging.info(f"Admin login successful from IP: {client_ip}")
         return AdminTokenResponse(success=True, token=token, message="Login exitoso")
-    raise HTTPException(status_code=401, detail="Credenciales incorrectas")
+    
+    # Record failed attempt
+    record_failed_attempt(client_ip)
+    attempts_remaining = MAX_LOGIN_ATTEMPTS - login_attempts.get(client_ip, {}).get("count", 0)
+    logging.warning(f"Failed admin login attempt from IP: {client_ip}")
+    
+    if attempts_remaining > 0:
+        raise HTTPException(status_code=401, detail=f"Credenciales incorrectas. {attempts_remaining} intentos restantes.")
+    else:
+        raise HTTPException(status_code=429, detail="Cuenta bloqueada temporalmente por múltiples intentos fallidos.")
 
 @admin_router.get("/leads")
 async def admin_get_leads(authorization: str = Header(None)):

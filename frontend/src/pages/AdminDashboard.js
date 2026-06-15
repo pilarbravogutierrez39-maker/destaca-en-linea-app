@@ -107,7 +107,8 @@ const AdminDashboard = () => {
         setIsAuthenticated(true);
         fetchData();
       } else {
-        setAuthError('Credenciales incorrectas');
+        const errorData = await response.json().catch(() => ({}));
+        setAuthError(errorData.detail || 'Credenciales incorrectas');
       }
     } catch (error) {
       setAuthError('Error de conexión');
@@ -257,8 +258,9 @@ const AdminDashboard = () => {
                   value={credentials.email}
                   onChange={(e) => setCredentials(prev => ({ ...prev, email: e.target.value }))}
                   className="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-violet-500 transition-colors"
-                  placeholder="admin@destacaenlinea.com"
+                  placeholder="correo@ejemplo.com"
                   required
+                  autoComplete="username"
                   data-testid="admin-email-input"
                 />
               </div>
@@ -274,6 +276,7 @@ const AdminDashboard = () => {
                   className="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-violet-500 transition-colors"
                   placeholder="••••••••"
                   required
+                  autoComplete="current-password"
                   data-testid="admin-password-input"
                 />
               </div>
