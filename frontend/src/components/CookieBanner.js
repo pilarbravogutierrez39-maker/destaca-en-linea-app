@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Cookie, Shield, BarChart3, Target, Settings, X, ChevronDown, ChevronUp } from 'lucide-react';
 
@@ -62,6 +63,7 @@ const CookieUtils = {
 };
 
 const CookieBanner = () => {
+  const location = useLocation();
   const [isVisible, setIsVisible] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
   const [preferences, setPreferences] = useState({
@@ -70,7 +72,16 @@ const CookieBanner = () => {
     marketing: false
   });
 
+  // Don't show cookie banner on admin pages
+  const isAdminPage = location.pathname.startsWith('/admin');
+
   useEffect(() => {
+    // Don't show on admin pages
+    if (isAdminPage) {
+      setIsVisible(false);
+      return;
+    }
+    
     // Check if user has already made a choice
     const savedConsent = CookieUtils.get('cookie_consent');
     if (!savedConsent) {
@@ -82,7 +93,7 @@ const CookieBanner = () => {
       // Apply saved preferences
       applyPreferences(savedConsent);
     }
-  }, []);
+  }, [isAdminPage]);
 
   const applyPreferences = (prefs) => {
     // Here you would initialize analytics/marketing scripts based on consent
@@ -302,7 +313,12 @@ const CookieBanner = () => {
 
 // Floating button to reopen cookie settings
 export const CookieSettingsButton = () => {
-  const [showBanner, setShowBanner] = useState(false);
+  const location = useLocation();
+  
+  // Don't show on admin pages
+  if (location.pathname.startsWith('/admin')) {
+    return null;
+  }
 
   const openSettings = () => {
     // Remove consent to show banner again

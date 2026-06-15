@@ -21,18 +21,21 @@ Build a full-stack web platform for the digital marketing agency "Destaca en Lí
 - Hero section with interactive mobile mockup animation
 - Services section (Email Marketing, Google Ads, AI Web Dev, etc.)
 - Logo carousel (social proof)
-- Case studies ("Casos de Éxito")
+- Case studies ("Casos de Éxito") - **NOW DYNAMIC CAROUSEL**
 - Google Reviews section (Elfsight widget)
 - Process section
 - FAQ section
 - Contact form with email notifications
+- Blog section
 - Full footer with legal links
+- **Admin Dashboard** (NEW)
 
 ### Functionality
-- Lead capture forms (stored in MongoDB + email notifications via Resend)
+- Lead capture forms (stored in MongoDB + email notifications via Hostinger SMTP)
 - SEO optimized (meta tags, schema, sitemap, robots.txt)
 - AI-powered Chatbot (Gemini integration) with Lead Magnet feature
 - Automatic PDF guide delivery to leads
+- **Admin Dashboard for managing leads and success cases** (NEW)
 
 ## Architecture
 
@@ -40,52 +43,70 @@ Build a full-stack web platform for the digital marketing agency "Destaca en Lí
 - **Frontend**: React, Tailwind CSS, Framer Motion, React Router
 - **Backend**: FastAPI (Python)
 - **Database**: MongoDB
-- **AI/LLM**: Gemini 2.0 Flash via Emergent LLM Key
-- **Email**: Resend API
+- **AI/LLM**: Google Gemini 2.0 Flash (Direct API)
+- **Email**: Hostinger SMTP via aiosmtplib
 - **Reviews**: Elfsight widget
 
 ### File Structure
 ```
 /app/
 ├── backend/
-│   ├── .env          # MONGO_URL, GEMINI_API_KEY, EMERGENT_LLM_KEY, RESEND_API_KEY
+│   ├── .env                # MONGO_URL, GEMINI_API_KEY, ADMIN credentials, SMTP config
+│   ├── email_service.py    # Hostinger SMTP email handling
 │   ├── requirements.txt
-│   └── server.py     # FastAPI endpoints: /api/leads, /api/chat, /api/chat-leads
+│   ├── server.py           # FastAPI endpoints (~850 lines)
+│   └── uploads/            # Success case images
 └── frontend/
     ├── .env
     ├── public/
-    │   ├── index.html   # SEO meta tags, schema markup
+    │   ├── index.html      # SEO meta tags, schema markup
     │   ├── robots.txt
     │   ├── sitemap.xml
     │   └── favicon.ico
     ├── src/
-    │   ├── components/  # Navbar, Hero, ChatBot, ElfsightReviews, etc.
-    │   └── pages/       # HomePage, ServiceDetailPage, etc.
+    │   ├── components/     # Navbar, Hero, ChatBot, CasosExito, CookieBanner, etc.
+    │   └── pages/          # HomePage, ServiceDetailPage, AdminDashboard, Blogs, etc.
 ```
 
 ### API Endpoints
+
+#### Public Endpoints
 - `POST /api/leads` - Submit contact form (+ email notification)
 - `GET /api/leads` - Retrieve leads
 - `POST /api/chat` - Chatbot endpoint (Gemini AI + lead capture + PDF delivery)
 - `GET /api/chat-leads` - Retrieve chatbot leads
+- `GET /api/success-cases` - Public list of success cases for carousel
+
+#### Admin Endpoints (Require Token)
+- `POST /api/admin/login` - Admin login (returns token)
+- `GET /api/admin/leads` - Get all contact form leads
+- `DELETE /api/admin/leads/{id}` - Delete a lead
+- `GET /api/admin/chatbot-leads` - Get all chatbot leads
+- `DELETE /api/admin/chatbot-leads/{id}` - Delete a chatbot lead
+- `GET /api/admin/success-cases` - Get all success cases
+- `POST /api/admin/success-cases` - Create success case
+- `PUT /api/admin/success-cases/{id}` - Update success case
+- `DELETE /api/admin/success-cases/{id}` - Delete success case
+- `POST /api/admin/success-cases/upload-image` - Upload image
 
 ### Database Schema
-- **leads**: `{ nombre, telefono, email, empresa, interes_principal, presupuesto_mensual, mensaje, created_at, status }`
-- **chat_leads**: `{ email, session_id, source, created_at, status }`
+- **leads**: `{ id, nombre, telefono, email, empresa, interes_principal, presupuesto_mensual, mensaje, created_at, status }`
+- **chat_leads**: `{ id, email, session_id, source, created_at, status }`
 - **chat_conversations**: `{ session_id, user_message, bot_response, timestamp }`
+- **success_cases**: `{ id, title, category, location, url, description, results[], image_url, created_at }` (NEW)
 
 ---
 
 ## Implementation Status
 
-### Completed Features (March 2026)
+### Completed Features (June 2026)
 
 #### UI/UX
 - [x] Navbar with smooth scroll navigation
 - [x] Hero section with animated mobile mockups
 - [x] Logo carousel
-- [x] Services section with cards
-- [x] Case studies section
+- [x] Services section with interactive code-based components (not static images)
+- [x] **Case studies section - CONTINUOUS CAROUSEL from database** (UPDATED)
 - [x] Google Reviews section (Elfsight widget with custom CSS styling)
 - [x] Process section
 - [x] FAQ accordion
@@ -95,9 +116,20 @@ Build a full-stack web platform for the digital marketing agency "Destaca en Lí
 - [x] Privacy Policy and Terms & Conditions pages
 - [x] Custom favicon and social media preview images
 - [x] ScrollToTop component
+- [x] **GDPR Cookie Banner** (AEPD compliant)
+- [x] **Blog Section** with 2 articles
+
+#### Admin Dashboard (NEW - June 2026)
+- [x] Login page with token-based authentication
+- [x] Leads management (view, delete)
+- [x] Chatbot leads management (view, delete)
+- [x] Success cases CRUD (create, read, update, delete)
+- [x] Image URL support for success cases
+- [x] Responsive design
+- [x] Cookie banner hidden on admin pages
 
 #### AI Chatbot (Complete)
-- [x] Gemini 2.0 Flash via Emergent LLM Key
+- [x] **Google Gemini 2.0 Flash via Direct API** (Updated from Emergent wrapper)
 - [x] Multi-turn conversation support
 - [x] Custom "Consultor Senior" persona
 - [x] Conversations stored in MongoDB
@@ -106,13 +138,15 @@ Build a full-stack web platform for the digital marketing agency "Destaca en Lí
 - [x] **Lead Magnet Feature**:
   - Offers "Guía Maestra de Marketing 2026" PDF
   - Automatic email capture
-  - **PDF attachment sent automatically to user via Resend**
+  - **PDF attachment sent automatically via Hostinger SMTP**
   - Notification email sent to business
 
-#### Email Integration (Resend)
+#### Email Integration (Hostinger SMTP)
+- [x] **Migrated from Resend to Hostinger SMTP** (UPDATED)
 - [x] Contact form submissions trigger email notifications
 - [x] Chatbot lead captures trigger email notifications
 - [x] PDF guide automatically sent as attachment to leads
+- [x] User confirmation emails
 
 #### SEO (Complete)
 - [x] Dynamic page titles for all pages
@@ -124,30 +158,48 @@ Build a full-stack web platform for the digital marketing agency "Destaca en Lí
 
 ---
 
-## Pending / Notes
+## Admin Credentials
+- **URL**: /admin
+- **Email**: admin@destacaenlinea.com
+- **Password**: Destaca131131*%
 
-### Resend Domain Verification
-- **Current Status**: Emails sent from `onboarding@resend.dev` (Resend sandbox)
-- **For Production**: User must verify domain `destacaenlinea.com` in Resend dashboard
-- **After verification**: Change `from` address to `notificaciones@destacaenlinea.com`
+---
+
+## Technical Notes
+
+### Authentication
+- Admin uses token-based authentication (not HTTP Basic Auth)
+- Token stored in localStorage as 'adminToken'
+- Tokens are in-memory only (lost on server restart)
+- For production: migrate to JWT or persist in DB
+
+### Gemini API
+- Using user's direct API key: AIzaSyBOg1skVj09x1A8wB0b0z_j-U615z1YAtI
+- May have quota limits (429 errors possible)
+
+### Cookie Banner
+- Hidden on /admin routes
+- GDPR/AEPD compliant
+- Supports necessary, analytics, and marketing categories
 
 ---
 
 ## Backlog / Future Tasks
 
 ### P1 (High Priority)
-- [ ] Verify domain in Resend for production emails
+- [ ] JWT tokens for admin authentication (persist across restarts)
+- [ ] Token expiration logic
 - [ ] Google Analytics integration
-- [ ] Performance optimization (lazy loading)
 
 ### P2 (Medium Priority)
-- [ ] Accessibility improvements (ARIA labels)
-- [ ] Image optimization (WebP format)
+- [ ] Refactor server.py into separate router files
+- [ ] Migrate blogs to database (admin manageable)
+- [ ] Performance optimization (lazy loading)
 
 ### P3 (Nice to Have)
-- [ ] Blog/News section
+- [ ] Facebook Pixel integration
 - [ ] Multi-language support
-- [ ] Admin dashboard for leads
+- [ ] Image upload to cloud storage (currently URL-based)
 
 ---
 
@@ -158,4 +210,4 @@ Build a full-stack web platform for the digital marketing agency "Destaca en Lí
 
 ---
 
-*Last updated: March 11, 2026*
+*Last updated: June 15, 2026*
