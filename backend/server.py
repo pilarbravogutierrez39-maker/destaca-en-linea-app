@@ -1,4 +1,6 @@
-from fastapi import FastAPI, APIRouter, HTTPException
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, UploadFile, File, Form, Header
+from fastapi.security import HTTPBasic, HTTPBasicCredentials
+from fastapi.staticfiles import StaticFiles
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -6,6 +8,8 @@ import os
 import logging
 import re
 import asyncio
+import secrets
+import hashlib
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict, EmailStr
 from typing import List, Optional
@@ -13,7 +17,7 @@ import uuid
 import base64
 import httpx
 from datetime import datetime, timezone
-from emergentintegrations.llm.chat import LlmChat, UserMessage
+import google.generativeai as genai
 
 # Importar el servicio de email con Hostinger SMTP
 from email_service import (
@@ -27,23 +31,33 @@ from email_service import (
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
+# Create uploads directory for success cases images
+UPLOADS_DIR = ROOT_DIR / 'uploads'
+UPLOADS_DIR.mkdir(exist_ok=True)
+
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Gemini API Key (user's key - may have quota limits)
+# Gemini API Key (user's direct key)
 GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
-# Emergent LLM Key (fallback)
-EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY', '')
 
-# Use Emergent key as primary (more reliable), fallback to user's Gemini key
-LLM_API_KEY = EMERGENT_LLM_KEY if EMERGENT_LLM_KEY else GEMINI_API_KEY
+# Configure Google Gemini
+genai.configure(api_key=GEMINI_API_KEY)
+gemini_model = genai.GenerativeModel('gemini-2.0-flash')
+
+# Admin credentials
+ADMIN_EMAIL = os.environ.get('ADMIN_EMAIL', 'admin@destacaenlinea.com')
+ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD', 'Destaca131131*%')
 
 # Email configuration
 NOTIFICATION_EMAIL = os.environ.get('NOTIFICATION_EMAIL', 'info@destacaenlinea.com')
 
-# Chat sessions storage
+# Chat sessions storage (session_id -> list of messages)
 chat_sessions = {}
+
+# Security
+security = HTTPBasic()
 
 
 async def send_notification_email(subject: str, html_content: str):
@@ -335,25 +349,35 @@ async def get_leads():
 
 @api_router.post("/chat", response_model=ChatMessageResponse)
 async def chat_with_bot(input: ChatMessageInput):
-    """Endpoint para el chatbot con Gemini"""
+    """Endpoint para el chatbot con Gemini API directa"""
     try:
         session_id = input.session_id
         
-        # Get or create chat session
+        # Get or create chat session history
         if session_id not in chat_sessions:
-            chat_sessions[session_id] = LlmChat(
-                api_key=LLM_API_KEY,
-                session_id=session_id,
-                system_message=SYSTEM_PROMPT
-            ).with_model("gemini", "gemini-2.0-flash")
+            chat_sessions[session_id] = []
         
-        chat = chat_sessions[session_id]
+        # Build conversation history for Gemini
+        history = chat_sessions[session_id]
         
-        # Create user message
-        user_message = UserMessage(text=input.message)
+        # Create the full prompt with system message and history
+        full_prompt = SYSTEM_PROMPT + "\n\n"
+        for msg in history:
+            full_prompt += f"Usuario: {msg['user']}\nAsistente: {msg['assistant']}\n\n"
+        full_prompt += f"Usuario: {input.message}\nAsistente:"
         
-        # Get response from Gemini
-        response = await chat.send_message(user_message)
+        # Get response from Gemini using direct API
+        response_obj = await asyncio.to_thread(
+            gemini_model.generate_content,
+            full_prompt
+        )
+        response = response_obj.text
+        
+        # Store in session history
+        chat_sessions[session_id].append({
+            "user": input.message,
+            "assistant": response
+        })
         
         # Store conversation in database for persistence
         conversation_doc = {
@@ -525,7 +549,280 @@ async def test_email(request: TestEmailRequest):
         raise HTTPException(status_code=500, detail=result["message"])
 
 
+# ============================================
+# ADMIN AUTHENTICATION
+# ============================================
+
+class AdminLoginInput(BaseModel):
+    email: str
+    password: str
+
+class AdminTokenResponse(BaseModel):
+    success: bool
+    token: str
+    message: str
+
+# Simple token storage (in production, use JWT or a proper session store)
+admin_tokens = {}
+
+def generate_admin_token(email: str) -> str:
+    """Generate a simple admin token"""
+    token = secrets.token_urlsafe(32)
+    admin_tokens[token] = {"email": email, "created_at": datetime.now(timezone.utc)}
+    return token
+
+def verify_admin_token(authorization: str = None):
+    """Verify admin token from Authorization header"""
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(
+            status_code=401,
+            detail="Token de autenticación requerido",
+        )
+    
+    token = authorization.replace("Bearer ", "")
+    if token not in admin_tokens:
+        raise HTTPException(
+            status_code=401,
+            detail="Token inválido o expirado",
+        )
+    
+    return admin_tokens[token]["email"]
+
+async def get_admin_from_header(authorization: str = None):
+    """Dependency to get admin from header"""
+    from fastapi import Header
+    return verify_admin_token(authorization)
+
+
+# ============================================
+# SUCCESS CASES (CASOS DE ÉXITO) MODELS
+# ============================================
+
+class SuccessCaseInput(BaseModel):
+    title: str
+    category: str
+    location: str
+    url: str
+    description: str
+    results: List[str]
+    image_url: Optional[str] = None
+
+class SuccessCase(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    title: str
+    category: str
+    location: str
+    url: str
+    description: str
+    results: List[str]
+    image_url: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class SuccessCaseUpdate(BaseModel):
+    title: Optional[str] = None
+    category: Optional[str] = None
+    location: Optional[str] = None
+    url: Optional[str] = None
+    description: Optional[str] = None
+    results: Optional[List[str]] = None
+    image_url: Optional[str] = None
+
+
+# ============================================
+# ADMIN DASHBOARD ROUTES
+# ============================================
+admin_router = APIRouter(prefix="/api/admin")
+
+@admin_router.post("/login", response_model=AdminTokenResponse)
+async def admin_login(input: AdminLoginInput):
+    """Admin login endpoint with JSON body"""
+    if input.email == ADMIN_EMAIL and input.password == ADMIN_PASSWORD:
+        token = generate_admin_token(input.email)
+        return AdminTokenResponse(success=True, token=token, message="Login exitoso")
+    raise HTTPException(status_code=401, detail="Credenciales incorrectas")
+
+@admin_router.get("/leads")
+async def admin_get_leads(authorization: str = Header(None)):
+    """Get all leads from contact form (admin only)"""
+    verify_admin_token(authorization)
+    leads = await db.leads.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    for lead in leads:
+        if isinstance(lead.get('created_at'), str):
+            lead['created_at'] = datetime.fromisoformat(lead['created_at'])
+    return leads
+
+@admin_router.get("/chatbot-leads")
+async def admin_get_chatbot_leads(authorization: str = Header(None)):
+    """Get all chatbot leads (admin only)"""
+    verify_admin_token(authorization)
+    leads = await db.chat_leads.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    for lead in leads:
+        if isinstance(lead.get('created_at'), str):
+            lead['created_at'] = datetime.fromisoformat(lead['created_at'])
+    return leads
+
+@admin_router.delete("/leads/{lead_id}")
+async def admin_delete_lead(lead_id: str, authorization: str = Header(None)):
+    """Delete a lead (admin only)"""
+    verify_admin_token(authorization)
+    result = await db.leads.delete_one({"id": lead_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Lead no encontrado")
+    return {"success": True, "message": "Lead eliminado"}
+
+@admin_router.delete("/chatbot-leads/{lead_id}")
+async def admin_delete_chatbot_lead(lead_id: str, authorization: str = Header(None)):
+    """Delete a chatbot lead (admin only)"""
+    verify_admin_token(authorization)
+    result = await db.chat_leads.delete_one({"id": lead_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Lead no encontrado")
+    return {"success": True, "message": "Lead eliminado"}
+
+
+# ============================================
+# SUCCESS CASES (CASOS DE ÉXITO) ROUTES
+# ============================================
+
+@api_router.get("/success-cases", response_model=List[SuccessCase])
+async def get_success_cases():
+    """Get all success cases (public endpoint)"""
+    cases = await db.success_cases.find({}, {"_id": 0}).sort("created_at", -1).to_list(100)
+    for case in cases:
+        if isinstance(case.get('created_at'), str):
+            case['created_at'] = datetime.fromisoformat(case['created_at'])
+    return cases
+
+@admin_router.get("/success-cases", response_model=List[SuccessCase])
+async def admin_get_success_cases(authorization: str = Header(None)):
+    """Get all success cases (admin only)"""
+    verify_admin_token(authorization)
+    cases = await db.success_cases.find({}, {"_id": 0}).sort("created_at", -1).to_list(100)
+    for case in cases:
+        if isinstance(case.get('created_at'), str):
+            case['created_at'] = datetime.fromisoformat(case['created_at'])
+    return cases
+
+@admin_router.post("/success-cases", response_model=SuccessCase)
+async def admin_create_success_case(input: SuccessCaseInput, authorization: str = Header(None)):
+    """Create a new success case (admin only)"""
+    verify_admin_token(authorization)
+    case_obj = SuccessCase(**input.model_dump())
+    doc = case_obj.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.success_cases.insert_one(doc)
+    logging.info(f"Nuevo caso de éxito creado: {case_obj.title}")
+    return case_obj
+
+@admin_router.put("/success-cases/{case_id}", response_model=SuccessCase)
+async def admin_update_success_case(case_id: str, input: SuccessCaseUpdate, authorization: str = Header(None)):
+    """Update a success case (admin only)"""
+    verify_admin_token(authorization)
+    update_data = {k: v for k, v in input.model_dump().items() if v is not None}
+    if not update_data:
+        raise HTTPException(status_code=400, detail="No hay datos para actualizar")
+    
+    result = await db.success_cases.find_one_and_update(
+        {"id": case_id},
+        {"$set": update_data},
+        return_document=True
+    )
+    if not result:
+        raise HTTPException(status_code=404, detail="Caso de éxito no encontrado")
+    
+    # Remove _id from response
+    result.pop('_id', None)
+    if isinstance(result.get('created_at'), str):
+        result['created_at'] = datetime.fromisoformat(result['created_at'])
+    return SuccessCase(**result)
+
+@admin_router.delete("/success-cases/{case_id}")
+async def admin_delete_success_case(case_id: str, authorization: str = Header(None)):
+    """Delete a success case (admin only)"""
+    verify_admin_token(authorization)
+    result = await db.success_cases.delete_one({"id": case_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Caso de éxito no encontrado")
+    return {"success": True, "message": "Caso de éxito eliminado"}
+
+@admin_router.post("/success-cases/upload-image")
+async def admin_upload_image(
+    file: UploadFile = File(...),
+    authorization: str = Header(None)
+):
+    """Upload an image for a success case (admin only)"""
+    verify_admin_token(authorization)
+    if not file.content_type.startswith('image/'):
+        raise HTTPException(status_code=400, detail="El archivo debe ser una imagen")
+    
+    # Generate unique filename
+    extension = file.filename.split('.')[-1] if '.' in file.filename else 'jpg'
+    filename = f"{uuid.uuid4()}.{extension}"
+    filepath = UPLOADS_DIR / filename
+    
+    # Save file
+    content = await file.read()
+    with open(filepath, 'wb') as f:
+        f.write(content)
+    
+    # Return the URL path (will be served via static files)
+    return {"success": True, "image_url": f"/api/uploads/{filename}"}
+
+
+# ============================================
+# SEED DEFAULT SUCCESS CASES
+# ============================================
+
+async def seed_success_cases():
+    """Seed database with default success cases if empty"""
+    count = await db.success_cases.count_documents({})
+    if count == 0:
+        default_cases = [
+            {
+                "id": str(uuid.uuid4()),
+                "title": "Pacha Tattoo",
+                "category": "Studio de Tatuaje",
+                "location": "París, Francia",
+                "url": "https://www.pachatattoo.com/",
+                "description": "Web premium para studio de tatuaje con más de 15 años de experiencia. Diseño moderno, formularios de contacto y galería de trabajos.",
+                "results": ["Aumento del 200% en reservas online", "Mejora en visibilidad de marca", "Integración con redes sociales"],
+                "image_url": "https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/ii4tmwu7_Pacha%20Tatoo%20portada.PNG",
+                "created_at": datetime.now(timezone.utc).isoformat()
+            },
+            {
+                "id": str(uuid.uuid4()),
+                "title": "Reforma Express",
+                "category": "Reformas Integrales",
+                "location": "Madrid, España",
+                "url": "https://www.reformaexpress.com/",
+                "description": "Plataforma de servicios de reformas con sistema de reservas express. Optimizada para conversión y captación de leads cualificados.",
+                "results": ["122 clientes satisfechos", "Sistema de reservas automatizado", "Galería de proyectos antes/después"],
+                "image_url": "https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/fq5yxfo0_Reforma%20Express%20portada.PNG",
+                "created_at": datetime.now(timezone.utc).isoformat()
+            },
+            {
+                "id": str(uuid.uuid4()),
+                "title": "Okume Karaoke",
+                "category": "Entretenimiento",
+                "location": "Madrid, España",
+                "url": "https://www.okumekaraoke.com/",
+                "description": "Web premium para el karaoke más exclusivo de Madrid. Catálogo de 30,000+ canciones, promociones especiales y reservas.",
+                "results": ["⭐️ 5 estrellas valoración", "Integración con Instagram feed", "Sistema de promociones dinámicas"],
+                "image_url": "https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/5m2cl664_Okume%20portada.PNG",
+                "created_at": datetime.now(timezone.utc).isoformat()
+            }
+        ]
+        await db.success_cases.insert_many(default_cases)
+        logging.info("Casos de éxito por defecto añadidos a la base de datos")
+
+
 app.include_router(api_router)
+app.include_router(admin_router)
+
+# Mount static files for uploaded images
+app.mount("/api/uploads", StaticFiles(directory=str(UPLOADS_DIR)), name="uploads")
 
 app.add_middleware(
     CORSMiddleware,
@@ -540,6 +837,11 @@ logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
+
+@app.on_event("startup")
+async def startup_event():
+    """Initialize database with default data"""
+    await seed_success_cases()
 
 @app.on_event("shutdown")
 async def shutdown_db_client():

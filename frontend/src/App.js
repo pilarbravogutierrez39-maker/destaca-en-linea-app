@@ -10,6 +10,7 @@ import PoliticaPrivacidadPage from '@/pages/PoliticaPrivacidadPage';
 import TerminosCondicionesPage from '@/pages/TerminosCondicionesPage';
 import BlogsPage from '@/pages/BlogsPage';
 import BlogDetailPage from '@/pages/BlogDetailPage';
+import AdminDashboard from '@/pages/AdminDashboard';
 
 function App() {
   return (
@@ -24,6 +25,7 @@ function App() {
           <Route path="/terminos-condiciones" element={<TerminosCondicionesPage />} />
           <Route path="/blog" element={<BlogsPage />} />
           <Route path="/blog/:slug" element={<BlogDetailPage />} />
+          <Route path="/admin" element={<AdminDashboard />} />
         </Routes>
         <Toaster richColors />
         <CookieBanner />
