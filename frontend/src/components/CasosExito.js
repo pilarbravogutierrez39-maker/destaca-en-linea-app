@@ -1,17 +1,19 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { ExternalLink, Award } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
 
 const CasosExito = () => {
   const [casos, setCasos] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { t, i18n } = useTranslation();
 
   useEffect(() => {
     const fetchCasos = async () => {
       try {
-        const response = await fetch(`${API_URL}/api/success-cases`);
+        const response = await fetch(`${API_URL}/api/success-cases?lang=${i18n.language}`);
         if (response.ok) {
           const data = await response.json();
           setCasos(data);
@@ -23,7 +25,7 @@ const CasosExito = () => {
       }
     };
     fetchCasos();
-  }, []);
+  }, [i18n.language]);
 
   // Duplicate cases for infinite scroll effect
   const duplicatedCasos = [...casos, ...casos];
@@ -35,16 +37,15 @@ const CasosExito = () => {
           <div className="text-center mb-16">
             <div className="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-violet-950/50 border border-violet-500/20 mb-6">
               <Award size={16} className="text-violet-400" />
-              <span className="text-sm text-violet-300">Portfolio</span>
+              <span className="text-sm text-violet-300">{t('cases.badge')}</span>
             </div>
             <h2 className="font-outfit font-bold text-4xl md:text-5xl tracking-tight mb-6">
-              Casos de{' '}
               <span className="bg-clip-text text-transparent bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-400">
-                Éxito Reales
+                {t('cases.title')}
               </span>
             </h2>
             <p className="text-lg md:text-xl leading-relaxed text-slate-300 max-w-3xl mx-auto">
-              Cargando proyectos...
+              {t('common.loading')}
             </p>
           </div>
         </div>
@@ -68,16 +69,15 @@ const CasosExito = () => {
         >
           <div className="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-violet-950/50 border border-violet-500/20 mb-6">
             <Award size={16} className="text-violet-400" />
-            <span className="text-sm text-violet-300">Portfolio</span>
+            <span className="text-sm text-violet-300">{t('cases.badge')}</span>
           </div>
           <h2 className="font-outfit font-bold text-4xl md:text-5xl tracking-tight mb-6" data-testid="casos-title">
-            Casos de{' '}
             <span className="bg-clip-text text-transparent bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-400">
-              Éxito Reales
+              {t('cases.title')}
             </span>
           </h2>
           <p className="text-lg md:text-xl leading-relaxed text-slate-300 max-w-3xl mx-auto" data-testid="casos-subtitle">
-            Proyectos que transformamos con nuestras estrategias de marketing digital
+            {t('cases.subtitle')}
           </p>
         </motion.div>
       </div>
@@ -151,7 +151,7 @@ const CasosExito = () => {
                     className="inline-flex items-center space-x-2 text-violet-400 hover:text-violet-300 transition-colors group/link"
                     data-testid={`caso-link-${index}`}
                   >
-                    <span className="text-sm font-medium">Ver proyecto</span>
+                    <span className="text-sm font-medium">{t('cases.viewProject')}</span>
                     <ExternalLink size={14} className="group-hover/link:translate-x-1 transition-transform" />
                   </a>
                 </div>

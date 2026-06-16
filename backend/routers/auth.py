@@ -1,22 +1,24 @@
-# Admin authentication router
+# Admin authentication router with JWT
 from fastapi import APIRouter, HTTPException, Header, Request
 from datetime import datetime, timezone, timedelta
 import secrets
 import logging
+import jwt
 
 from config import ADMIN_EMAIL, ADMIN_PASSWORD, db
 from models import AdminLoginInput, AdminTokenResponse
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 
-# Token storage
-admin_tokens = {}
+# JWT Configuration
+JWT_SECRET = secrets.token_urlsafe(32)  # In production, use env variable
+JWT_ALGORITHM = "HS256"
+TOKEN_EXPIRY_HOURS = 24
 
 # Brute force protection
 login_attempts = {}
 MAX_LOGIN_ATTEMPTS = 5
 LOCKOUT_DURATION = 300  # 5 minutes
-TOKEN_EXPIRY_HOURS = 24
 
 
 def check_brute_force(client_ip: str) -> bool:
@@ -49,37 +51,35 @@ def clear_failed_attempts(client_ip: str):
         del login_attempts[client_ip]
 
 
-def generate_admin_token(email: str) -> str:
-    """Generate admin token with expiry"""
-    token = secrets.token_urlsafe(32)
-    admin_tokens[token] = {
-        "email": email,
-        "created_at": datetime.now(timezone.utc),
-        "expires_at": datetime.now(timezone.utc) + timedelta(hours=TOKEN_EXPIRY_HOURS)
+def generate_jwt_token(email: str) -> str:
+    """Generate JWT token"""
+    payload = {
+        "sub": email,
+        "iat": datetime.now(timezone.utc),
+        "exp": datetime.now(timezone.utc) + timedelta(hours=TOKEN_EXPIRY_HOURS)
     }
-    return token
+    return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
 
 
 def verify_admin_token(authorization: str = None):
-    """Verify admin token from Authorization header"""
+    """Verify JWT token from Authorization header"""
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Token de autenticación requerido")
     
     token = authorization.replace("Bearer ", "")
-    if token not in admin_tokens:
-        raise HTTPException(status_code=401, detail="Token inválido o expirado")
     
-    token_data = admin_tokens[token]
-    if datetime.now(timezone.utc) > token_data["expires_at"]:
-        del admin_tokens[token]
+    try:
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        return payload["sub"]
+    except jwt.ExpiredSignatureError:
         raise HTTPException(status_code=401, detail="Token expirado. Por favor, inicia sesión de nuevo.")
-    
-    return token_data["email"]
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Token inválido")
 
 
 @router.post("/login", response_model=AdminTokenResponse)
 async def admin_login(input: AdminLoginInput, request: Request):
-    """Admin login with brute force protection"""
+    """Admin login with brute force protection and JWT"""
     client_ip = request.client.host if request.client else "unknown"
     
     if not check_brute_force(client_ip):
@@ -88,7 +88,7 @@ async def admin_login(input: AdminLoginInput, request: Request):
     
     if input.email == ADMIN_EMAIL and input.password == ADMIN_PASSWORD:
         clear_failed_attempts(client_ip)
-        token = generate_admin_token(input.email)
+        token = generate_jwt_token(input.email)
         logging.info(f"Admin login successful from IP: {client_ip}")
         return AdminTokenResponse(success=True, token=token, message="Login exitoso")
     

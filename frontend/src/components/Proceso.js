@@ -1,34 +1,37 @@
 import { motion } from 'framer-motion';
 import { Search, Target, Rocket, BarChart } from 'lucide-react';
-
-const pasos = [
-  {
-    numero: '01',
-    icon: Search,
-    title: 'Auditoría y Análisis',
-    description: 'Evaluamos tu presencia digital actual y identificamos oportunidades de mejora.',
-  },
-  {
-    numero: '02',
-    icon: Target,
-    title: 'Estrategia Personalizada',
-    description: 'Diseñamos un plan de acción adaptado a tus objetivos y presupuesto.',
-  },
-  {
-    numero: '03',
-    icon: Rocket,
-    title: 'Implementación',
-    description: 'Ejecutamos las campañas y automatizaciones con precisión y rapidez.',
-  },
-  {
-    numero: '04',
-    icon: BarChart,
-    title: 'Optimización Continua',
-    description: 'Monitoreamos resultados y ajustamos para maximizar el ROI.',
-  },
-];
+import { useTranslation } from 'react-i18next';
 
 const Proceso = () => {
+  const { t } = useTranslation();
+
+  const pasos = [
+    {
+      numero: '01',
+      icon: Search,
+      title: t('process.step1.title'),
+      description: t('process.step1.description'),
+    },
+    {
+      numero: '02',
+      icon: Target,
+      title: t('process.step2.title'),
+      description: t('process.step2.description'),
+    },
+    {
+      numero: '03',
+      icon: Rocket,
+      title: t('process.step3.title'),
+      description: t('process.step3.description'),
+    },
+    {
+      numero: '04',
+      icon: BarChart,
+      title: t('process.step4.title'),
+      description: t('process.step4.description'),
+    },
+  ];
+
   return (
     <section id="proceso" className="relative py-24 md:py-32" data-testid="proceso-section">
       <div className="absolute inset-0 overflow-hidden">
@@ -44,14 +47,16 @@ const Proceso = () => {
           transition={{ duration: 0.6 }}
           className="text-center mb-16"
         >
+          <div className="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-violet-950/50 border border-violet-500/20 mb-6">
+            <span className="text-sm text-violet-300">{t('process.badge')}</span>
+          </div>
           <h2 className="font-outfit font-bold text-4xl md:text-5xl tracking-tight mb-6" data-testid="proceso-title">
-            Nuestro{' '}
             <span className="bg-clip-text text-transparent bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-400">
-              Proceso de Trabajo
+              {t('process.title')}
             </span>
           </h2>
           <p className="text-lg md:text-xl leading-relaxed text-slate-300 max-w-3xl mx-auto" data-testid="proceso-subtitle">
-            Un método probado que garantiza resultados medibles
+            {t('process.subtitle')}
           </p>
         </motion.div>
 

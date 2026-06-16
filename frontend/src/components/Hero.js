@@ -1,9 +1,11 @@
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 
 const Hero = () => {
   const containerRef = useRef(null);
+  const { t } = useTranslation();
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ['start start', 'end start'],
@@ -46,17 +48,17 @@ const Hero = () => {
               data-testid="hero-badge"
             >
               <Sparkles size={16} className="text-violet-400" />
-              <span className="text-sm text-violet-300">Agencia de Marketing Digital</span>
+              <span className="text-sm text-violet-300">{t('hero.badge')}</span>
             </motion.div>
 
             <h1 className="font-outfit font-bold text-5xl md:text-7xl tracking-tight leading-none mb-6" data-testid="hero-title">
               <span className="bg-clip-text text-transparent bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-400">
-                Acelera tu Crecimiento Digital
+                {t('hero.title1')} {t('hero.title2')} {t('hero.title3')}
               </span>
             </h1>
 
             <p className="text-lg md:text-xl leading-relaxed text-slate-300 mb-8 max-w-xl" data-testid="hero-subtitle">
-              Transformamos tu presencia online en resultados reales. Email marketing, Google Ads, desarrollo web con IA y automatización para hacer crecer tu negocio.
+              {t('hero.subtitle')}
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4">
@@ -65,7 +67,7 @@ const Hero = () => {
                 className="group h-14 px-8 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white font-medium transition-all duration-300 shadow-[0_0_30px_-5px_rgba(124,58,237,0.6)] hover:shadow-[0_0_40px_-5px_rgba(124,58,237,0.8)] hover:-translate-y-1 flex items-center justify-center space-x-2"
                 data-testid="hero-cta-primary"
               >
-                <span>Agendar Llamada</span>
+                <span>{t('hero.cta1')}</span>
                 <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
               </button>
               <a
@@ -75,7 +77,7 @@ const Hero = () => {
                 className="h-14 px-8 rounded-full bg-slate-800/50 hover:bg-slate-800 text-white border border-white/10 hover:border-violet-500/50 transition-all duration-300 backdrop-blur-sm flex items-center justify-center"
                 data-testid="hero-cta-whatsapp"
               >
-                WhatsApp Ahora
+                WhatsApp
               </a>
             </div>
           </motion.div>

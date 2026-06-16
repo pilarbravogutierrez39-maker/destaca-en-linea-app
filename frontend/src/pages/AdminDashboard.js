@@ -17,7 +17,14 @@ import {
   Phone,
   Building,
   Calendar,
-  RefreshCw
+  RefreshCw,
+  FileText,
+  Eye,
+  EyeOff,
+  Bold,
+  Italic,
+  List,
+  Link as LinkIcon
 } from 'lucide-react';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
@@ -34,6 +41,7 @@ const AdminDashboard = () => {
   const [leads, setLeads] = useState([]);
   const [chatbotLeads, setChatbotLeads] = useState([]);
   const [successCases, setSuccessCases] = useState([]);
+  const [blogs, setBlogs] = useState([]);
   
   // Modal states
   const [showCaseModal, setShowCaseModal] = useState(false);
@@ -47,6 +55,66 @@ const AdminDashboard = () => {
     results: ['', '', ''],
     image_url: ''
   });
+  
+  // Blog modal states
+  const [showBlogModal, setShowBlogModal] = useState(false);
+  const [editingBlog, setEditingBlog] = useState(null);
+  const [blogForm, setBlogForm] = useState({
+    title: '',
+    slug: '',
+    excerpt: '',
+    content: '',
+    cover_image: '',
+    author: 'Destaca en Línea',
+    category: 'Marketing Digital',
+    tags: [],
+    published: true
+  });
+
+  // Simple formatting functions for the blog editor
+  const insertFormatting = (format) => {
+    const textarea = document.getElementById('blog-content-textarea');
+    if (!textarea) return;
+    
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const selectedText = blogForm.content.substring(start, end);
+    let newText = '';
+    
+    switch (format) {
+      case 'bold':
+        newText = `<strong>${selectedText || 'texto'}</strong>`;
+        break;
+      case 'italic':
+        newText = `<em>${selectedText || 'texto'}</em>`;
+        break;
+      case 'h2':
+        newText = `<h2>${selectedText || 'Título'}</h2>`;
+        break;
+      case 'h3':
+        newText = `<h3>${selectedText || 'Subtítulo'}</h3>`;
+        break;
+      case 'ul':
+        newText = `<ul>\n<li>${selectedText || 'Elemento'}</li>\n</ul>`;
+        break;
+      case 'link':
+        const url = prompt('Introduce la URL:', 'https://');
+        if (url) {
+          newText = `<a href="${url}">${selectedText || 'texto del enlace'}</a>`;
+        } else {
+          return;
+        }
+        break;
+      case 'p':
+        newText = `<p>${selectedText || 'Párrafo'}</p>`;
+        break;
+      default:
+        return;
+    }
+    
+    const newContent = blogForm.content.substring(0, start) + newText + blogForm.content.substring(end);
+    setBlogForm(prev => ({ ...prev, content: newContent }));
+  };
 
   const getAuthHeaders = useCallback(() => {
     const token = localStorage.getItem('adminToken');
@@ -61,15 +129,17 @@ const AdminDashboard = () => {
     try {
       const headers = getAuthHeaders();
       
-      const [leadsRes, chatLeadsRes, casesRes] = await Promise.all([
+      const [leadsRes, chatLeadsRes, casesRes, blogsRes] = await Promise.all([
         fetch(`${API_URL}/api/admin/leads`, { headers }),
         fetch(`${API_URL}/api/admin/chatbot-leads`, { headers }),
-        fetch(`${API_URL}/api/admin/success-cases`, { headers })
+        fetch(`${API_URL}/api/admin/success-cases`, { headers }),
+        fetch(`${API_URL}/api/admin/blogs`, { headers })
       ]);
 
       if (leadsRes.ok) setLeads(await leadsRes.json());
       if (chatLeadsRes.ok) setChatbotLeads(await chatLeadsRes.json());
       if (casesRes.ok) setSuccessCases(await casesRes.json());
+      if (blogsRes.ok) setBlogs(await blogsRes.json());
     } catch (error) {
       console.error('Error fetching data:', error);
     } finally {
@@ -221,6 +291,91 @@ const AdminDashboard = () => {
     }
   };
 
+  // Blog functions
+  const openBlogModal = (blogData = null) => {
+    if (blogData) {
+      setEditingBlog(blogData);
+      setBlogForm({
+        title: blogData.title,
+        slug: blogData.slug,
+        excerpt: blogData.excerpt,
+        content: blogData.content,
+        cover_image: blogData.cover_image || '',
+        author: blogData.author || 'Destaca en Línea',
+        category: blogData.category || 'Marketing Digital',
+        tags: blogData.tags || [],
+        published: blogData.published !== false
+      });
+    } else {
+      setEditingBlog(null);
+      setBlogForm({
+        title: '',
+        slug: '',
+        excerpt: '',
+        content: '',
+        cover_image: '',
+        author: 'Destaca en Línea',
+        category: 'Marketing Digital',
+        tags: [],
+        published: true
+      });
+    }
+    setShowBlogModal(true);
+  };
+
+  const handleBlogSubmit = async (e) => {
+    e.preventDefault();
+    
+    // Auto-generate slug if empty
+    const slug = blogForm.slug || blogForm.title.toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '');
+    
+    const payload = {
+      ...blogForm,
+      slug
+    };
+
+    try {
+      const url = editingBlog 
+        ? `${API_URL}/api/admin/blogs/${editingBlog.id}`
+        : `${API_URL}/api/admin/blogs`;
+      
+      const response = await fetch(url, {
+        method: editingBlog ? 'PUT' : 'POST',
+        headers: {
+          ...getAuthHeaders(),
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (response.ok) {
+        setShowBlogModal(false);
+        fetchData();
+      }
+    } catch (error) {
+      console.error('Error saving blog:', error);
+    }
+  };
+
+  const deleteBlog = async (blogId) => {
+    if (!window.confirm('¿Estás seguro de eliminar este blog?')) return;
+    
+    try {
+      const response = await fetch(`${API_URL}/api/admin/blogs/${blogId}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders()
+      });
+      
+      if (response.ok) {
+        setBlogs(prev => prev.filter(b => b.id !== blogId));
+      }
+    } catch (error) {
+      console.error('Error deleting blog:', error);
+    }
+  };
+
   const formatDate = (dateStr) => {
     return new Date(dateStr).toLocaleDateString('es-ES', {
       day: '2-digit',
@@ -353,7 +508,8 @@ const AdminDashboard = () => {
           {[
             { id: 'leads', label: 'Leads Formulario', icon: Users, count: leads.length },
             { id: 'chatbot', label: 'Leads Chatbot', icon: MessageSquare, count: chatbotLeads.length },
-            { id: 'cases', label: 'Casos de Éxito', icon: Award, count: successCases.length }
+            { id: 'cases', label: 'Casos de Éxito', icon: Award, count: successCases.length },
+            { id: 'blogs', label: 'Blogs', icon: FileText, count: blogs.length }
           ].map((tab) => (
             <button
               key={tab.id}
@@ -594,6 +750,90 @@ const AdminDashboard = () => {
               </div>
             </motion.div>
           )}
+
+          {activeTab === 'blogs' && (
+            <motion.div
+              key="blogs"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              data-testid="blogs-section"
+            >
+              <div className="bg-slate-900/50 border border-white/5 rounded-2xl overflow-hidden">
+                <div className="p-6 border-b border-white/5 flex items-center justify-between">
+                  <h2 className="font-outfit font-semibold text-xl text-white">
+                    Blogs
+                  </h2>
+                  <button
+                    onClick={() => openBlogModal()}
+                    className="flex items-center gap-2 px-4 py-2 bg-violet-600 text-white rounded-xl hover:bg-violet-700 transition-colors"
+                    data-testid="add-blog-button"
+                  >
+                    <Plus size={18} />
+                    Añadir Blog
+                  </button>
+                </div>
+                
+                {blogs.length === 0 ? (
+                  <div className="p-12 text-center text-slate-400">
+                    No hay blogs
+                  </div>
+                ) : (
+                  <div className="divide-y divide-white/5">
+                    {blogs.map((blog) => (
+                      <div key={blog.id} className="p-6 hover:bg-white/5 transition-colors" data-testid={`blog-${blog.id}`}>
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-3 mb-2">
+                              <h3 className="font-semibold text-white">{blog.title}</h3>
+                              <span className={`px-2 py-0.5 text-xs rounded-full ${blog.published ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-500/20 text-slate-300'}`}>
+                                {blog.published ? 'Publicado' : 'Borrador'}
+                              </span>
+                            </div>
+                            <p className="text-sm text-slate-400 mb-2">{blog.excerpt}</p>
+                            <div className="flex items-center gap-4 text-xs text-slate-500">
+                              <span>{blog.category}</span>
+                              <span>•</span>
+                              <span>{blog.author}</span>
+                              <span>•</span>
+                              <span>{formatDate(blog.created_at)}</span>
+                            </div>
+                          </div>
+                          <div className="flex gap-2">
+                            <a
+                              href={`/blog/${blog.slug}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="p-2 text-slate-400 hover:text-violet-400 transition-colors"
+                              title="Ver blog"
+                            >
+                              <ExternalLink size={18} />
+                            </a>
+                            <button
+                              onClick={() => openBlogModal(blog)}
+                              className="p-2 text-slate-400 hover:text-violet-400 transition-colors"
+                              title="Editar"
+                              data-testid={`edit-blog-${blog.id}`}
+                            >
+                              <Edit2 size={18} />
+                            </button>
+                            <button
+                              onClick={() => deleteBlog(blog.id)}
+                              className="p-2 text-slate-400 hover:text-red-400 transition-colors"
+                              title="Eliminar"
+                              data-testid={`delete-blog-${blog.id}`}
+                            >
+                              <Trash2 size={18} />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          )}
         </AnimatePresence>
       </div>
 
@@ -766,6 +1006,188 @@ const AdminDashboard = () => {
                   >
                     <Save size={18} />
                     {editingCase ? 'Guardar Cambios' : 'Crear Caso'}
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Blog Modal */}
+      <AnimatePresence>
+        {showBlogModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+            onClick={() => setShowBlogModal(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              className="w-full max-w-4xl bg-slate-900 border border-white/10 rounded-2xl overflow-hidden max-h-[90vh] overflow-y-auto"
+              onClick={(e) => e.stopPropagation()}
+              data-testid="blog-modal"
+            >
+              <div className="p-6 border-b border-white/10 flex items-center justify-between">
+                <h3 className="font-outfit font-semibold text-xl text-white">
+                  {editingBlog ? 'Editar Blog' : 'Nuevo Blog'}
+                </h3>
+                <button
+                  onClick={() => setShowBlogModal(false)}
+                  className="p-2 text-slate-400 hover:text-white transition-colors"
+                >
+                  <X size={20} />
+                </button>
+              </div>
+
+              <form onSubmit={handleBlogSubmit} className="p-6 space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-slate-300 mb-2">
+                      Título *
+                    </label>
+                    <input
+                      type="text"
+                      value={blogForm.title}
+                      onChange={(e) => setBlogForm(prev => ({ ...prev, title: e.target.value }))}
+                      className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-violet-500"
+                      required
+                      data-testid="blog-title-input"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-slate-300 mb-2">
+                      Slug (URL)
+                    </label>
+                    <input
+                      type="text"
+                      value={blogForm.slug}
+                      onChange={(e) => setBlogForm(prev => ({ ...prev, slug: e.target.value }))}
+                      className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-violet-500"
+                      placeholder="se-genera-automaticamente"
+                      data-testid="blog-slug-input"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-slate-300 mb-2">
+                      Categoría
+                    </label>
+                    <input
+                      type="text"
+                      value={blogForm.category}
+                      onChange={(e) => setBlogForm(prev => ({ ...prev, category: e.target.value }))}
+                      className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-violet-500"
+                      data-testid="blog-category-input"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-slate-300 mb-2">
+                      Autor
+                    </label>
+                    <input
+                      type="text"
+                      value={blogForm.author}
+                      onChange={(e) => setBlogForm(prev => ({ ...prev, author: e.target.value }))}
+                      className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-violet-500"
+                      data-testid="blog-author-input"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-slate-300 mb-2">
+                      Estado
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setBlogForm(prev => ({ ...prev, published: !prev.published }))}
+                      className={`w-full px-4 py-2.5 rounded-xl font-medium flex items-center justify-center gap-2 transition-colors ${
+                        blogForm.published 
+                          ? 'bg-emerald-600 text-white' 
+                          : 'bg-slate-700 text-slate-300'
+                      }`}
+                      data-testid="blog-published-toggle"
+                    >
+                      {blogForm.published ? <Eye size={18} /> : <EyeOff size={18} />}
+                      {blogForm.published ? 'Publicado' : 'Borrador'}
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-slate-300 mb-2">
+                    Imagen de Portada (URL)
+                  </label>
+                  <input
+                    type="url"
+                    value={blogForm.cover_image}
+                    onChange={(e) => setBlogForm(prev => ({ ...prev, cover_image: e.target.value }))}
+                    className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-violet-500"
+                    placeholder="https://ejemplo.com/imagen.jpg"
+                    data-testid="blog-cover-input"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-slate-300 mb-2">
+                    Extracto *
+                  </label>
+                  <textarea
+                    value={blogForm.excerpt}
+                    onChange={(e) => setBlogForm(prev => ({ ...prev, excerpt: e.target.value }))}
+                    rows={2}
+                    className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-violet-500 resize-none"
+                    placeholder="Breve descripción del artículo..."
+                    required
+                    data-testid="blog-excerpt-input"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-slate-300 mb-2">
+                    Contenido * (HTML)
+                  </label>
+                  <div className="mb-2 flex flex-wrap gap-1">
+                    <button type="button" onClick={() => insertFormatting('h2')} className="px-2 py-1 bg-slate-700 text-slate-300 rounded text-xs hover:bg-slate-600">H2</button>
+                    <button type="button" onClick={() => insertFormatting('h3')} className="px-2 py-1 bg-slate-700 text-slate-300 rounded text-xs hover:bg-slate-600">H3</button>
+                    <button type="button" onClick={() => insertFormatting('p')} className="px-2 py-1 bg-slate-700 text-slate-300 rounded text-xs hover:bg-slate-600">P</button>
+                    <button type="button" onClick={() => insertFormatting('bold')} className="px-2 py-1 bg-slate-700 text-slate-300 rounded text-xs hover:bg-slate-600"><Bold size={12} /></button>
+                    <button type="button" onClick={() => insertFormatting('italic')} className="px-2 py-1 bg-slate-700 text-slate-300 rounded text-xs hover:bg-slate-600"><Italic size={12} /></button>
+                    <button type="button" onClick={() => insertFormatting('ul')} className="px-2 py-1 bg-slate-700 text-slate-300 rounded text-xs hover:bg-slate-600"><List size={12} /></button>
+                    <button type="button" onClick={() => insertFormatting('link')} className="px-2 py-1 bg-slate-700 text-slate-300 rounded text-xs hover:bg-slate-600"><LinkIcon size={12} /></button>
+                  </div>
+                  <textarea
+                    id="blog-content-textarea"
+                    value={blogForm.content}
+                    onChange={(e) => setBlogForm(prev => ({ ...prev, content: e.target.value }))}
+                    rows={12}
+                    className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-violet-500 font-mono text-sm"
+                    placeholder="<h2>Título del artículo</h2>
+<p>Escribe el contenido de tu blog aquí...</p>"
+                    data-testid="blog-content-editor"
+                  />
+                </div>
+
+                <div className="flex gap-3 pt-4">
+                  <button
+                    type="button"
+                    onClick={() => setShowBlogModal(false)}
+                    className="flex-1 py-3 bg-slate-800 text-slate-300 font-medium rounded-xl hover:bg-slate-700 transition-colors"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    className="flex-1 py-3 bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white font-semibold rounded-xl hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
+                    data-testid="blog-submit-button"
+                  >
+                    <Save size={18} />
+                    {editingBlog ? 'Guardar Cambios' : 'Crear Blog'}
                   </button>
                 </div>
               </form>

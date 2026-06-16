@@ -5,11 +5,13 @@ import { toast } from 'sonner';
 import { Send, Mail, Phone } from 'lucide-react';
 import PhoneInput from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
+import { useTranslation } from 'react-i18next';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
 const ContactForm = () => {
+  const { t } = useTranslation();
   const [formData, setFormData] = useState({
     nombre: '',
     telefono: '',
@@ -85,14 +87,16 @@ const ContactForm = () => {
           transition={{ duration: 0.6 }}
           className="text-center mb-16"
         >
+          <div className="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-violet-950/50 border border-violet-500/20 mb-6">
+            <span className="text-sm text-violet-300">{t('contact.badge')}</span>
+          </div>
           <h2 className="font-outfit font-bold text-4xl md:text-5xl tracking-tight mb-6" data-testid="contacto-title">
-            Conectemos para{' '}
             <span className="bg-clip-text text-transparent bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-400">
-              Acelerar tu Crecimiento
+              {t('contact.title')}
             </span>
           </h2>
           <p className="text-lg md:text-xl leading-relaxed text-slate-300 max-w-3xl mx-auto" data-testid="contacto-subtitle">
-            Completa el formulario o agenda una llamada. Te respondemos en menos de 24h.
+            {t('contact.subtitle')}
           </p>
         </motion.div>
 

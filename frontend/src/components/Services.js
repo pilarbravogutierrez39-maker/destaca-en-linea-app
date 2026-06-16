@@ -1,53 +1,56 @@
 import { motion } from 'framer-motion';
 import { Mail, Target, Globe, ShoppingCart, Workflow, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
-
-const servicios = [
-  {
-    icon: Mail,
-    title: 'Email Marketing',
-    slug: 'email-marketing',
-    description: 'Integración con Mailerfind para captación y gestión de leads. Flujos automatizados de nurturing y segmentación de audiencias.',
-    gradient: 'from-violet-600 to-purple-600',
-  },
-  {
-    icon: Target,
-    title: 'Gestión de Google Ads',
-    slug: 'google-ads',
-    description: 'Creación y optimización de campañas con enfoque en ROI y performance. Maximiza tu inversión publicitaria.',
-    gradient: 'from-blue-600 to-cyan-600',
-  },
-  {
-    icon: Globe,
-    title: 'Desarrollo Web con IA',
-    slug: 'desarrollo-web-ia',
-    description: 'Landing pages inteligentes con personalización dinámica. Páginas web automatizadas que convierten.',
-    gradient: 'from-fuchsia-600 to-pink-600',
-  },
-  {
-    icon: ShoppingCart,
-    title: 'Tiendas Online',
-    slug: 'ecommerce',
-    description: 'Soluciones de ecommerce escalables con integraciones de pago. Aumenta tus ventas online.',
-    gradient: 'from-emerald-600 to-teal-600',
-  },
-  {
-    icon: Workflow,
-    title: 'Automatización de Plataformas',
-    slug: 'automatizacion',
-    description: 'Workflows automatizados e integraciones entre herramientas. Ahorra tiempo y reduce errores.',
-    gradient: 'from-orange-600 to-red-600',
-  },
-  {
-    icon: TrendingUp,
-    title: 'Escalamiento y Captación',
-    slug: 'escalamiento',
-    description: 'Estrategias de growth y optimización de funnels. Escala tu negocio de forma sostenible.',
-    gradient: 'from-indigo-600 to-violet-600',
-  },
-];
+import { useTranslation } from 'react-i18next';
 
 const Services = () => {
+  const { t } = useTranslation();
+  
+  const servicios = [
+    {
+      icon: Mail,
+      title: t('services.seo.title'),
+      slug: 'email-marketing',
+      description: t('services.email.description'),
+      gradient: 'from-violet-600 to-purple-600',
+    },
+    {
+      icon: Target,
+      title: t('services.ads.title'),
+      slug: 'google-ads',
+      description: t('services.ads.description'),
+      gradient: 'from-blue-600 to-cyan-600',
+    },
+    {
+      icon: Globe,
+      title: t('services.web.title'),
+      slug: 'desarrollo-web-ia',
+      description: t('services.web.description'),
+      gradient: 'from-fuchsia-600 to-pink-600',
+    },
+    {
+      icon: ShoppingCart,
+      title: 'E-commerce',
+      slug: 'ecommerce',
+      description: t('services.web.description'),
+      gradient: 'from-emerald-600 to-teal-600',
+    },
+    {
+      icon: Workflow,
+      title: t('services.analytics.title'),
+      slug: 'automatizacion',
+      description: t('services.analytics.description'),
+      gradient: 'from-orange-600 to-red-600',
+    },
+    {
+      icon: TrendingUp,
+      title: t('services.social.title'),
+      slug: 'escalamiento',
+      description: t('services.social.description'),
+      gradient: 'from-indigo-600 to-violet-600',
+    },
+  ];
+
   return (
     <section id="servicios" className="relative py-24 md:py-32" data-testid="services-section">
       <div className="absolute inset-0 bg-gradient-to-b from-background via-slate-950/50 to-background" />
@@ -60,14 +63,16 @@ const Services = () => {
           transition={{ duration: 0.6 }}
           className="text-center mb-16"
         >
+          <div className="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-violet-950/50 border border-violet-500/20 mb-6">
+            <span className="text-sm text-violet-300">{t('services.badge')}</span>
+          </div>
           <h2 className="font-outfit font-bold text-4xl md:text-5xl tracking-tight mb-6" data-testid="services-title">
-            Servicios que{' '}
             <span className="bg-clip-text text-transparent bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-400">
-              Impulsan Resultados
+              {t('services.title')}
             </span>
           </h2>
           <p className="text-lg md:text-xl leading-relaxed text-slate-300 max-w-3xl mx-auto" data-testid="services-subtitle">
-            Soluciones integrales de marketing digital diseñadas para hacer crecer tu negocio
+            {t('services.subtitle')}
           </p>
         </motion.div>
 
@@ -103,7 +108,7 @@ const Services = () => {
                     </p>
 
                     <span className="text-violet-400 text-sm font-medium group-hover:text-violet-300 transition-colors">
-                      Más información →
+                      {t('common.learnMore')} →
                     </span>
                   </div>
                 </motion.div>

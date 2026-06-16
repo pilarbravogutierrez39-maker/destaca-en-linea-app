@@ -1,8 +1,11 @@
 import { Mail, Phone, Instagram, Facebook } from 'lucide-react';
 import { SiTiktok } from 'react-icons/si';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 const Footer = () => {
+  const { t } = useTranslation();
+
   const handleLinkClick = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -19,7 +22,7 @@ const Footer = () => {
               data-testid="footer-logo"
             />
             <p className="text-slate-400 leading-relaxed mb-6 max-w-md">
-              Agencia de marketing digital especializada en potenciar tu presencia online y convertir visitantes en clientes.
+              {t('footer.description')}
             </p>
             <div className="flex items-center space-x-4 mb-6">
               <a
@@ -61,7 +64,7 @@ const Footer = () => {
           </div>
 
           <div>
-            <h4 className="font-outfit font-semibold text-white mb-4">Servicios</h4>
+            <h4 className="font-outfit font-semibold text-white mb-4">{t('nav.services')}</h4>
             <ul className="space-y-3 text-slate-400">
               <li>
                 <Link to="/servicios/email-marketing" onClick={handleLinkClick} className="hover:text-white transition-colors">
@@ -75,29 +78,24 @@ const Footer = () => {
               </li>
               <li>
                 <Link to="/servicios/desarrollo-web-ia" onClick={handleLinkClick} className="hover:text-white transition-colors">
-                  Desarrollo Web IA
+                  Web Development
                 </Link>
               </li>
               <li>
                 <Link to="/servicios/ecommerce" onClick={handleLinkClick} className="hover:text-white transition-colors">
-                  Ecommerce
+                  E-commerce
                 </Link>
               </li>
               <li>
                 <Link to="/servicios/automatizacion" onClick={handleLinkClick} className="hover:text-white transition-colors">
-                  Automatización
-                </Link>
-              </li>
-              <li>
-                <Link to="/servicios/escalamiento" onClick={handleLinkClick} className="hover:text-white transition-colors">
-                  Escalamiento
+                  {t('services.analytics.title')}
                 </Link>
               </li>
             </ul>
           </div>
 
           <div>
-            <h4 className="font-outfit font-semibold text-white mb-4">Contacto</h4>
+            <h4 className="font-outfit font-semibold text-white mb-4">{t('footer.contact')}</h4>
             <ul className="space-y-3 text-slate-400">
               <li className="flex items-center space-x-2 hover:text-white transition-colors">
                 <Phone size={16} />
@@ -120,17 +118,27 @@ const Footer = () => {
                 </a>
               </li>
             </ul>
+            
+            <h4 className="font-outfit font-semibold text-white mb-4 mt-6">{t('footer.legal')}</h4>
+            <ul className="space-y-3 text-slate-400">
+              <li>
+                <Link to="/politica-privacidad" onClick={handleLinkClick} className="hover:text-white transition-colors">
+                  {t('footer.privacy')}
+                </Link>
+              </li>
+              <li>
+                <Link to="/terminos-condiciones" onClick={handleLinkClick} className="hover:text-white transition-colors">
+                  {t('footer.terms')}
+                </Link>
+              </li>
+            </ul>
           </div>
         </div>
 
         <div className="border-t border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center">
           <p className="text-slate-500 text-sm">
-            © 2025 Destaca en Línea. Todos los derechos reservados.
+            © 2025 Destaca en Línea. {t('footer.rights')}.
           </p>
-          <div className="flex space-x-6 mt-4 md:mt-0 text-slate-500 text-sm">
-            <Link to="/politica-privacidad" onClick={handleLinkClick} className="hover:text-white transition-colors">Política de Privacidad</Link>
-            <Link to="/terminos-condiciones" onClick={handleLinkClick} className="hover:text-white transition-colors">Términos y Condiciones</Link>
-          </div>
         </div>
       </div>
     </footer>
