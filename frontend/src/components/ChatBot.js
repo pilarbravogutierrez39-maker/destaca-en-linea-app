@@ -127,7 +127,7 @@ const ChatBot = () => {
                   <MessageCircle size={20} className="text-white" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-white">Consultor Senior</h3>
+                  <h3 className="font-semibold text-white">Iván</h3>
                   <p className="text-xs text-white/80">Asesor de Crecimiento</p>
                 </div>
               </div>
@@ -218,7 +218,7 @@ const ChatBot = () => {
         ) : (
           <>
             <MessageCircle size={20} />
-            <span className="font-semibold text-sm tracking-wide">Consultor IA</span>
+            <span className="font-semibold text-sm tracking-wide">Iván - Consultor IA</span>
           </>
         )}
       </motion.button>
