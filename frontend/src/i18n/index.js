@@ -8,7 +8,6 @@ import zh from './locales/zh.json';
 import fr from './locales/fr.json';
 import it from './locales/it.json';
 import sv from './locales/sv.json';
-import ar from './locales/ar.json';
 
 const resources = {
   es: { translation: es },
@@ -16,18 +15,16 @@ const resources = {
   zh: { translation: zh },
   fr: { translation: fr },
   it: { translation: it },
-  sv: { translation: sv },
-  ar: { translation: ar }
+  sv: { translation: sv }
 };
 
 export const languages = [
-  { code: 'es', name: 'Español', flag: '🇪🇸', dir: 'ltr' },
-  { code: 'en', name: 'English', flag: '🇬🇧', dir: 'ltr' },
-  { code: 'zh', name: '中文', flag: '🇨🇳', dir: 'ltr' },
-  { code: 'fr', name: 'Français', flag: '🇫🇷', dir: 'ltr' },
-  { code: 'it', name: 'Italiano', flag: '🇮🇹', dir: 'ltr' },
-  { code: 'sv', name: 'Svenska', flag: '🇸🇪', dir: 'ltr' },
-  { code: 'ar', name: 'العربية', flag: '🇸🇦', dir: 'rtl' }
+  { code: 'es', name: 'Español', flag: '🇪🇸' },
+  { code: 'en', name: 'English', flag: '🇬🇧' },
+  { code: 'zh', name: '中文', flag: '🇨🇳' },
+  { code: 'fr', name: 'Français', flag: '🇫🇷' },
+  { code: 'it', name: 'Italiano', flag: '🇮🇹' },
+  { code: 'sv', name: 'Svenska', flag: '🇸🇪' }
 ];
 
 i18n
@@ -45,12 +42,5 @@ i18n
       caches: ['localStorage']
     }
   });
-
-// Set document direction based on language
-i18n.on('languageChanged', (lng) => {
-  const language = languages.find(l => l.code === lng);
-  document.documentElement.dir = language?.dir || 'ltr';
-  document.documentElement.lang = lng;
-});
 
 export default i18n;
