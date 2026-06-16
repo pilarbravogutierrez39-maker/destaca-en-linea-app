@@ -91,3 +91,80 @@ code {
 #emergent-badge {
   display: none !important;
 }
+
+/* Blog Preview Styles */
+.blog-preview-content h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+  color: #1e293b;
+}
+
+.blog-preview-content h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+  color: #334155;
+}
+
+.blog-preview-content p {
+  margin-bottom: 1rem;
+  line-height: 1.75;
+  color: #475569;
+}
+
+.blog-preview-content ul, .blog-preview-content ol {
+  margin-left: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.blog-preview-content li {
+  margin-bottom: 0.25rem;
+}
+
+.blog-preview-content a {
+  color: #7c3aed;
+  text-decoration: underline;
+}
+
+.blog-preview-content blockquote {
+  border-left: 4px solid #7c3aed;
+  padding-left: 1rem;
+  margin: 1rem 0;
+  font-style: italic;
+  color: #64748b;
+  background-color: #f1f5f9;
+  padding: 1rem;
+  border-radius: 0.5rem;
+}
+
+.blog-preview-content pre {
+  background-color: #1e293b;
+  color: #e2e8f0;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  overflow-x: auto;
+  margin: 1rem 0;
+}
+
+.blog-preview-content code {
+  font-family: monospace;
+  font-size: 0.875rem;
+}
+
+.blog-preview-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+  margin: 1rem 0;
+}
+
+.blog-preview-content strong {
+  font-weight: 700;
+}
+
+.blog-preview-content em {
+  font-style: italic;
+}

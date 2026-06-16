@@ -7,36 +7,41 @@ Full-stack marketing website for "Destaca en Línea" digital marketing agency wi
 - **Frontend**: React 18, Tailwind CSS, Framer Motion, react-i18next
 - **Backend**: FastAPI (Python) - Modular routers
 - **Database**: MongoDB
-- **AI**: Google Gemini 2.0 Flash
+- **AI**: Google Gemini 2.5 Flash (via Emergent LLM Key)
 - **Email**: Hostinger SMTP
 - **Auth**: JWT tokens
 
 ## Current Features (All Complete ✅)
 
-### Multi-language System (7 Languages)
-- Español 🇪🇸, English 🇬🇧, 中文 🇨🇳, Français 🇫🇷, Italiano 🇮🇹, Svenska 🇸🇪, العربية 🇸🇦
-- RTL support for Arabic
+### Multi-language System (6 Languages)
+- Español 🇪🇸 (default), English 🇬🇧, 中文 🇨🇳, Français 🇫🇷, Italiano 🇮🇹, Svenska 🇸🇪
 - Language selector in navbar
 - Translated: Navbar, Hero, Services, Cases, Process, FAQ, Contact, Footer
+- *(Arabic removed per user request)*
 
 ### Admin Dashboard (/admin)
 - JWT authentication with brute force protection
 - Leads management (form + chatbot)
 - Success cases CRUD with image URLs
-- **Blogs CRUD with HTML editor** (NEW)
+- **Blogs CRUD with enhanced HTML editor + live preview** ✅
 - 4 tabs: Leads Formulario, Leads Chatbot, Casos de Éxito, Blogs
+
+### Blog Editor Features (NEW June 16, 2026)
+- Formatting toolbar: H2, H3, P, Bold, Italic, List, Link, Blockquote, Image, Code
+- **Live HTML Preview** toggle button
+- Full CSS styling for preview (headings, paragraphs, lists, quotes, code blocks)
 
 ### Backend (Refactored)
 - Modular router structure:
   - `/routers/auth.py` - JWT authentication
   - `/routers/leads.py` - Lead management
-  - `/routers/chat.py` - AI chatbot
+  - `/routers/chat.py` - AI chatbot (Emergent LLM Key integration) ✅
   - `/routers/cases.py` - Success cases
   - `/routers/blogs.py` - Blog management
 - Main `server.py` ~100 lines
 
 ### Other Features
-- AI Chatbot (Gemini) with lead magnet
+- AI Chatbot (Gemini 2.5 Flash via Emergent) with lead magnet ✅
 - PDF guide email delivery
 - GDPR Cookie Banner
 - SEO optimized
@@ -71,9 +76,9 @@ Full-stack marketing website for "Destaca en Línea" digital marketing agency wi
 - [ ] Translate dynamic content (currently interface only)
 
 ### P2 - Enhancements
-- [ ] Rich text editor (Quill) integration
-- [ ] Image upload to storage
-- [ ] Google Analytics
+- [ ] Image upload to cloud storage
+- [ ] Google Analytics / Facebook Pixel
+- [ ] Refactor AdminDashboard.js into sub-components (LeadsTab, CasesTab, BlogsTab)
 
 ---
 *Last updated: June 16, 2026*

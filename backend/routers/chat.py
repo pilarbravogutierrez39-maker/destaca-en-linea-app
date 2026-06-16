@@ -1,22 +1,28 @@
-# Chat/Chatbot router
+# Chat/Chatbot router with Emergent LLM Key
 from fastapi import APIRouter, HTTPException
 from datetime import datetime, timezone
-import asyncio
 import re
 import uuid
 import logging
 import httpx
-import google.generativeai as genai
+from dotenv import load_dotenv
+import os
+from pathlib import Path
 
-from config import db, GEMINI_API_KEY, NOTIFICATION_EMAIL
+# Load environment variables
+ROOT_DIR = Path(__file__).parent.parent
+load_dotenv(ROOT_DIR / '.env')
+
+from emergentintegrations.llm.chat import LlmChat, UserMessage
+
+from config import db, NOTIFICATION_EMAIL
 from models import ChatMessageInput, ChatMessageResponse
 from email_service import email_service, get_guide_email_template
 
 router = APIRouter(prefix="/api", tags=["chat"])
 
-# Configure Gemini
-genai.configure(api_key=GEMINI_API_KEY)
-gemini_model = genai.GenerativeModel('gemini-2.0-flash')
+# Get Emergent LLM Key
+EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY', '')
 
 # Chat sessions storage
 chat_sessions = {}
@@ -114,34 +120,25 @@ async def send_guide_to_client(client_email: str):
 
 @router.post("/chat", response_model=ChatMessageResponse)
 async def chat_with_bot(input: ChatMessageInput):
-    """Chatbot endpoint with Gemini"""
+    """Chatbot endpoint with Emergent LLM Key + Gemini"""
     try:
         session_id = input.session_id
         
-        # Get or create chat session history
+        # Get or create chat session
         if session_id not in chat_sessions:
-            chat_sessions[session_id] = []
+            chat_sessions[session_id] = LlmChat(
+                api_key=EMERGENT_LLM_KEY,
+                session_id=session_id,
+                system_message=SYSTEM_PROMPT
+            ).with_model("gemini", "gemini-2.5-flash")
         
-        history = chat_sessions[session_id]
+        chat = chat_sessions[session_id]
         
-        # Build full prompt with history
-        full_prompt = SYSTEM_PROMPT + "\n\n"
-        for msg in history:
-            full_prompt += f"Usuario: {msg['user']}\nAsistente: {msg['assistant']}\n\n"
-        full_prompt += f"Usuario: {input.message}\nAsistente:"
+        # Create user message
+        user_message = UserMessage(text=input.message)
         
-        # Get response from Gemini
-        response_obj = await asyncio.to_thread(
-            gemini_model.generate_content,
-            full_prompt
-        )
-        response = response_obj.text
-        
-        # Store in session history
-        chat_sessions[session_id].append({
-            "user": input.message,
-            "assistant": response
-        })
+        # Get response from Gemini via Emergent
+        response = await chat.send_message(user_message)
         
         # Store in database
         conversation_doc = {

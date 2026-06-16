@@ -24,7 +24,10 @@ import {
   Bold,
   Italic,
   List,
-  Link as LinkIcon
+  Link as LinkIcon,
+  Quote,
+  Code,
+  ImagePlus
 } from 'lucide-react';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
@@ -59,6 +62,7 @@ const AdminDashboard = () => {
   // Blog modal states
   const [showBlogModal, setShowBlogModal] = useState(false);
   const [editingBlog, setEditingBlog] = useState(null);
+  const [showPreview, setShowPreview] = useState(false);
   const [blogForm, setBlogForm] = useState({
     title: '',
     slug: '',
@@ -107,6 +111,21 @@ const AdminDashboard = () => {
         break;
       case 'p':
         newText = `<p>${selectedText || 'Párrafo'}</p>`;
+        break;
+      case 'blockquote':
+        newText = `<blockquote>${selectedText || 'Cita'}</blockquote>`;
+        break;
+      case 'image':
+        const imgUrl = prompt('URL de la imagen:', 'https://');
+        if (imgUrl) {
+          const altText = prompt('Texto alternativo:', 'Imagen');
+          newText = `<img src="${imgUrl}" alt="${altText || 'Imagen'}" class="w-full rounded-lg my-4" />`;
+        } else {
+          return;
+        }
+        break;
+      case 'code':
+        newText = `<pre><code>${selectedText || 'código aquí'}</code></pre>`;
         break;
       default:
         return;
@@ -1149,28 +1168,61 @@ const AdminDashboard = () => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-slate-300 mb-2">
-                    Contenido * (HTML)
-                  </label>
-                  <div className="mb-2 flex flex-wrap gap-1">
-                    <button type="button" onClick={() => insertFormatting('h2')} className="px-2 py-1 bg-slate-700 text-slate-300 rounded text-xs hover:bg-slate-600">H2</button>
-                    <button type="button" onClick={() => insertFormatting('h3')} className="px-2 py-1 bg-slate-700 text-slate-300 rounded text-xs hover:bg-slate-600">H3</button>
-                    <button type="button" onClick={() => insertFormatting('p')} className="px-2 py-1 bg-slate-700 text-slate-300 rounded text-xs hover:bg-slate-600">P</button>
-                    <button type="button" onClick={() => insertFormatting('bold')} className="px-2 py-1 bg-slate-700 text-slate-300 rounded text-xs hover:bg-slate-600"><Bold size={12} /></button>
-                    <button type="button" onClick={() => insertFormatting('italic')} className="px-2 py-1 bg-slate-700 text-slate-300 rounded text-xs hover:bg-slate-600"><Italic size={12} /></button>
-                    <button type="button" onClick={() => insertFormatting('ul')} className="px-2 py-1 bg-slate-700 text-slate-300 rounded text-xs hover:bg-slate-600"><List size={12} /></button>
-                    <button type="button" onClick={() => insertFormatting('link')} className="px-2 py-1 bg-slate-700 text-slate-300 rounded text-xs hover:bg-slate-600"><LinkIcon size={12} /></button>
+                  <div className="flex items-center justify-between mb-2">
+                    <label className="block text-sm font-medium text-slate-300">
+                      Contenido * (HTML)
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setShowPreview(!showPreview)}
+                      className="flex items-center gap-1 px-3 py-1 bg-violet-600/30 text-violet-300 rounded-lg text-xs hover:bg-violet-600/50 transition-colors"
+                      data-testid="toggle-preview-btn"
+                    >
+                      {showPreview ? <EyeOff size={14} /> : <Eye size={14} />}
+                      {showPreview ? 'Editor' : 'Vista Previa'}
+                    </button>
                   </div>
-                  <textarea
-                    id="blog-content-textarea"
-                    value={blogForm.content}
-                    onChange={(e) => setBlogForm(prev => ({ ...prev, content: e.target.value }))}
-                    rows={12}
-                    className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-violet-500 font-mono text-sm"
-                    placeholder="<h2>Título del artículo</h2>
+                  
+                  {!showPreview ? (
+                    <>
+                      <div className="mb-2 flex flex-wrap gap-1">
+                        <button type="button" onClick={() => insertFormatting('h2')} className="px-2 py-1 bg-slate-700 text-slate-300 rounded text-xs hover:bg-slate-600" title="Título H2">H2</button>
+                        <button type="button" onClick={() => insertFormatting('h3')} className="px-2 py-1 bg-slate-700 text-slate-300 rounded text-xs hover:bg-slate-600" title="Subtítulo H3">H3</button>
+                        <button type="button" onClick={() => insertFormatting('p')} className="px-2 py-1 bg-slate-700 text-slate-300 rounded text-xs hover:bg-slate-600" title="Párrafo">P</button>
+                        <button type="button" onClick={() => insertFormatting('bold')} className="px-2 py-1 bg-slate-700 text-slate-300 rounded text-xs hover:bg-slate-600" title="Negrita"><Bold size={12} /></button>
+                        <button type="button" onClick={() => insertFormatting('italic')} className="px-2 py-1 bg-slate-700 text-slate-300 rounded text-xs hover:bg-slate-600" title="Cursiva"><Italic size={12} /></button>
+                        <button type="button" onClick={() => insertFormatting('ul')} className="px-2 py-1 bg-slate-700 text-slate-300 rounded text-xs hover:bg-slate-600" title="Lista"><List size={12} /></button>
+                        <button type="button" onClick={() => insertFormatting('link')} className="px-2 py-1 bg-slate-700 text-slate-300 rounded text-xs hover:bg-slate-600" title="Enlace"><LinkIcon size={12} /></button>
+                        <button type="button" onClick={() => insertFormatting('blockquote')} className="px-2 py-1 bg-slate-700 text-slate-300 rounded text-xs hover:bg-slate-600" title="Cita"><Quote size={12} /></button>
+                        <button type="button" onClick={() => insertFormatting('image')} className="px-2 py-1 bg-slate-700 text-slate-300 rounded text-xs hover:bg-slate-600" title="Imagen"><ImagePlus size={12} /></button>
+                        <button type="button" onClick={() => insertFormatting('code')} className="px-2 py-1 bg-slate-700 text-slate-300 rounded text-xs hover:bg-slate-600" title="Código"><Code size={12} /></button>
+                      </div>
+                      <textarea
+                        id="blog-content-textarea"
+                        value={blogForm.content}
+                        onChange={(e) => setBlogForm(prev => ({ ...prev, content: e.target.value }))}
+                        rows={12}
+                        className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-violet-500 font-mono text-sm"
+                        placeholder="<h2>Título del artículo</h2>
 <p>Escribe el contenido de tu blog aquí...</p>"
-                    data-testid="blog-content-editor"
-                  />
+                        data-testid="blog-content-editor"
+                      />
+                    </>
+                  ) : (
+                    <div 
+                      className="w-full min-h-[300px] px-4 py-4 bg-white border border-slate-700 rounded-xl text-slate-900 overflow-auto prose prose-sm max-w-none"
+                      data-testid="blog-preview-panel"
+                    >
+                      {blogForm.content ? (
+                        <div 
+                          dangerouslySetInnerHTML={{ __html: blogForm.content }}
+                          className="blog-preview-content"
+                        />
+                      ) : (
+                        <p className="text-slate-400 italic">El contenido aparecerá aquí...</p>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 <div className="flex gap-3 pt-4">
