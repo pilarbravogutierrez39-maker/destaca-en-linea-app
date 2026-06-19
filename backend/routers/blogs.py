@@ -32,12 +32,15 @@ async def get_blogs(lang: str = "es", published_only: bool = True):
         if isinstance(blog.get('updated_at'), str):
             blog['updated_at'] = datetime.fromisoformat(blog['updated_at'])
         
-        # Apply translation if available and requested
+        # Apply translation if available and requested - only override fields with actual content
         translations = blog.get("translations") or {}
         if normalized_lang != "es" and translations.get(normalized_lang):
             translation = translations[normalized_lang]
             if translation:
-                blog = {**blog, **translation}
+                # Only apply translated fields that have actual content
+                for key, value in translation.items():
+                    if value:  # Only override if translation has actual content
+                        blog[key] = value
         
         result.append(blog)
     return result
@@ -58,12 +61,15 @@ async def get_blog_by_slug(slug: str, lang: str = "es"):
     if isinstance(blog.get('updated_at'), str):
         blog['updated_at'] = datetime.fromisoformat(blog['updated_at'])
     
-    # Apply translation
+    # Apply translation - only override fields that exist in translation
     translations = blog.get("translations") or {}
     if normalized_lang != "es" and translations.get(normalized_lang):
         translation = translations[normalized_lang]
         if translation:
-            blog = {**blog, **translation}
+            # Only apply translated fields that have actual content
+            for key, value in translation.items():
+                if value:  # Only override if translation has actual content
+                    blog[key] = value
     
     return blog
 
