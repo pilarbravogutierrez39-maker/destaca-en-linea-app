@@ -3,7 +3,7 @@
     "loading": "Chargement...",
     "error": "Erreur",
     "success": "Succès",
-    "save": "Enregistrer",
+    "save": "Sauvegarder",
     "cancel": "Annuler",
     "delete": "Supprimer",
     "edit": "Modifier",
@@ -16,25 +16,27 @@
     "viewMore": "Voir plus",
     "learnMore": "En savoir plus",
     "contactUs": "Contactez-nous",
-    "readMore": "Lire la suite"
+    "readMore": "Lire la suite",
+    "select": "Sélectionner"
   },
   "nav": {
     "home": "Accueil",
     "services": "Services",
-    "cases": "Réussites",
+    "cases": "Succès",
     "process": "Processus",
     "faq": "FAQ",
     "blog": "Blog",
-    "contact": "Contact"
+    "contact": "Contact",
+    "contactBtn": "Contacter"
   },
   "hero": {
     "badge": "Agence de Marketing Digital Premium",
     "title1": "Nous transformons votre",
     "title2": "présence digitale",
     "title3": "en résultats",
-    "subtitle": "Stratégies de marketing digital personnalisées pour les PME qui veulent se développer. SEO, publicité, développement web et plus.",
+    "subtitle": "Stratégies de marketing digital personnalisées pour les PME qui veulent croître. SEO, publicité, développement web et plus.",
     "cta1": "Demander une Consultation Gratuite",
-    "cta2": "Voir les Réussites",
+    "cta2": "Voir les Succès",
     "trustedBy": "Entreprises nous font confiance"
   },
   "services": {
@@ -51,7 +53,7 @@
     },
     "email": {
       "title": "Email Marketing",
-      "description": "Stratégies email qui convertissent les abonnés en clients fidèles"
+      "description": "Stratégies d'email qui convertissent les abonnés en clients fidèles"
     },
     "web": {
       "title": "Développement Web",
@@ -67,7 +69,7 @@
     }
   },
   "cases": {
-    "title": "Réussites Réelles",
+    "title": "Histoires de Succès Réelles",
     "subtitle": "Projets que nous avons transformés avec nos stratégies de marketing digital",
     "badge": "Portfolio",
     "viewProject": "Voir le projet"
@@ -90,7 +92,7 @@
     },
     "step4": {
       "title": "Optimisation",
-      "description": "Nous améliorons continuellement sur la base des données"
+      "description": "Nous améliorons continuellement basé sur les données"
     }
   },
   "faq": {
@@ -102,34 +104,41 @@
     "title": "Prêt à Vous Démarquer?",
     "subtitle": "Parlez-nous de votre projet et nous vous répondrons en moins de 24 heures",
     "badge": "Contact",
+    "methods": "Moyens de Contact",
+    "phone": "Téléphone",
+    "email": "Email",
+    "preferWhatsapp": "Préférez WhatsApp?",
+    "whatsappDesc": "Contactez-nous directement et nous vous répondons instantanément",
+    "openWhatsapp": "Ouvrir WhatsApp",
     "form": {
-      "name": "Nom complet",
-      "phone": "Téléphone",
-      "company": "Entreprise",
-      "email": "Email",
-      "interest": "Intérêt principal",
-      "budget": "Budget mensuel",
-      "message": "Message",
-      "privacy": "J'accepte le traitement des données",
-      "submit": "Demander une Consultation Gratuite"
+      "name": "Nom *",
+      "namePlaceholder": "Votre nom",
+      "phone": "Téléphone *",
+      "company": "Entreprise *",
+      "companyPlaceholder": "Nom de votre entreprise",
+      "email": "Email *",
+      "emailPlaceholder": "email@exemple.com",
+      "interest": "Intérêt Principal *",
+      "message": "Message *",
+      "messagePlaceholder": "Parlez-nous de votre projet ou de vos besoins...",
+      "privacy": "J'accepte le traitement de mes données pour recevoir une réponse et des propositions commerciales.",
+      "submit": "Envoyer la Demande",
+      "sending": "Envoi..."
     },
     "interests": {
-      "seo": "SEO Local",
-      "ads": "Google Ads",
-      "web": "Développement Web",
-      "email": "Email Marketing",
-      "social": "Réseaux Sociaux",
+      "emailMarketing": "Email Marketing",
+      "googleAds": "Google Ads",
+      "webDev": "Développement Web avec IA",
+      "ecommerce": "Boutique en Ligne",
+      "automation": "Automatisation",
+      "scaling": "Croissance et Acquisition",
       "other": "Autre"
     },
-    "budgets": {
-      "low": "Moins de 500€/mois",
-      "medium": "500€ - 1000€/mois",
-      "high": "1000€ - 2500€/mois",
-      "enterprise": "Plus de 2500€/mois"
-    }
+    "successMessage": "Message envoyé! Nous vous contacterons bientôt.",
+    "errorMessage": "Erreur d'envoi. Réessayez ou contactez-nous via WhatsApp"
   },
   "footer": {
-    "description": "Agence de marketing digital spécialisée pour aider les PME à se démarquer dans le monde en ligne.",
+    "description": "Agence de marketing digital spécialisée dans l'aide aux PME pour se démarquer dans le monde en ligne.",
     "quickLinks": "Liens rapides",
     "legal": "Légal",
     "privacy": "Politique de Confidentialité",
@@ -139,35 +148,60 @@
     "rights": "Tous droits réservés"
   },
   "blog": {
-    "title": "Blog",
-    "subtitle": "Articles, conseils et actualités du marketing digital",
-    "badge": "Ressources",
+    "title": "Connaissances qui",
+    "titleHighlight": "Génèrent des Résultats",
+    "subtitle": "Guides professionnels, stratégies éprouvées et dernières tendances en marketing digital, e-commerce et intelligence artificielle pour développer votre entreprise.",
+    "badge": "Blog Destaca en Línea",
     "readTime": "min de lecture",
     "by": "Par",
-    "publishedOn": "Publié le"
+    "publishedOn": "Publié le",
+    "moreArticles": "Plus d'articles",
+    "readFull": "Lire l'article complet",
+    "cta": {
+      "title": "Voulez-vous mettre en œuvre ces stratégies?",
+      "subtitle": "Notre équipe d'experts peut vous aider à transformer votre entreprise avec les dernières technologies en marketing digital et intelligence artificielle.",
+      "button": "Demander une Consultation Gratuite"
+    }
   },
   "cookies": {
     "title": "Destaca en Línea utilise des cookies",
-    "description": "Nous utilisons des cookies pour améliorer votre expérience, analyser le trafic et personnaliser le contenu.",
+    "description": "Nous utilisons nos propres cookies et ceux de tiers pour améliorer votre expérience, analyser le trafic et vous montrer du contenu personnalisé. Vous pouvez tout accepter, les rejeter ou configurer vos préférences.",
     "necessary": "Nécessaires",
-    "necessaryDesc": "Essentiels au fonctionnement du site",
-    "analytics": "Analytiques",
+    "necessaryDesc": "Essentiels pour le fonctionnement du site",
+    "analytics": "Analytique",
     "analyticsDesc": "Nous aident à améliorer le site",
     "marketing": "Marketing",
     "marketingDesc": "Pour vous montrer du contenu pertinent",
     "acceptAll": "Tout accepter",
     "acceptSelected": "Accepter la sélection",
-    "rejectAll": "Tout refuser",
+    "reject": "Rejeter",
+    "configure": "Configurer",
     "moreInfo": "Plus d'informations"
   },
   "chatbot": {
-    "title": "Consultant IA",
-    "subtitle": "Assistant virtuel",
-    "placeholder": "Tapez votre message...",
-    "welcome": "Bonjour! 👋 Je suis votre consultant digital. Comment puis-je vous aider aujourd'hui?"
+    "title": "Iván",
+    "subtitle": "Conseiller en Croissance",
+    "placeholder": "Écrivez votre question...",
+    "welcome": "Bonjour! 👋 Je suis votre consultant digital. Comment puis-je vous aider aujourd'hui?",
+    "closeChat": "Fermer le Chat",
+    "consultorIA": "Iván - Consultant IA"
+  },
+  "summerOffer": {
+    "badge": "OFFRE EXCLUSIVE D'ÉTÉ",
+    "title": "SITE WEB GRATUIT",
+    "subtitle": "pour votre entreprise",
+    "description": "Prototype de site web sur mesure avec technologie moderne pour le positionnement Google.",
+    "step1": "Remplissez le formulaire",
+    "step2": "Suivez-nous sur Instagram",
+    "step3": "Envoyez une capture à IG",
+    "countdown": "Valable jusqu'à fin juin",
+    "cta": "JE VEUX MON SITE GRATUIT!",
+    "finePrint": "*Promotion limitée. Nous vous contacterons en 24-48h.",
+    "banner": "SITE WEB GRATUIT pour votre entreprise! Remplissez le formulaire pour participer.",
+    "bannerBadge": "Offre Juin 2026"
   },
   "admin": {
-    "title": "Tableau de Bord Admin",
+    "title": "Panneau d'Administration",
     "login": "Connexion",
     "logout": "Déconnexion",
     "email": "Email",
@@ -176,10 +210,10 @@
     "tabs": {
       "leads": "Leads Formulaire",
       "chatbot": "Leads Chatbot",
-      "cases": "Réussites",
+      "cases": "Succès",
       "blogs": "Blogs"
     },
-    "noData": "Aucune donnée",
+    "noData": "Pas de données",
     "confirmDelete": "Êtes-vous sûr de vouloir supprimer cet élément?"
   }
 }

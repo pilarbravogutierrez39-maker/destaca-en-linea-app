@@ -16,7 +16,8 @@
     "viewMore": "Ver más",
     "learnMore": "Saber más",
     "contactUs": "Contáctanos",
-    "readMore": "Leer más"
+    "readMore": "Leer más",
+    "select": "Seleccionar"
   },
   "nav": {
     "home": "Inicio",
@@ -25,7 +26,8 @@
     "process": "Proceso",
     "faq": "FAQ",
     "blog": "Blog",
-    "contact": "Contacto"
+    "contact": "Contacto",
+    "contactBtn": "Contactar"
   },
   "hero": {
     "badge": "Agencia de Marketing Digital Premium",
@@ -102,31 +104,38 @@
     "title": "¿Listo para Destacar?",
     "subtitle": "Cuéntanos sobre tu proyecto y te responderemos en menos de 24 horas",
     "badge": "Contacto",
+    "methods": "Formas de Contacto",
+    "phone": "Teléfono",
+    "email": "Email",
+    "preferWhatsapp": "¿Prefieres WhatsApp?",
+    "whatsappDesc": "Contáctanos directamente y te respondemos al instante",
+    "openWhatsapp": "Abrir WhatsApp",
     "form": {
-      "name": "Nombre completo",
-      "phone": "Teléfono",
-      "company": "Empresa",
-      "email": "Email",
-      "interest": "Interés principal",
-      "budget": "Presupuesto mensual",
-      "message": "Mensaje",
-      "privacy": "Acepto el tratamiento de mis datos",
-      "submit": "Solicitar Consultoría Gratuita"
+      "name": "Nombre *",
+      "namePlaceholder": "Tu nombre",
+      "phone": "Teléfono *",
+      "company": "Empresa *",
+      "companyPlaceholder": "Nombre de tu empresa",
+      "email": "Correo Electrónico *",
+      "emailPlaceholder": "correo@ejemplo.com",
+      "interest": "Interés Principal *",
+      "message": "Mensaje *",
+      "messagePlaceholder": "Cuéntanos sobre tu proyecto o necesidades...",
+      "privacy": "Acepto el tratamiento de mis datos para recibir respuesta y propuestas comerciales.",
+      "submit": "Enviar Solicitud",
+      "sending": "Enviando..."
     },
     "interests": {
-      "seo": "SEO Local",
-      "ads": "Google Ads",
-      "web": "Desarrollo Web",
-      "email": "Email Marketing",
-      "social": "Redes Sociales",
-      "other": "Otro"
+      "emailMarketing": "Email Marketing",
+      "googleAds": "Google Ads",
+      "webDev": "Desarrollo Web con IA",
+      "ecommerce": "Tienda Online",
+      "automation": "Automatización",
+      "scaling": "Escalamiento y Captación",
+      "other": "Otros"
     },
-    "budgets": {
-      "low": "Menos de 500€/mes",
-      "medium": "500€ - 1000€/mes",
-      "high": "1000€ - 2500€/mes",
-      "enterprise": "Más de 2500€/mes"
-    }
+    "successMessage": "¡Mensaje enviado! Te contactaremos pronto.",
+    "errorMessage": "Error al enviar. Inténtalo de nuevo o contáctanos por WhatsApp"
   },
   "footer": {
     "description": "Agencia de marketing digital especializada en ayudar a PYMES a destacar en el mundo online.",
@@ -139,16 +148,24 @@
     "rights": "Todos los derechos reservados"
   },
   "blog": {
-    "title": "Blog",
-    "subtitle": "Artículos, consejos y novedades del marketing digital",
-    "badge": "Recursos",
+    "title": "Conocimiento que",
+    "titleHighlight": "Impulsa Resultados",
+    "subtitle": "Guías profesionales, estrategias probadas y las últimas tendencias en marketing digital, e-commerce e inteligencia artificial para hacer crecer tu negocio.",
+    "badge": "Blog de Destaca en Línea",
     "readTime": "min de lectura",
     "by": "Por",
-    "publishedOn": "Publicado el"
+    "publishedOn": "Publicado el",
+    "moreArticles": "Más artículos",
+    "readFull": "Leer artículo completo",
+    "cta": {
+      "title": "¿Quieres implementar estas estrategias?",
+      "subtitle": "Nuestro equipo de expertos puede ayudarte a transformar tu negocio con las últimas tecnologías en marketing digital e inteligencia artificial.",
+      "button": "Solicitar Consultoría Gratuita"
+    }
   },
   "cookies": {
     "title": "Destaca en Línea utiliza cookies",
-    "description": "Utilizamos cookies para mejorar tu experiencia, analizar el tráfico y personalizar el contenido.",
+    "description": "Utilizamos cookies propias y de terceros para mejorar tu experiencia, analizar el tráfico y mostrarte contenido personalizado. Puedes aceptar todas, rechazarlas o configurar tus preferencias.",
     "necessary": "Necesarias",
     "necessaryDesc": "Esenciales para el funcionamiento del sitio",
     "analytics": "Analíticas",
@@ -157,14 +174,31 @@
     "marketingDesc": "Para mostrarte contenido relevante",
     "acceptAll": "Aceptar todo",
     "acceptSelected": "Aceptar selección",
-    "rejectAll": "Rechazar todo",
+    "reject": "Rechazar",
+    "configure": "Configurar",
     "moreInfo": "Más información"
   },
   "chatbot": {
-    "title": "Consultor IA",
-    "subtitle": "Asistente virtual",
-    "placeholder": "Escribe tu mensaje...",
-    "welcome": "¡Hola! 👋 Soy tu consultor digital. ¿En qué puedo ayudarte hoy?"
+    "title": "Iván",
+    "subtitle": "Asesor de Crecimiento",
+    "placeholder": "Escribe tu consulta...",
+    "welcome": "¡Hola! 👋 Soy tu consultor digital. ¿En qué puedo ayudarte hoy?",
+    "closeChat": "Cerrar Chat",
+    "consultorIA": "Iván - Consultor IA"
+  },
+  "summerOffer": {
+    "badge": "OFERTA EXCLUSIVA DE VERANO",
+    "title": "WEB GRATIS",
+    "subtitle": "para tu negocio",
+    "description": "Prototipo de web a medida con tecnología moderna para posicionamiento en Google.",
+    "step1": "Rellena formulario",
+    "step2": "Síguenos en Instagram",
+    "step3": "Envía captura a IG",
+    "countdown": "Válida hasta fin de Junio",
+    "cta": "¡QUIERO MI WEB GRATIS!",
+    "finePrint": "*Promoción limitada. Te contactaremos en 24-48h.",
+    "banner": "¡WEB GRATIS para tu negocio! Rellena el formulario para participar.",
+    "bannerBadge": "Oferta Junio 2026"
   },
   "admin": {
     "title": "Panel de Administración",

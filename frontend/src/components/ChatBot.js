@@ -1,23 +1,32 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MessageCircle, X, Send, Gift, CheckCircle } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
 
 const ChatBot = () => {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState([
-    {
-      role: 'bot',
-      content: 'Hola, un placer saludarte. Soy el asistente de la agencia, ¿cómo puedo ayudarte hoy a escalar tu negocio?',
-      time: new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
-    }
-  ]);
+  const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [sessionId] = useState(() => `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`);
   const [emailCaptured, setEmailCaptured] = useState(false);
   const messagesEndRef = useRef(null);
+  const [initialized, setInitialized] = useState(false);
+
+  // Initialize welcome message with translation
+  useEffect(() => {
+    if (!initialized) {
+      setMessages([{
+        role: 'bot',
+        content: t('chatbot.welcome'),
+        time: new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
+      }]);
+      setInitialized(true);
+    }
+  }, [t, initialized]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -127,8 +136,8 @@ const ChatBot = () => {
                   <MessageCircle size={20} className="text-white" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-white">Iván</h3>
-                  <p className="text-xs text-white/80">Asesor de Crecimiento</p>
+                  <h3 className="font-semibold text-white">{t('chatbot.title')}</h3>
+                  <p className="text-xs text-white/80">{t('chatbot.subtitle')}</p>
                 </div>
               </div>
               <button
@@ -186,7 +195,7 @@ const ChatBot = () => {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyPress={handleKeyPress}
-                  placeholder="Escribe tu consulta..."
+                  placeholder={t('chatbot.placeholder')}
                   className="flex-1 bg-slate-800 text-white rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500"
                 />
                 <button
@@ -213,12 +222,12 @@ const ChatBot = () => {
         {isOpen ? (
           <>
             <X size={20} />
-            <span className="font-semibold text-sm tracking-wide">Cerrar Chat</span>
+            <span className="font-semibold text-sm tracking-wide">{t('chatbot.closeChat')}</span>
           </>
         ) : (
           <>
             <MessageCircle size={20} />
-            <span className="font-semibold text-sm tracking-wide">Iván - Consultor IA</span>
+            <span className="font-semibold text-sm tracking-wide">{t('chatbot.consultorIA')}</span>
           </>
         )}
       </motion.button>

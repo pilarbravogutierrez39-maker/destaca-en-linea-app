@@ -11,12 +11,13 @@
     "search": "搜索",
     "close": "关闭",
     "back": "返回",
-    "next": "下一个",
-    "previous": "上一个",
+    "next": "下一步",
+    "previous": "上一步",
     "viewMore": "查看更多",
     "learnMore": "了解更多",
     "contactUs": "联系我们",
-    "readMore": "阅读更多"
+    "readMore": "阅读更多",
+    "select": "选择"
   },
   "nav": {
     "home": "首页",
@@ -25,29 +26,30 @@
     "process": "流程",
     "faq": "常见问题",
     "blog": "博客",
-    "contact": "联系"
+    "contact": "联系",
+    "contactBtn": "联系我们"
   },
   "hero": {
     "badge": "优质数字营销机构",
     "title1": "我们将您的",
-    "title2": "数字形象",
+    "title2": "数字存在",
     "title3": "转化为成果",
-    "subtitle": "为想要成长的中小企业提供个性化数字营销策略。SEO、广告、网站开发等。",
+    "subtitle": "为想要发展的中小企业量身定制数字营销策略。SEO、广告、网站开发等。",
     "cta1": "申请免费咨询",
     "cta2": "查看成功案例",
     "trustedBy": "企业信任我们"
   },
   "services": {
     "title": "我们的服务",
-    "subtitle": "助力您业务增长的全面数字解决方案",
+    "subtitle": "全面的数字解决方案，助力您的业务增长",
     "badge": "服务",
     "seo": {
       "title": "本地SEO",
-      "description": "让您的业务在Google本地搜索结果中名列前茅"
+      "description": "让您的企业在Google本地搜索结果中名列前茅"
     },
     "ads": {
       "title": "Google广告",
-      "description": "优化广告投放以最大化您的投资回报"
+      "description": "优化广告活动以最大化您的投资回报"
     },
     "email": {
       "title": "邮件营销",
@@ -59,77 +61,84 @@
     },
     "social": {
       "title": "社交媒体",
-      "description": "专业管理您的社交账号以提高参与度"
+      "description": "专业管理您的社交账号以提高互动"
     },
     "analytics": {
       "title": "数据分析",
-      "description": "基于真实信息做出决策的数据和指标"
+      "description": "基于真实信息的数据和指标做出决策"
     }
   },
   "cases": {
     "title": "真实成功案例",
-    "subtitle": "我们通过数字营销策略改造的项目",
+    "subtitle": "我们通过数字营销策略转型的项目",
     "badge": "作品集",
     "viewProject": "查看项目"
   },
   "process": {
     "title": "我们的流程",
-    "subtitle": "推动您业务发展的成熟方法论",
-    "badge": "工作方式",
+    "subtitle": "经过验证的方法来推动您的业务",
+    "badge": "我们如何工作",
     "step1": {
       "title": "审计",
-      "description": "分析您的当前状况和竞争对手"
+      "description": "我们分析您的当前状况和竞争对手"
     },
     "step2": {
       "title": "策略",
-      "description": "为您的目标设计个性化计划"
+      "description": "我们为您的目标设计个性化计划"
     },
     "step3": {
       "title": "执行",
-      "description": "卓越地实施各项行动"
+      "description": "我们卓越地实施行动"
     },
     "step4": {
       "title": "优化",
-      "description": "基于数据持续改进"
+      "description": "我们基于数据持续改进"
     }
   },
   "faq": {
     "title": "常见问题",
-    "subtitle": "解答您最常见的疑问",
-    "badge": "FAQ"
+    "subtitle": "我们回答您最常见的问题",
+    "badge": "常见问题"
   },
   "contact": {
     "title": "准备好脱颖而出了吗？",
     "subtitle": "告诉我们您的项目，我们将在24小时内回复",
     "badge": "联系",
+    "methods": "联系方式",
+    "phone": "电话",
+    "email": "邮箱",
+    "preferWhatsapp": "更喜欢WhatsApp？",
+    "whatsappDesc": "直接联系我们，我们会即时回复",
+    "openWhatsapp": "打开WhatsApp",
     "form": {
-      "name": "全名",
-      "phone": "电话",
-      "company": "公司",
-      "email": "邮箱",
-      "interest": "主要兴趣",
-      "budget": "月度预算",
-      "message": "留言",
-      "privacy": "我同意数据处理",
-      "submit": "申请免费咨询"
+      "name": "姓名 *",
+      "namePlaceholder": "您的姓名",
+      "phone": "电话 *",
+      "company": "公司 *",
+      "companyPlaceholder": "您的公司名称",
+      "email": "邮箱 *",
+      "emailPlaceholder": "email@example.com",
+      "interest": "主要兴趣 *",
+      "message": "留言 *",
+      "messagePlaceholder": "告诉我们您的项目或需求...",
+      "privacy": "我同意处理我的数据以接收回复和商业提案。",
+      "submit": "发送请求",
+      "sending": "发送中..."
     },
     "interests": {
-      "seo": "本地SEO",
-      "ads": "Google广告",
-      "web": "网站开发",
-      "email": "邮件营销",
-      "social": "社交媒体",
+      "emailMarketing": "邮件营销",
+      "googleAds": "Google广告",
+      "webDev": "AI网站开发",
+      "ecommerce": "在线商店",
+      "automation": "自动化",
+      "scaling": "规模扩展和获客",
       "other": "其他"
     },
-    "budgets": {
-      "low": "每月500欧元以下",
-      "medium": "每月500-1000欧元",
-      "high": "每月1000-2500欧元",
-      "enterprise": "每月2500欧元以上"
-    }
+    "successMessage": "消息已发送！我们会尽快联系您。",
+    "errorMessage": "发送错误。请重试或通过WhatsApp联系我们"
   },
   "footer": {
-    "description": "专注于帮助中小企业在网络世界中脱颖而出的数字营销机构。",
+    "description": "专业帮助中小企业在网络世界脱颖而出的数字营销机构。",
     "quickLinks": "快速链接",
     "legal": "法律",
     "privacy": "隐私政策",
@@ -139,47 +148,72 @@
     "rights": "版权所有"
   },
   "blog": {
-    "title": "博客",
-    "subtitle": "数字营销的文章、技巧和新闻",
-    "badge": "资源",
+    "title": "知识",
+    "titleHighlight": "驱动成果",
+    "subtitle": "专业指南、经过验证的策略以及数字营销、电子商务和人工智能的最新趋势，助力您的业务增长。",
+    "badge": "Destaca en Línea博客",
     "readTime": "分钟阅读",
     "by": "作者",
-    "publishedOn": "发布于"
+    "publishedOn": "发布于",
+    "moreArticles": "更多文章",
+    "readFull": "阅读全文",
+    "cta": {
+      "title": "想要实施这些策略吗？",
+      "subtitle": "我们的专家团队可以帮助您利用数字营销和人工智能的最新技术转型您的业务。",
+      "button": "申请免费咨询"
+    }
   },
   "cookies": {
     "title": "Destaca en Línea使用cookies",
-    "description": "我们使用cookies来改善您的体验、分析流量和个性化内容。",
-    "necessary": "必要的",
-    "necessaryDesc": "网站功能所必需的",
+    "description": "我们使用自有和第三方cookies来改善您的体验、分析流量并向您展示个性化内容。您可以全部接受、拒绝或配置您的偏好。",
+    "necessary": "必要",
+    "necessaryDesc": "网站功能所必需",
     "analytics": "分析",
     "analyticsDesc": "帮助我们改进网站",
     "marketing": "营销",
     "marketingDesc": "向您展示相关内容",
     "acceptAll": "全部接受",
     "acceptSelected": "接受所选",
-    "rejectAll": "全部拒绝",
+    "reject": "拒绝",
+    "configure": "配置",
     "moreInfo": "更多信息"
   },
   "chatbot": {
-    "title": "AI顾问",
-    "subtitle": "虚拟助手",
-    "placeholder": "输入您的消息...",
-    "welcome": "您好！👋 我是您的数字顾问。今天我能帮您什么？"
+    "title": "Iván",
+    "subtitle": "增长顾问",
+    "placeholder": "输入您的问题...",
+    "welcome": "您好！👋 我是您的数字顾问。今天我能帮您什么？",
+    "closeChat": "关闭聊天",
+    "consultorIA": "Iván - AI顾问"
+  },
+  "summerOffer": {
+    "badge": "夏季独家优惠",
+    "title": "免费网站",
+    "subtitle": "为您的企业",
+    "description": "采用现代技术的定制网站原型，助力Google排名。",
+    "step1": "填写表格",
+    "step2": "在Instagram关注我们",
+    "step3": "发送截图到IG",
+    "countdown": "有效期至六月底",
+    "cta": "我要免费网站！",
+    "finePrint": "*限量优惠。我们将在24-48小时内联系您。",
+    "banner": "为您的企业提供免费网站！填写表格参与。",
+    "bannerBadge": "2026年6月优惠"
   },
   "admin": {
     "title": "管理面板",
     "login": "登录",
-    "logout": "登出",
+    "logout": "退出",
     "email": "邮箱",
     "password": "密码",
     "wrongCredentials": "凭据错误",
     "tabs": {
-      "leads": "表单潜在客户",
-      "chatbot": "聊天机器人潜在客户",
+      "leads": "表单线索",
+      "chatbot": "聊天机器人线索",
       "cases": "成功案例",
       "blogs": "博客"
     },
     "noData": "无数据",
-    "confirmDelete": "您确定要删除此项吗？"
+    "confirmDelete": "确定要删除此项吗？"
   }
 }

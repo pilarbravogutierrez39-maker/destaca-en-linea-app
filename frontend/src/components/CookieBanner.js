@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Cookie, Shield, BarChart3, Target, Settings, X, ChevronDown, ChevronUp } from 'lucide-react';
 
@@ -64,6 +65,7 @@ const CookieUtils = {
 
 const CookieBanner = () => {
   const location = useLocation();
+  const { t } = useTranslation();
   const [isVisible, setIsVisible] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
   const [preferences, setPreferences] = useState({
@@ -171,12 +173,10 @@ const CookieBanner = () => {
                 </div>
                 <div className="flex-1">
                   <h3 className="text-lg font-semibold text-white mb-1">
-                    Destaca en Línea utiliza cookies
+                    {t('cookies.title')}
                   </h3>
                   <p className="text-slate-400 text-sm leading-relaxed">
-                    Utilizamos cookies propias y de terceros para mejorar tu experiencia, analizar el tráfico 
-                    y mostrarte contenido personalizado. Puedes aceptar todas, rechazarlas o configurar 
-                    tus preferencias.
+                    {t('cookies.description')}
                   </p>
                 </div>
               </div>
@@ -193,7 +193,7 @@ const CookieBanner = () => {
                   className="overflow-hidden"
                 >
                   <div className="p-5 md:p-6 border-b border-white/5 space-y-4">
-                    <h4 className="text-sm font-medium text-white mb-3">Configurar preferencias de cookies</h4>
+                    <h4 className="text-sm font-medium text-white mb-3">{t('cookies.configure')}</h4>
                     
                     {cookieCategories.map((category) => (
                       <div 
@@ -249,11 +249,11 @@ const CookieBanner = () => {
                     {/* Legal Links */}
                     <div className="flex flex-wrap gap-3 pt-2">
                       <a href="/politica-privacidad" className="text-xs text-violet-400 hover:text-violet-300 transition-colors">
-                        Política de Privacidad
+                        {t('footer.privacy')}
                       </a>
                       <span className="text-slate-600">•</span>
                       <a href="/terminos-condiciones" className="text-xs text-violet-400 hover:text-violet-300 transition-colors">
-                        Términos y Condiciones
+                        {t('footer.terms')}
                       </a>
                     </div>
                   </div>
@@ -270,7 +270,7 @@ const CookieBanner = () => {
                   className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-300 hover:bg-white/10 hover:text-white transition-all text-sm font-medium"
                 >
                   <Settings size={16} />
-                  <span>Configurar</span>
+                  <span>{t('cookies.configure')}</span>
                   {showDetails ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                 </button>
                 
@@ -283,7 +283,7 @@ const CookieBanner = () => {
                       onClick={handleSavePreferences}
                       className="flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white font-medium transition-all text-sm"
                     >
-                      Guardar preferencias
+                      {t('cookies.acceptSelected')}
                     </button>
                   ) : (
                     <>
@@ -291,13 +291,13 @@ const CookieBanner = () => {
                         onClick={handleRejectAll}
                         className="flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-medium transition-all text-sm border border-slate-600"
                       >
-                        Rechazar
+                        {t('cookies.reject')}
                       </button>
                       <button
                         onClick={handleAcceptAll}
                         className="flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-medium transition-all text-sm border border-slate-600"
                       >
-                        Aceptar todo
+                        {t('cookies.acceptAll')}
                       </button>
                     </>
                   )}

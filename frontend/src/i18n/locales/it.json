@@ -11,12 +11,13 @@
     "search": "Cerca",
     "close": "Chiudi",
     "back": "Indietro",
-    "next": "Successivo",
+    "next": "Avanti",
     "previous": "Precedente",
     "viewMore": "Vedi di più",
     "learnMore": "Scopri di più",
     "contactUs": "Contattaci",
-    "readMore": "Leggi di più"
+    "readMore": "Leggi di più",
+    "select": "Seleziona"
   },
   "nav": {
     "home": "Home",
@@ -25,7 +26,8 @@
     "process": "Processo",
     "faq": "FAQ",
     "blog": "Blog",
-    "contact": "Contatto"
+    "contact": "Contatto",
+    "contactBtn": "Contattaci"
   },
   "hero": {
     "badge": "Agenzia di Marketing Digitale Premium",
@@ -43,11 +45,11 @@
     "badge": "Servizi",
     "seo": {
       "title": "SEO Locale",
-      "description": "Posiziona la tua attività nei primi risultati Google per le ricerche locali"
+      "description": "Posiziona la tua attività nei primi risultati di Google per le ricerche locali"
     },
     "ads": {
       "title": "Google Ads",
-      "description": "Campagne pubblicitarie ottimizzate per massimizzare il ritorno sull'investimento"
+      "description": "Campagne pubblicitarie ottimizzate per massimizzare il tuo ritorno sull'investimento"
     },
     "email": {
       "title": "Email Marketing",
@@ -74,7 +76,7 @@
   },
   "process": {
     "title": "Il Nostro Processo",
-    "subtitle": "Una metodologia collaudata per far crescere la tua attività",
+    "subtitle": "Una metodologia collaudata per potenziare la tua attività",
     "badge": "Come lavoriamo",
     "step1": {
       "title": "Audit",
@@ -102,31 +104,38 @@
     "title": "Pronto a Distinguerti?",
     "subtitle": "Raccontaci del tuo progetto e ti risponderemo in meno di 24 ore",
     "badge": "Contatto",
+    "methods": "Metodi di Contatto",
+    "phone": "Telefono",
+    "email": "Email",
+    "preferWhatsapp": "Preferisci WhatsApp?",
+    "whatsappDesc": "Contattaci direttamente e ti rispondiamo all'istante",
+    "openWhatsapp": "Apri WhatsApp",
     "form": {
-      "name": "Nome completo",
-      "phone": "Telefono",
-      "company": "Azienda",
-      "email": "Email",
-      "interest": "Interesse principale",
-      "budget": "Budget mensile",
-      "message": "Messaggio",
-      "privacy": "Accetto il trattamento dei dati",
-      "submit": "Richiedi Consulenza Gratuita"
+      "name": "Nome *",
+      "namePlaceholder": "Il tuo nome",
+      "phone": "Telefono *",
+      "company": "Azienda *",
+      "companyPlaceholder": "Nome della tua azienda",
+      "email": "Email *",
+      "emailPlaceholder": "email@esempio.com",
+      "interest": "Interesse Principale *",
+      "message": "Messaggio *",
+      "messagePlaceholder": "Raccontaci del tuo progetto o delle tue esigenze...",
+      "privacy": "Accetto il trattamento dei miei dati per ricevere risposta e proposte commerciali.",
+      "submit": "Invia Richiesta",
+      "sending": "Invio..."
     },
     "interests": {
-      "seo": "SEO Locale",
-      "ads": "Google Ads",
-      "web": "Sviluppo Web",
-      "email": "Email Marketing",
-      "social": "Social Media",
+      "emailMarketing": "Email Marketing",
+      "googleAds": "Google Ads",
+      "webDev": "Sviluppo Web con IA",
+      "ecommerce": "Negozio Online",
+      "automation": "Automazione",
+      "scaling": "Scalabilità e Acquisizione",
       "other": "Altro"
     },
-    "budgets": {
-      "low": "Meno di 500€/mese",
-      "medium": "500€ - 1000€/mese",
-      "high": "1000€ - 2500€/mese",
-      "enterprise": "Più di 2500€/mese"
-    }
+    "successMessage": "Messaggio inviato! Ti contatteremo presto.",
+    "errorMessage": "Errore nell'invio. Riprova o contattaci via WhatsApp"
   },
   "footer": {
     "description": "Agenzia di marketing digitale specializzata nell'aiutare le PMI a distinguersi nel mondo online.",
@@ -139,35 +148,60 @@
     "rights": "Tutti i diritti riservati"
   },
   "blog": {
-    "title": "Blog",
-    "subtitle": "Articoli, consigli e novità sul marketing digitale",
-    "badge": "Risorse",
+    "title": "Conoscenza che",
+    "titleHighlight": "Genera Risultati",
+    "subtitle": "Guide professionali, strategie collaudate e le ultime tendenze nel marketing digitale, e-commerce e intelligenza artificiale per far crescere la tua attività.",
+    "badge": "Blog Destaca en Línea",
     "readTime": "min di lettura",
     "by": "Di",
-    "publishedOn": "Pubblicato il"
+    "publishedOn": "Pubblicato il",
+    "moreArticles": "Altri articoli",
+    "readFull": "Leggi articolo completo",
+    "cta": {
+      "title": "Vuoi implementare queste strategie?",
+      "subtitle": "Il nostro team di esperti può aiutarti a trasformare la tua attività con le ultime tecnologie nel marketing digitale e intelligenza artificiale.",
+      "button": "Richiedi Consulenza Gratuita"
+    }
   },
   "cookies": {
     "title": "Destaca en Línea utilizza i cookie",
-    "description": "Utilizziamo i cookie per migliorare la tua esperienza, analizzare il traffico e personalizzare i contenuti.",
+    "description": "Utilizziamo cookie propri e di terze parti per migliorare la tua esperienza, analizzare il traffico e mostrarti contenuti personalizzati. Puoi accettare tutto, rifiutare o configurare le tue preferenze.",
     "necessary": "Necessari",
     "necessaryDesc": "Essenziali per il funzionamento del sito",
     "analytics": "Analytics",
     "analyticsDesc": "Ci aiutano a migliorare il sito",
     "marketing": "Marketing",
-    "marketingDesc": "Per mostrarti contenuti pertinenti",
+    "marketingDesc": "Per mostrarti contenuti rilevanti",
     "acceptAll": "Accetta tutto",
     "acceptSelected": "Accetta selezione",
-    "rejectAll": "Rifiuta tutto",
+    "reject": "Rifiuta",
+    "configure": "Configura",
     "moreInfo": "Maggiori informazioni"
   },
   "chatbot": {
-    "title": "Consulente IA",
-    "subtitle": "Assistente virtuale",
-    "placeholder": "Scrivi il tuo messaggio...",
-    "welcome": "Ciao! 👋 Sono il tuo consulente digitale. Come posso aiutarti oggi?"
+    "title": "Iván",
+    "subtitle": "Consulente di Crescita",
+    "placeholder": "Scrivi la tua domanda...",
+    "welcome": "Ciao! 👋 Sono il tuo consulente digitale. Come posso aiutarti oggi?",
+    "closeChat": "Chiudi Chat",
+    "consultorIA": "Iván - Consulente IA"
+  },
+  "summerOffer": {
+    "badge": "OFFERTA ESCLUSIVA ESTIVA",
+    "title": "SITO WEB GRATIS",
+    "subtitle": "per la tua attività",
+    "description": "Prototipo di sito web su misura con tecnologia moderna per il posizionamento su Google.",
+    "step1": "Compila il modulo",
+    "step2": "Seguici su Instagram",
+    "step3": "Invia screenshot a IG",
+    "countdown": "Valido fino a fine giugno",
+    "cta": "VOGLIO IL MIO SITO GRATIS!",
+    "finePrint": "*Promozione limitata. Ti contatteremo in 24-48h.",
+    "banner": "SITO WEB GRATIS per la tua attività! Compila il modulo per partecipare.",
+    "bannerBadge": "Offerta Giugno 2026"
   },
   "admin": {
-    "title": "Pannello Admin",
+    "title": "Pannello di Amministrazione",
     "login": "Accedi",
     "logout": "Esci",
     "email": "Email",

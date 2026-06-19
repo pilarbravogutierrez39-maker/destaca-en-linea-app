@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Gift, Instagram, FileText, Clock, Sparkles, Zap, Camera } from 'lucide-react';
 
@@ -7,6 +8,7 @@ const SummerOfferPopup = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   const location = useLocation();
+  const { t } = useTranslation();
 
   // Calculate time until end of June 2026
   useEffect(() => {
@@ -108,17 +110,17 @@ const SummerOfferPopup = () => {
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-amber-500 to-orange-500 rounded-full text-[10px] sm:text-xs font-bold text-white mb-3 sm:mb-4"
                 >
                   <Sparkles size={10} className="sm:w-3 sm:h-3" />
-                  OFERTA EXCLUSIVA DE VERANO
+                  {t('summerOffer.badge')}
                   <Sparkles size={10} className="sm:w-3 sm:h-3" />
                 </motion.div>
 
                 {/* Title */}
                 <h2 className="text-xl sm:text-2xl lg:text-4xl font-bold mb-0.5 sm:mb-1">
                   <span className="bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-400 bg-clip-text text-transparent">
-                    WEB GRATIS
+                    {t('summerOffer.title')}
                   </span>
                 </h2>
-                <p className="text-sm sm:text-base lg:text-lg text-slate-300 mb-2 sm:mb-3">para tu negocio</p>
+                <p className="text-sm sm:text-base lg:text-lg text-slate-300 mb-2 sm:mb-3">{t('summerOffer.subtitle')}</p>
 
                 {/* Gift Icon */}
                 <motion.div
@@ -133,22 +135,22 @@ const SummerOfferPopup = () => {
 
                 {/* Description - Hidden on very small screens */}
                 <p className="hidden sm:block text-slate-300 text-xs sm:text-sm lg:text-base mb-3 lg:mb-4 max-w-md mx-auto">
-                  Prototipo de web a medida con tecnología moderna para posicionamiento en Google.
+                  {t('summerOffer.description')}
                 </p>
 
                 {/* Steps - Horizontal on all screens */}
                 <div className="flex justify-center gap-2 sm:gap-3 lg:gap-4 mb-3 sm:mb-4">
                   <div className="flex flex-col items-center gap-1 px-2 py-1.5 sm:px-3 sm:py-2 bg-white/5 rounded-lg border border-white/10 flex-1 max-w-[100px] sm:max-w-[120px] lg:max-w-[150px]">
                     <FileText size={16} className="text-violet-400 sm:w-5 sm:h-5" />
-                    <span className="text-[9px] sm:text-[10px] lg:text-xs text-white font-medium text-center leading-tight">Rellena formulario</span>
+                    <span className="text-[9px] sm:text-[10px] lg:text-xs text-white font-medium text-center leading-tight">{t('summerOffer.step1')}</span>
                   </div>
                   <div className="flex flex-col items-center gap-1 px-2 py-1.5 sm:px-3 sm:py-2 bg-white/5 rounded-lg border border-white/10 flex-1 max-w-[100px] sm:max-w-[120px] lg:max-w-[150px]">
                     <Instagram size={16} className="text-fuchsia-400 sm:w-5 sm:h-5" />
-                    <span className="text-[9px] sm:text-[10px] lg:text-xs text-white font-medium text-center leading-tight">Síguenos en Instagram</span>
+                    <span className="text-[9px] sm:text-[10px] lg:text-xs text-white font-medium text-center leading-tight">{t('summerOffer.step2')}</span>
                   </div>
                   <div className="flex flex-col items-center gap-1 px-2 py-1.5 sm:px-3 sm:py-2 bg-white/5 rounded-lg border border-white/10 flex-1 max-w-[100px] sm:max-w-[120px] lg:max-w-[150px]">
                     <Camera size={16} className="text-cyan-400 sm:w-5 sm:h-5" />
-                    <span className="text-[9px] sm:text-[10px] lg:text-xs text-white font-medium text-center leading-tight">Envía captura a IG</span>
+                    <span className="text-[9px] sm:text-[10px] lg:text-xs text-white font-medium text-center leading-tight">{t('summerOffer.step3')}</span>
                   </div>
                 </div>
 
@@ -157,12 +159,12 @@ const SummerOfferPopup = () => {
                   <div className="flex items-center justify-center gap-1 mb-2">
                     <Clock size={12} className="text-amber-400 sm:w-3.5 sm:h-3.5" />
                     <span className="text-amber-400 font-semibold text-[9px] sm:text-[10px] lg:text-xs uppercase">
-                      Válida hasta fin de Junio
+                      {t('summerOffer.countdown')}
                     </span>
                   </div>
                   <div className="flex justify-center gap-2 sm:gap-3">
-                    <TimeBlock value={timeLeft.days} label="Días" />
-                    <TimeBlock value={timeLeft.hours} label="Horas" />
+                    <TimeBlock value={timeLeft.days} label={t('common.loading').includes('Loading') ? 'Days' : 'Días'} />
+                    <TimeBlock value={timeLeft.hours} label={t('common.loading').includes('Loading') ? 'Hours' : 'Horas'} />
                     <TimeBlock value={timeLeft.minutes} label="Min" />
                     <TimeBlock value={timeLeft.seconds} label="Seg" />
                   </div>
@@ -178,14 +180,14 @@ const SummerOfferPopup = () => {
                 >
                   <span className="flex items-center justify-center gap-1.5">
                     <Zap size={14} className="sm:w-4 sm:h-4 lg:w-5 lg:h-5" />
-                    ¡QUIERO MI WEB GRATIS!
+                    {t('summerOffer.cta')}
                     <Zap size={14} className="sm:w-4 sm:h-4 lg:w-5 lg:h-5" />
                   </span>
                 </motion.button>
 
                 {/* Fine print */}
                 <p className="mt-2 text-[8px] sm:text-[9px] lg:text-xs text-slate-500">
-                  *Promoción limitada. Te contactaremos en 24-48h.
+                  {t('summerOffer.finePrint')}
                 </p>
               </div>
             </div>

@@ -128,28 +128,28 @@ const Navbar = () => {
               className="block w-full text-left px-4 py-3 text-white hover:text-violet-400 hover:bg-white/5 rounded-lg transition-colors"
               data-testid="mobile-nav-servicios-btn"
             >
-              Servicios
+              {t('nav.services')}
             </button>
             <button
               onClick={() => scrollToSection('casos-exito')}
               className="block w-full text-left px-4 py-3 text-white hover:text-violet-400 hover:bg-white/5 rounded-lg transition-colors"
               data-testid="mobile-nav-casos-btn"
             >
-              Casos de Éxito
+              {t('nav.cases')}
             </button>
             <button
               onClick={() => scrollToSection('proceso')}
               className="block w-full text-left px-4 py-3 text-white hover:text-violet-400 hover:bg-white/5 rounded-lg transition-colors"
               data-testid="mobile-nav-proceso-btn"
             >
-              Proceso
+              {t('nav.process')}
             </button>
             <button
               onClick={() => scrollToSection('faq')}
               className="block w-full text-left px-4 py-3 text-white hover:text-violet-400 hover:bg-white/5 rounded-lg transition-colors"
               data-testid="mobile-nav-faq-btn"
             >
-              FAQ
+              {t('nav.faq')}
             </button>
             <Link
               to="/blog"
@@ -157,7 +157,7 @@ const Navbar = () => {
               className="block w-full text-left px-4 py-3 text-white hover:text-violet-400 hover:bg-white/5 rounded-lg transition-colors"
               data-testid="mobile-nav-blog-btn"
             >
-              Blog
+              {t('nav.blog')}
             </Link>
             <div className="px-4 py-3">
               <LanguageSelector />
@@ -167,7 +167,7 @@ const Navbar = () => {
               className="block w-full px-4 py-3 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white font-medium text-center"
               data-testid="mobile-nav-contacto-btn"
             >
-              Contactar
+              {t('nav.contactBtn')}
             </button>
           </div>
         </motion.div>

@@ -2,10 +2,10 @@
   "common": {
     "loading": "Laddar...",
     "error": "Fel",
-    "success": "Framgång",
+    "success": "Lyckades",
     "save": "Spara",
     "cancel": "Avbryt",
-    "delete": "Ta bort",
+    "delete": "Radera",
     "edit": "Redigera",
     "add": "Lägg till",
     "search": "Sök",
@@ -16,20 +16,22 @@
     "viewMore": "Visa mer",
     "learnMore": "Läs mer",
     "contactUs": "Kontakta oss",
-    "readMore": "Läs mer"
+    "readMore": "Läs mer",
+    "select": "Välj"
   },
   "nav": {
     "home": "Hem",
     "services": "Tjänster",
-    "cases": "Framgångshistorier",
+    "cases": "Framgångar",
     "process": "Process",
     "faq": "FAQ",
     "blog": "Blogg",
-    "contact": "Kontakt"
+    "contact": "Kontakt",
+    "contactBtn": "Kontakta"
   },
   "hero": {
     "badge": "Premium Digital Marknadsföringsbyrå",
-    "title1": "Vi förvandlar din",
+    "title1": "Vi omvandlar din",
     "title2": "digitala närvaro",
     "title3": "till resultat",
     "subtitle": "Personliga digitala marknadsföringsstrategier för små och medelstora företag som vill växa. SEO, annonsering, webbutveckling och mer.",
@@ -39,15 +41,15 @@
   },
   "services": {
     "title": "Våra Tjänster",
-    "subtitle": "Omfattande digitala lösningar för att växa ditt företag",
+    "subtitle": "Omfattande digitala lösningar för att växa din verksamhet",
     "badge": "Tjänster",
     "seo": {
       "title": "Lokal SEO",
-      "description": "Placera ditt företag i toppen av Googles sökresultat för lokala sökningar"
+      "description": "Positionera ditt företag i toppen av Googles sökresultat för lokala sökningar"
     },
     "ads": {
       "title": "Google Ads",
-      "description": "Optimerade reklamkampanjer för att maximera din avkastning"
+      "description": "Optimerade reklamkampanjer för att maximera din avkastning på investeringen"
     },
     "email": {
       "title": "E-postmarknadsföring",
@@ -62,31 +64,31 @@
       "description": "Professionell hantering av dina profiler för att öka engagemanget"
     },
     "analytics": {
-      "title": "Analys",
+      "title": "Analytics",
       "description": "Data och mätvärden för att fatta beslut baserade på verklig information"
     }
   },
   "cases": {
-    "title": "Verkliga Framgångshistorier",
-    "subtitle": "Projekt vi har transformerat med våra digitala marknadsföringsstrategier",
+    "title": "Riktiga Framgångshistorier",
+    "subtitle": "Projekt vi omvandlade med våra digitala marknadsföringsstrategier",
     "badge": "Portfolio",
-    "viewProject": "Visa projekt"
+    "viewProject": "Se projekt"
   },
   "process": {
     "title": "Vår Process",
-    "subtitle": "En beprövad metodik för att lyfta ditt företag",
+    "subtitle": "En beprövad metod för att boosta din verksamhet",
     "badge": "Hur vi arbetar",
     "step1": {
-      "title": "Granskning",
-      "description": "Vi analyserar din nuvarande situation och konkurrens"
+      "title": "Revision",
+      "description": "Vi analyserar din nuvarande situation och konkurrensen"
     },
     "step2": {
       "title": "Strategi",
-      "description": "Vi utformar en personlig plan för dina mål"
+      "description": "Vi designar en personlig plan för dina mål"
     },
     "step3": {
-      "title": "Genomförande",
-      "description": "Vi genomför åtgärder med excellens"
+      "title": "Utförande",
+      "description": "Vi implementerar åtgärder med excellens"
     },
     "step4": {
       "title": "Optimering",
@@ -100,36 +102,43 @@
   },
   "contact": {
     "title": "Redo att Sticka Ut?",
-    "subtitle": "Berätta om ditt projekt och vi svarar inom 24 timmar",
+    "subtitle": "Berätta om ditt projekt så svarar vi inom 24 timmar",
     "badge": "Kontakt",
+    "methods": "Kontaktmetoder",
+    "phone": "Telefon",
+    "email": "E-post",
+    "preferWhatsapp": "Föredrar WhatsApp?",
+    "whatsappDesc": "Kontakta oss direkt så svarar vi omedelbart",
+    "openWhatsapp": "Öppna WhatsApp",
     "form": {
-      "name": "Fullständigt namn",
-      "phone": "Telefon",
-      "company": "Företag",
-      "email": "E-post",
-      "interest": "Huvudintresse",
-      "budget": "Månadsbudget",
-      "message": "Meddelande",
-      "privacy": "Jag godkänner databehandlingen",
-      "submit": "Begär Gratis Konsultation"
+      "name": "Namn *",
+      "namePlaceholder": "Ditt namn",
+      "phone": "Telefon *",
+      "company": "Företag *",
+      "companyPlaceholder": "Ditt företagsnamn",
+      "email": "E-post *",
+      "emailPlaceholder": "email@exempel.com",
+      "interest": "Huvudintresse *",
+      "message": "Meddelande *",
+      "messagePlaceholder": "Berätta om ditt projekt eller behov...",
+      "privacy": "Jag godkänner behandlingen av mina uppgifter för att få svar och kommersiella förslag.",
+      "submit": "Skicka Förfrågan",
+      "sending": "Skickar..."
     },
     "interests": {
-      "seo": "Lokal SEO",
-      "ads": "Google Ads",
-      "web": "Webbutveckling",
-      "email": "E-postmarknadsföring",
-      "social": "Sociala Medier",
+      "emailMarketing": "E-postmarknadsföring",
+      "googleAds": "Google Ads",
+      "webDev": "Webbutveckling med AI",
+      "ecommerce": "Nätbutik",
+      "automation": "Automatisering",
+      "scaling": "Skalning och Kundanskaffning",
       "other": "Annat"
     },
-    "budgets": {
-      "low": "Mindre än 500€/månad",
-      "medium": "500€ - 1000€/månad",
-      "high": "1000€ - 2500€/månad",
-      "enterprise": "Mer än 2500€/månad"
-    }
+    "successMessage": "Meddelande skickat! Vi kontaktar dig snart.",
+    "errorMessage": "Fel vid sändning. Försök igen eller kontakta oss via WhatsApp"
   },
   "footer": {
-    "description": "Digital marknadsföringsbyrå specialiserad på att hjälpa små och medelstora företag att sticka ut online.",
+    "description": "Digital marknadsföringsbyrå specialiserad på att hjälpa små och medelstora företag att sticka ut i den digitala världen.",
     "quickLinks": "Snabblänkar",
     "legal": "Juridiskt",
     "privacy": "Integritetspolicy",
@@ -139,32 +148,57 @@
     "rights": "Alla rättigheter förbehållna"
   },
   "blog": {
-    "title": "Blogg",
-    "subtitle": "Artiklar, tips och nyheter om digital marknadsföring",
-    "badge": "Resurser",
+    "title": "Kunskap som",
+    "titleHighlight": "Driver Resultat",
+    "subtitle": "Professionella guider, beprövade strategier och de senaste trenderna inom digital marknadsföring, e-handel och artificiell intelligens för att växa din verksamhet.",
+    "badge": "Destaca en Línea Blogg",
     "readTime": "min läsning",
     "by": "Av",
-    "publishedOn": "Publicerad"
+    "publishedOn": "Publicerad",
+    "moreArticles": "Fler artiklar",
+    "readFull": "Läs hela artikeln",
+    "cta": {
+      "title": "Vill du implementera dessa strategier?",
+      "subtitle": "Vårt expertteam kan hjälpa dig att transformera din verksamhet med den senaste tekniken inom digital marknadsföring och artificiell intelligens.",
+      "button": "Begär Gratis Konsultation"
+    }
   },
   "cookies": {
     "title": "Destaca en Línea använder cookies",
-    "description": "Vi använder cookies för att förbättra din upplevelse, analysera trafik och anpassa innehåll.",
+    "description": "Vi använder egna och tredjepartscookies för att förbättra din upplevelse, analysera trafik och visa dig personligt innehåll. Du kan acceptera alla, avvisa eller konfigurera dina preferenser.",
     "necessary": "Nödvändiga",
-    "necessaryDesc": "Väsentliga för webbplatsens funktion",
-    "analytics": "Analys",
-    "analyticsDesc": "Hjälper oss att förbättra sajten",
+    "necessaryDesc": "Nödvändiga för webbplatsens funktion",
+    "analytics": "Analytics",
+    "analyticsDesc": "Hjälper oss förbättra webbplatsen",
     "marketing": "Marknadsföring",
     "marketingDesc": "För att visa relevant innehåll",
     "acceptAll": "Acceptera alla",
     "acceptSelected": "Acceptera valda",
-    "rejectAll": "Avvisa alla",
+    "reject": "Avvisa",
+    "configure": "Konfigurera",
     "moreInfo": "Mer information"
   },
   "chatbot": {
-    "title": "AI-konsult",
-    "subtitle": "Virtuell assistent",
-    "placeholder": "Skriv ditt meddelande...",
-    "welcome": "Hej! 👋 Jag är din digitala konsult. Hur kan jag hjälpa dig idag?"
+    "title": "Iván",
+    "subtitle": "Tillväxtrådgivare",
+    "placeholder": "Skriv din fråga...",
+    "welcome": "Hej! 👋 Jag är din digitala konsult. Hur kan jag hjälpa dig idag?",
+    "closeChat": "Stäng Chatt",
+    "consultorIA": "Iván - AI-konsult"
+  },
+  "summerOffer": {
+    "badge": "EXKLUSIVT SOMMERERBJUDANDE",
+    "title": "GRATIS WEBBPLATS",
+    "subtitle": "för din verksamhet",
+    "description": "Skräddarsydd webbplatsprototyp med modern teknik för Google-positionering.",
+    "step1": "Fyll i formuläret",
+    "step2": "Följ oss på Instagram",
+    "step3": "Skicka skärmdump till IG",
+    "countdown": "Gäller till slutet av juni",
+    "cta": "JAG VILL HA MIN GRATIS WEBBPLATS!",
+    "finePrint": "*Begränsat erbjudande. Vi kontaktar dig inom 24-48h.",
+    "banner": "GRATIS WEBBPLATS för din verksamhet! Fyll i formuläret för att delta.",
+    "bannerBadge": "Juni 2026 Erbjudande"
   },
   "admin": {
     "title": "Adminpanel",
@@ -172,14 +206,14 @@
     "logout": "Logga ut",
     "email": "E-post",
     "password": "Lösenord",
-    "wrongCredentials": "Fel inloggningsuppgifter",
+    "wrongCredentials": "Felaktiga uppgifter",
     "tabs": {
       "leads": "Formulärleads",
-      "chatbot": "Chatbot-leads",
+      "chatbot": "Chatbotleads",
       "cases": "Framgångshistorier",
       "blogs": "Bloggar"
     },
-    "noData": "Inga data",
-    "confirmDelete": "Är du säker på att du vill ta bort detta?"
+    "noData": "Ingen data",
+    "confirmDelete": "Är du säker på att du vill radera detta?"
   }
 }

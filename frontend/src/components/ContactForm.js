@@ -108,7 +108,7 @@ const ContactForm = () => {
           >
             <div className="p-8 rounded-2xl bg-slate-900/50 border border-white/5 backdrop-blur-sm">
               <h3 className="font-outfit font-semibold text-2xl text-white mb-6">
-                Formas de Contacto
+                {t('contact.methods')}
               </h3>
 
               <div className="space-y-6">
@@ -117,7 +117,7 @@ const ContactForm = () => {
                     <Phone size={24} className="text-violet-400" />
                   </div>
                   <div>
-                    <h4 className="font-semibold text-white mb-1">Teléfono</h4>
+                    <h4 className="font-semibold text-white mb-1">{t('contact.phone')}</h4>
                     <a href="tel:+34611436663" className="text-slate-400 hover:text-violet-400 transition-colors">
                       +34 611 436 663
                     </a>
@@ -129,7 +129,7 @@ const ContactForm = () => {
                     <Mail size={24} className="text-cyan-400" />
                   </div>
                   <div>
-                    <h4 className="font-semibold text-white mb-1">Email</h4>
+                    <h4 className="font-semibold text-white mb-1">{t('contact.email')}</h4>
                     <a href="mailto:info@destacaenlinea.com" className="text-slate-400 hover:text-cyan-400 transition-colors">
                       info@destacaenlinea.com
                     </a>
@@ -140,10 +140,10 @@ const ContactForm = () => {
 
             <div className="p-8 rounded-2xl bg-gradient-to-r from-violet-600/20 to-fuchsia-600/20 border border-violet-500/20 backdrop-blur-sm">
               <h3 className="font-outfit font-semibold text-xl text-white mb-3">
-                ¿Prefieres WhatsApp?
+                {t('contact.preferWhatsapp')}
               </h3>
               <p className="text-slate-300 mb-6">
-                Contáctanos directamente y te respondemos al instante
+                {t('contact.whatsappDesc')}
               </p>
               <a
                 href="https://wa.me/34611436663?text=Hola,%20me%20gustaría%20saber%20más%20sobre%20sus%20servicios"
@@ -152,7 +152,7 @@ const ContactForm = () => {
                 className="inline-block w-full h-12 px-6 rounded-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-medium transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-1 text-center leading-[3rem]"
                 data-testid="whatsapp-direct-btn"
               >
-                Abrir WhatsApp
+                {t('contact.openWhatsapp')}
               </a>
             </div>
           </motion.div>
@@ -176,10 +176,10 @@ const ContactForm = () => {
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
                     <Sparkles size={14} className="text-amber-400" />
-                    <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">Oferta Junio 2026</span>
+                    <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">{t('summerOffer.bannerBadge')}</span>
                   </div>
                   <p className="text-sm text-white font-medium">
-                    ¡WEB GRATIS para tu negocio! Rellena el formulario para participar.
+                    {t('summerOffer.banner')}
                   </p>
                 </div>
               </div>
@@ -189,7 +189,7 @@ const ContactForm = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                 <div>
                   <label htmlFor="nombre" className="block text-sm font-medium text-slate-300 mb-2">
-                    Nombre *
+                    {t('contact.form.name')}
                   </label>
                   <input
                     type="text"
@@ -199,13 +199,13 @@ const ContactForm = () => {
                     onChange={handleChange}
                     required
                     className="w-full h-12 rounded-lg bg-slate-950/50 border border-white/10 focus:border-violet-500 focus:ring-1 focus:ring-violet-500 transition-all text-white placeholder:text-slate-600 px-4"
-                    placeholder="Tu nombre"
+                    placeholder={t('contact.form.namePlaceholder')}
                     data-testid="form-nombre"
                   />
                 </div>
                 <div>
                   <label htmlFor="telefono" className="block text-sm font-medium text-slate-300 mb-2">
-                    Teléfono *
+                    {t('contact.form.phone')}
                   </label>
                   <PhoneInput
                     international
@@ -222,7 +222,7 @@ const ContactForm = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                 <div>
                   <label htmlFor="empresa" className="block text-sm font-medium text-slate-300 mb-2">
-                    Empresa *
+                    {t('contact.form.company')}
                   </label>
                   <input
                     type="text"
@@ -232,13 +232,13 @@ const ContactForm = () => {
                     onChange={handleChange}
                     required
                     className="w-full h-12 rounded-lg bg-slate-950/50 border border-white/10 focus:border-violet-500 focus:ring-1 focus:ring-violet-500 transition-all text-white placeholder:text-slate-600 px-4"
-                    placeholder="Nombre de tu empresa"
+                    placeholder={t('contact.form.companyPlaceholder')}
                     data-testid="form-empresa"
                   />
                 </div>
                 <div>
                   <label htmlFor="email" className="block text-sm font-medium text-slate-300 mb-2">
-                    Correo Electrónico *
+                    {t('contact.form.email')}
                   </label>
                   <input
                     type="email"
@@ -248,7 +248,7 @@ const ContactForm = () => {
                     onChange={handleChange}
                     required
                     className="w-full h-12 rounded-lg bg-slate-950/50 border border-white/10 focus:border-violet-500 focus:ring-1 focus:ring-violet-500 transition-all text-white placeholder:text-slate-600 px-4"
-                    placeholder="correo@ejemplo.com"
+                    placeholder={t('contact.form.emailPlaceholder')}
                     data-testid="form-email"
                   />
                 </div>
@@ -257,7 +257,7 @@ const ContactForm = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                 <div>
                   <label htmlFor="interes_principal" className="block text-sm font-medium text-slate-300 mb-2">
-                    Interés Principal *
+                    {t('contact.form.interest')}
                   </label>
                   <select
                     id="interes_principal"
@@ -268,21 +268,21 @@ const ContactForm = () => {
                     className="w-full h-12 rounded-lg bg-slate-950/50 border border-white/10 focus:border-violet-500 focus:ring-1 focus:ring-violet-500 transition-all text-white px-4"
                     data-testid="form-interes"
                   >
-                    <option value="">Seleccionar</option>
-                    <option value="email-marketing">Email Marketing</option>
-                    <option value="google-ads">Google Ads</option>
-                    <option value="desarrollo-web">Desarrollo Web con IA</option>
-                    <option value="ecommerce">Tienda Online</option>
-                    <option value="automatizacion">Automatización</option>
-                    <option value="escalamiento">Escalamiento y Captación</option>
-                    <option value="otros">Otros</option>
+                    <option value="">{t('common.select')}</option>
+                    <option value="email-marketing">{t('contact.interests.emailMarketing')}</option>
+                    <option value="google-ads">{t('contact.interests.googleAds')}</option>
+                    <option value="desarrollo-web">{t('contact.interests.webDev')}</option>
+                    <option value="ecommerce">{t('contact.interests.ecommerce')}</option>
+                    <option value="automatizacion">{t('contact.interests.automation')}</option>
+                    <option value="escalamiento">{t('contact.interests.scaling')}</option>
+                    <option value="otros">{t('contact.interests.other')}</option>
                   </select>
                 </div>
               </div>
 
               <div className="mb-6">
                 <label htmlFor="mensaje" className="block text-sm font-medium text-slate-300 mb-2">
-                  Mensaje *
+                  {t('contact.form.message')}
                 </label>
                 <textarea
                   id="mensaje"
@@ -292,7 +292,7 @@ const ContactForm = () => {
                   required
                   rows={4}
                   className="w-full rounded-lg bg-slate-950/50 border border-white/10 focus:border-violet-500 focus:ring-1 focus:ring-violet-500 transition-all text-white placeholder:text-slate-600 px-4 py-3"
-                  placeholder="Cuéntanos sobre tu proyecto..."
+                  placeholder={t('contact.form.messagePlaceholder')}
                   data-testid="form-mensaje"
                 />
               </div>
@@ -308,7 +308,7 @@ const ContactForm = () => {
                     data-testid="form-checkbox"
                   />
                   <span className="text-sm text-slate-400">
-                    Acepto el tratamiento de mis datos para recibir respuesta y propuestas comerciales.
+                    {t('contact.form.privacy')}
                   </span>
                 </label>
               </div>
@@ -320,17 +320,17 @@ const ContactForm = () => {
                 data-testid="form-submit"
               >
                 {isSubmitting ? (
-                  <span>Enviando...</span>
+                  <span>{t('contact.form.sending')}</span>
                 ) : (
                   <>
-                    <span>Enviar Solicitud</span>
+                    <span>{t('contact.form.submit')}</span>
                     <Send size={20} />
                   </>
                 )}
               </button>
 
               <p className="text-center text-sm text-slate-500 mt-4">
-                Respuesta en menos de 24h laborables
+                {t('contact.subtitle')}
               </p>
             </form>
           </motion.div>

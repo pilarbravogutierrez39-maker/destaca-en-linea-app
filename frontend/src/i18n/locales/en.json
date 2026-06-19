@@ -16,7 +16,8 @@
     "viewMore": "View more",
     "learnMore": "Learn more",
     "contactUs": "Contact us",
-    "readMore": "Read more"
+    "readMore": "Read more",
+    "select": "Select"
   },
   "nav": {
     "home": "Home",
@@ -25,7 +26,8 @@
     "process": "Process",
     "faq": "FAQ",
     "blog": "Blog",
-    "contact": "Contact"
+    "contact": "Contact",
+    "contactBtn": "Contact"
   },
   "hero": {
     "badge": "Premium Digital Marketing Agency",
@@ -102,31 +104,38 @@
     "title": "Ready to Stand Out?",
     "subtitle": "Tell us about your project and we'll respond in less than 24 hours",
     "badge": "Contact",
+    "methods": "Contact Methods",
+    "phone": "Phone",
+    "email": "Email",
+    "preferWhatsapp": "Prefer WhatsApp?",
+    "whatsappDesc": "Contact us directly and we'll respond instantly",
+    "openWhatsapp": "Open WhatsApp",
     "form": {
-      "name": "Full name",
-      "phone": "Phone",
-      "company": "Company",
-      "email": "Email",
-      "interest": "Main interest",
-      "budget": "Monthly budget",
-      "message": "Message",
-      "privacy": "I accept the data processing",
-      "submit": "Request Free Consultation"
+      "name": "Name *",
+      "namePlaceholder": "Your name",
+      "phone": "Phone *",
+      "company": "Company *",
+      "companyPlaceholder": "Your company name",
+      "email": "Email *",
+      "emailPlaceholder": "email@example.com",
+      "interest": "Main Interest *",
+      "message": "Message *",
+      "messagePlaceholder": "Tell us about your project or needs...",
+      "privacy": "I accept the processing of my data to receive a response and commercial proposals.",
+      "submit": "Send Request",
+      "sending": "Sending..."
     },
     "interests": {
-      "seo": "Local SEO",
-      "ads": "Google Ads",
-      "web": "Web Development",
-      "email": "Email Marketing",
-      "social": "Social Media",
+      "emailMarketing": "Email Marketing",
+      "googleAds": "Google Ads",
+      "webDev": "Web Development with AI",
+      "ecommerce": "Online Store",
+      "automation": "Automation",
+      "scaling": "Scaling and Lead Generation",
       "other": "Other"
     },
-    "budgets": {
-      "low": "Less than €500/month",
-      "medium": "€500 - €1000/month",
-      "high": "€1000 - €2500/month",
-      "enterprise": "More than €2500/month"
-    }
+    "successMessage": "Message sent! We'll contact you soon.",
+    "errorMessage": "Error sending. Try again or contact us via WhatsApp"
   },
   "footer": {
     "description": "Digital marketing agency specialized in helping SMEs stand out in the online world.",
@@ -139,16 +148,24 @@
     "rights": "All rights reserved"
   },
   "blog": {
-    "title": "Blog",
-    "subtitle": "Articles, tips and news about digital marketing",
-    "badge": "Resources",
+    "title": "Knowledge that",
+    "titleHighlight": "Drives Results",
+    "subtitle": "Professional guides, proven strategies and the latest trends in digital marketing, e-commerce and artificial intelligence to grow your business.",
+    "badge": "Destaca en Línea Blog",
     "readTime": "min read",
     "by": "By",
-    "publishedOn": "Published on"
+    "publishedOn": "Published on",
+    "moreArticles": "More articles",
+    "readFull": "Read full article",
+    "cta": {
+      "title": "Want to implement these strategies?",
+      "subtitle": "Our team of experts can help you transform your business with the latest technologies in digital marketing and artificial intelligence.",
+      "button": "Request Free Consultation"
+    }
   },
   "cookies": {
     "title": "Destaca en Línea uses cookies",
-    "description": "We use cookies to improve your experience, analyze traffic and personalize content.",
+    "description": "We use our own and third-party cookies to improve your experience, analyze traffic and show you personalized content. You can accept all, reject them or configure your preferences.",
     "necessary": "Necessary",
     "necessaryDesc": "Essential for website functionality",
     "analytics": "Analytics",
@@ -157,14 +174,31 @@
     "marketingDesc": "To show you relevant content",
     "acceptAll": "Accept all",
     "acceptSelected": "Accept selected",
-    "rejectAll": "Reject all",
+    "reject": "Reject",
+    "configure": "Configure",
     "moreInfo": "More information"
   },
   "chatbot": {
-    "title": "AI Consultant",
-    "subtitle": "Virtual assistant",
-    "placeholder": "Type your message...",
-    "welcome": "Hello! 👋 I'm your digital consultant. How can I help you today?"
+    "title": "Iván",
+    "subtitle": "Growth Advisor",
+    "placeholder": "Type your question...",
+    "welcome": "Hello! 👋 I'm your digital consultant. How can I help you today?",
+    "closeChat": "Close Chat",
+    "consultorIA": "Iván - AI Consultant"
+  },
+  "summerOffer": {
+    "badge": "EXCLUSIVE SUMMER OFFER",
+    "title": "FREE WEBSITE",
+    "subtitle": "for your business",
+    "description": "Custom website prototype with modern technology for Google positioning.",
+    "step1": "Fill out the form",
+    "step2": "Follow us on Instagram",
+    "step3": "Send screenshot to IG",
+    "countdown": "Valid until end of June",
+    "cta": "I WANT MY FREE WEBSITE!",
+    "finePrint": "*Limited promotion. We'll contact you in 24-48h.",
+    "banner": "FREE WEBSITE for your business! Fill out the form to participate.",
+    "bannerBadge": "June 2026 Offer"
   },
   "admin": {
     "title": "Admin Dashboard",
