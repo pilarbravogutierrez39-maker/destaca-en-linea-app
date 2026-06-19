@@ -19,6 +19,13 @@ Full-stack marketing website for "Destaca en Línea" digital marketing agency wi
 - Translated: Navbar, Hero, Services, Cases, Process, FAQ, Contact, Footer
 - *(Arabic removed per user request)*
 
+### Summer Promotion 2026 (NEW June 19, 2026) ✅
+- **Popup de Oferta**: Diseño espectacular con contador regresivo hasta fin de Junio
+- **Chatbot Iván**: Promociona la oferta de web gratis a usuarios sin web
+- **Banner en formulario**: Indica que la promoción está activa
+- **Oferta**: Web gratis a medida para negocios sin web
+- **Requisitos**: Rellenar formulario + Seguir en Instagram + Enviar captura
+
 ### Admin Dashboard (/admin)
 - JWT authentication with brute force protection
 - Leads management (form + chatbot)
@@ -26,7 +33,7 @@ Full-stack marketing website for "Destaca en Línea" digital marketing agency wi
 - **Blogs CRUD with enhanced HTML editor + live preview** ✅
 - 4 tabs: Leads Formulario, Leads Chatbot, Casos de Éxito, Blogs
 
-### Blog Editor Features (NEW June 16, 2026)
+### Blog Editor Features
 - Formatting toolbar: H2, H3, P, Bold, Italic, List, Link, Blockquote, Image, Code
 - **Live HTML Preview** toggle button
 - Full CSS styling for preview (headings, paragraphs, lists, quotes, code blocks)
@@ -35,13 +42,13 @@ Full-stack marketing website for "Destaca en Línea" digital marketing agency wi
 - Modular router structure:
   - `/routers/auth.py` - JWT authentication
   - `/routers/leads.py` - Lead management
-  - `/routers/chat.py` - AI chatbot (Emergent LLM Key integration) ✅
+  - `/routers/chat.py` - AI chatbot (Emergent LLM Key + Summer Promo) ✅
   - `/routers/cases.py` - Success cases
   - `/routers/blogs.py` - Blog management
 - Main `server.py` ~100 lines
 
 ### Other Features
-- AI Chatbot (Gemini 2.5 Flash via Emergent) with lead magnet ✅
+- AI Chatbot "Iván" (Gemini 2.5 Flash via Emergent) with lead magnet ✅
 - PDF guide email delivery
 - GDPR Cookie Banner
 - SEO optimized
@@ -81,4 +88,4 @@ Full-stack marketing website for "Destaca en Línea" digital marketing agency wi
 - [ ] Refactor AdminDashboard.js into sub-components (LeadsTab, CasesTab, BlogsTab)
 
 ---
-*Last updated: June 16, 2026*
+*Last updated: June 19, 2026*

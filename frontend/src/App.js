@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Toaster } from '@/components/ui/sonner';
 import ScrollToTop from '@/components/ScrollToTop';
 import CookieBanner, { CookieSettingsButton } from '@/components/CookieBanner';
+import SummerOfferPopup from '@/components/SummerOfferPopup';
 import HomePage from '@/pages/HomePage';
 import EmailMarketingPage from '@/pages/EmailMarketingPage';
 import ServiceDetailPage from '@/pages/ServiceDetailPage';
@@ -30,6 +31,7 @@ function App() {
         <Toaster richColors />
         <CookieBanner />
         <CookieSettingsButton />
+        <SummerOfferPopup />
       </div>
     </BrowserRouter>
   );
