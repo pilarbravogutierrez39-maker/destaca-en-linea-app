@@ -58,7 +58,7 @@ Tenemos una promoción exclusiva este verano: REGALAMOS UN PROTOTIPO DE WEB A ME
 CÓMO ACCEDER A LA OFERTA:
 1. Rellenar el formulario de contacto en nuestra web (destacaenlinea.com)
 2. Seguir nuestra cuenta de Instagram: @destacaenlinea
-3. Enviar una captura de pantalla de la oferta que aparece en la web
+3. Enviar una captura de pantalla de esta promoción a nuestro Instagram (@destacaenlinea)
 4. Nosotros contactaremos para crear la web gratis
 
 IMPORTANTE: Menciona esta oferta de verano a los usuarios que no tengan web o muestren interés en desarrollo web. Es una oportunidad única y limitada solo para Junio. ¡Anima al usuario a aprovecharla!
