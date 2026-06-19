@@ -30,15 +30,13 @@ const SummerOfferPopup = () => {
     return () => clearInterval(timer);
   }, []);
 
-  // Show popup EVERY TIME user opens the main page - NO CONDITIONS
+  // Show popup EVERY TIME user opens the main page
   useEffect(() => {
-    // Only show on homepage
     if (location.pathname !== '/') {
       setIsOpen(false);
       return;
     }
 
-    // Always show popup after 1.5 seconds on homepage
     const timer = setTimeout(() => {
       setIsOpen(true);
     }, 1500);
@@ -48,7 +46,6 @@ const SummerOfferPopup = () => {
 
   const handleAccessOffer = () => {
     setIsOpen(false);
-    // Scroll to contact form
     const contactSection = document.getElementById('contacto');
     if (contactSection) {
       contactSection.scrollIntoView({ behavior: 'smooth' });
@@ -57,13 +54,10 @@ const SummerOfferPopup = () => {
 
   const TimeBlock = ({ value, label }) => (
     <div className="flex flex-col items-center">
-      <div className="relative">
-        <div className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 bg-gradient-to-br from-violet-600 to-fuchsia-600 rounded-lg sm:rounded-xl flex items-center justify-center shadow-lg shadow-violet-500/30">
-          <span className="text-lg sm:text-xl md:text-2xl font-bold text-white">{String(value).padStart(2, '0')}</span>
-        </div>
-        <div className="absolute -inset-1 bg-gradient-to-br from-violet-600 to-fuchsia-600 rounded-lg sm:rounded-xl blur opacity-30 -z-10"></div>
+      <div className="w-11 h-11 sm:w-14 sm:h-14 lg:w-16 lg:h-16 bg-gradient-to-br from-violet-600 to-fuchsia-600 rounded-lg flex items-center justify-center shadow-lg">
+        <span className="text-base sm:text-xl lg:text-2xl font-bold text-white">{String(value).padStart(2, '0')}</span>
       </div>
-      <span className="text-[10px] sm:text-xs text-slate-400 mt-1 sm:mt-2 uppercase tracking-wider">{label}</span>
+      <span className="text-[9px] sm:text-[10px] lg:text-xs text-slate-400 mt-1 uppercase">{label}</span>
     </div>
   );
 
@@ -74,122 +68,99 @@ const SummerOfferPopup = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[10000] flex items-center justify-center p-2 sm:p-4"
+          className="fixed inset-0 z-[10000] flex items-center justify-center p-3 sm:p-4"
           onClick={() => setIsOpen(false)}
         >
           {/* Backdrop */}
           <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" />
           
-          {/* Popup - Responsive container */}
+          {/* Popup Container */}
           <motion.div
-            initial={{ scale: 0.8, opacity: 0, y: 20 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.8, opacity: 0, y: 20 }}
+            initial={{ scale: 0.9, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.9, opacity: 0 }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-[95vw] sm:max-w-lg md:max-w-xl lg:max-w-2xl max-h-[90vh] overflow-y-auto"
+            className="relative w-full max-w-[340px] sm:max-w-md md:max-w-lg lg:max-w-2xl xl:max-w-3xl"
           >
-            {/* Glow effects - hidden on small screens for performance */}
-            <div className="hidden sm:block absolute -inset-4 bg-gradient-to-r from-violet-600 via-fuchsia-500 to-cyan-400 rounded-3xl blur-2xl opacity-30 animate-pulse" />
-            <div className="hidden sm:block absolute -inset-2 bg-gradient-to-r from-violet-600 to-fuchsia-600 rounded-2xl blur opacity-40" />
+            {/* Glow effect - desktop only */}
+            <div className="hidden lg:block absolute -inset-3 bg-gradient-to-r from-violet-600 via-fuchsia-500 to-cyan-400 rounded-2xl blur-xl opacity-30" />
             
-            {/* Main content */}
+            {/* Main Card */}
             <div className="relative bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-xl sm:rounded-2xl border border-violet-500/30 overflow-hidden">
-              {/* Decorative elements - smaller on mobile */}
-              <div className="absolute top-0 left-0 w-20 sm:w-40 h-20 sm:h-40 bg-violet-500/20 rounded-full blur-2xl sm:blur-3xl" />
-              <div className="absolute bottom-0 right-0 w-20 sm:w-40 h-20 sm:h-40 bg-fuchsia-500/20 rounded-full blur-2xl sm:blur-3xl" />
               
               {/* Close button */}
               <button
                 onClick={() => setIsOpen(false)}
-                className="absolute top-2 right-2 sm:top-4 sm:right-4 z-10 w-7 h-7 sm:w-8 sm:h-8 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-colors"
+                className="absolute top-2 right-2 sm:top-3 sm:right-3 z-10 w-7 h-7 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-colors"
                 data-testid="close-popup-btn"
               >
-                <X size={16} className="text-white" />
+                <X size={14} className="text-white" />
               </button>
 
-              {/* Header badge */}
-              <div className="relative pt-4 sm:pt-6 pb-1 sm:pb-2 text-center px-2">
-                <motion.div
-                  animate={{ rotate: [0, 3, -3, 0] }}
-                  transition={{ duration: 2, repeat: Infinity }}
-                  className="inline-flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-gradient-to-r from-amber-500 to-orange-500 rounded-full text-xs sm:text-sm font-bold text-white shadow-lg shadow-amber-500/30"
-                >
-                  <Sparkles size={12} className="sm:w-4 sm:h-4" />
-                  <span className="whitespace-nowrap">OFERTA EXCLUSIVA DE VERANO</span>
-                  <Sparkles size={12} className="sm:w-4 sm:h-4" />
-                </motion.div>
-              </div>
-
               {/* Content */}
-              <div className="relative px-4 sm:px-6 md:px-10 py-4 sm:py-6 text-center">
-                {/* Main title */}
-                <h2 className="text-xl sm:text-2xl md:text-4xl font-bold text-white mb-1 sm:mb-2">
+              <div className="px-4 sm:px-6 lg:px-10 py-4 sm:py-5 lg:py-6 text-center">
+                
+                {/* Badge */}
+                <motion.div
+                  animate={{ scale: [1, 1.02, 1] }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-amber-500 to-orange-500 rounded-full text-[10px] sm:text-xs font-bold text-white mb-3 sm:mb-4"
+                >
+                  <Sparkles size={10} className="sm:w-3 sm:h-3" />
+                  OFERTA EXCLUSIVA DE VERANO
+                  <Sparkles size={10} className="sm:w-3 sm:h-3" />
+                </motion.div>
+
+                {/* Title */}
+                <h2 className="text-xl sm:text-2xl lg:text-4xl font-bold mb-0.5 sm:mb-1">
                   <span className="bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-400 bg-clip-text text-transparent">
                     WEB GRATIS
                   </span>
                 </h2>
-                <h3 className="text-base sm:text-lg md:text-xl text-slate-300 mb-3 sm:mb-4">
-                  para tu negocio
-                </h3>
+                <p className="text-sm sm:text-base lg:text-lg text-slate-300 mb-2 sm:mb-3">para tu negocio</p>
 
-                {/* Gift icon animated - smaller on mobile */}
+                {/* Gift Icon */}
                 <motion.div
-                  animate={{ y: [0, -6, 0] }}
-                  transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                  className="flex justify-center mb-3 sm:mb-4"
+                  animate={{ y: [0, -4, 0] }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                  className="flex justify-center mb-2 sm:mb-3"
                 >
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-gradient-to-br from-violet-500 to-fuchsia-500 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-2xl shadow-violet-500/40">
-                    <Gift size={28} className="text-white sm:w-8 sm:h-8 md:w-10 md:h-10" />
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 bg-gradient-to-br from-violet-500 to-fuchsia-500 rounded-xl flex items-center justify-center shadow-xl">
+                    <Gift size={24} className="text-white sm:w-7 sm:h-7 lg:w-8 lg:h-8" />
                   </div>
                 </motion.div>
 
-                {/* Description - shorter on mobile */}
-                <p className="text-slate-300 mb-4 sm:mb-6 text-xs sm:text-sm md:text-base leading-relaxed max-w-lg mx-auto px-2">
-                  Desarrollamos un <span className="text-violet-400 font-semibold">prototipo de web a medida</span> con 
-                  tecnología moderna para posicionamiento en Google y mayor conversión.
+                {/* Description - Hidden on very small screens */}
+                <p className="hidden sm:block text-slate-300 text-xs sm:text-sm lg:text-base mb-3 lg:mb-4 max-w-md mx-auto">
+                  Prototipo de web a medida con tecnología moderna para posicionamiento en Google.
                 </p>
 
-                {/* Steps - Stack on mobile, row on larger screens */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 mb-4 sm:mb-6">
-                  <div className="flex items-center gap-2 sm:gap-3 bg-white/5 rounded-lg sm:rounded-xl p-2 sm:p-3 border border-white/10">
-                    <div className="w-8 h-8 sm:w-10 sm:h-10 bg-violet-500/20 rounded-lg flex items-center justify-center flex-shrink-0">
-                      <FileText size={16} className="text-violet-400 sm:w-5 sm:h-5" />
-                    </div>
-                    <div className="text-left flex-1">
-                      <p className="text-[10px] sm:text-xs text-slate-400">Paso 1</p>
-                      <p className="text-xs sm:text-sm text-white font-medium">Rellena el formulario</p>
-                    </div>
+                {/* Steps - Horizontal on all screens */}
+                <div className="flex justify-center gap-2 sm:gap-3 lg:gap-4 mb-3 sm:mb-4">
+                  <div className="flex flex-col items-center gap-1 px-2 py-1.5 sm:px-3 sm:py-2 bg-white/5 rounded-lg border border-white/10 flex-1 max-w-[100px] sm:max-w-[120px] lg:max-w-[150px]">
+                    <FileText size={16} className="text-violet-400 sm:w-5 sm:h-5" />
+                    <span className="text-[9px] sm:text-[10px] lg:text-xs text-white font-medium text-center leading-tight">Rellena formulario</span>
                   </div>
-                  <div className="flex items-center gap-2 sm:gap-3 bg-white/5 rounded-lg sm:rounded-xl p-2 sm:p-3 border border-white/10">
-                    <div className="w-8 h-8 sm:w-10 sm:h-10 bg-fuchsia-500/20 rounded-lg flex items-center justify-center flex-shrink-0">
-                      <Instagram size={16} className="text-fuchsia-400 sm:w-5 sm:h-5" />
-                    </div>
-                    <div className="text-left flex-1">
-                      <p className="text-[10px] sm:text-xs text-slate-400">Paso 2</p>
-                      <p className="text-xs sm:text-sm text-white font-medium">Síguenos en Instagram</p>
-                    </div>
+                  <div className="flex flex-col items-center gap-1 px-2 py-1.5 sm:px-3 sm:py-2 bg-white/5 rounded-lg border border-white/10 flex-1 max-w-[100px] sm:max-w-[120px] lg:max-w-[150px]">
+                    <Instagram size={16} className="text-fuchsia-400 sm:w-5 sm:h-5" />
+                    <span className="text-[9px] sm:text-[10px] lg:text-xs text-white font-medium text-center leading-tight">Síguenos en Instagram</span>
                   </div>
-                  <div className="flex items-center gap-2 sm:gap-3 bg-white/5 rounded-lg sm:rounded-xl p-2 sm:p-3 border border-white/10">
-                    <div className="w-8 h-8 sm:w-10 sm:h-10 bg-cyan-500/20 rounded-lg flex items-center justify-center flex-shrink-0">
-                      <Camera size={16} className="text-cyan-400 sm:w-5 sm:h-5" />
-                    </div>
-                    <div className="text-left flex-1">
-                      <p className="text-[10px] sm:text-xs text-slate-400">Paso 3</p>
-                      <p className="text-xs sm:text-sm text-white font-medium">Envía captura a nuestro Instagram</p>
-                    </div>
+                  <div className="flex flex-col items-center gap-1 px-2 py-1.5 sm:px-3 sm:py-2 bg-white/5 rounded-lg border border-white/10 flex-1 max-w-[100px] sm:max-w-[120px] lg:max-w-[150px]">
+                    <Camera size={16} className="text-cyan-400 sm:w-5 sm:h-5" />
+                    <span className="text-[9px] sm:text-[10px] lg:text-xs text-white font-medium text-center leading-tight">Envía captura a IG</span>
                   </div>
                 </div>
 
                 {/* Countdown */}
-                <div className="mb-4 sm:mb-6">
-                  <div className="flex items-center justify-center gap-1 sm:gap-2 mb-2 sm:mb-3">
-                    <Clock size={14} className="text-amber-400 sm:w-4 sm:h-4" />
-                    <span className="text-amber-400 font-semibold text-[10px] sm:text-xs md:text-sm uppercase tracking-wider">
-                      Oferta válida solo hasta fin de Junio
+                <div className="mb-3 sm:mb-4">
+                  <div className="flex items-center justify-center gap-1 mb-2">
+                    <Clock size={12} className="text-amber-400 sm:w-3.5 sm:h-3.5" />
+                    <span className="text-amber-400 font-semibold text-[9px] sm:text-[10px] lg:text-xs uppercase">
+                      Válida hasta fin de Junio
                     </span>
                   </div>
-                  <div className="flex justify-center gap-2 sm:gap-3 md:gap-4">
+                  <div className="flex justify-center gap-2 sm:gap-3">
                     <TimeBlock value={timeLeft.days} label="Días" />
                     <TimeBlock value={timeLeft.hours} label="Horas" />
                     <TimeBlock value={timeLeft.minutes} label="Min" />
@@ -200,22 +171,21 @@ const SummerOfferPopup = () => {
                 {/* CTA Button */}
                 <motion.button
                   onClick={handleAccessOffer}
-                  whileHover={{ scale: 1.03 }}
+                  whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  className="relative group w-full px-4 sm:px-10 py-3 sm:py-4 bg-gradient-to-r from-violet-600 via-fuchsia-600 to-violet-600 bg-[length:200%_100%] animate-gradient-x rounded-lg sm:rounded-xl font-bold text-white text-sm sm:text-base md:text-lg shadow-xl shadow-violet-500/30 hover:shadow-2xl hover:shadow-violet-500/40 transition-all"
+                  className="w-full py-2.5 sm:py-3 lg:py-4 bg-gradient-to-r from-violet-600 via-fuchsia-600 to-violet-600 bg-[length:200%_100%] animate-gradient-x rounded-lg sm:rounded-xl font-bold text-white text-sm sm:text-base lg:text-lg shadow-xl shadow-violet-500/30 transition-all"
                   data-testid="cta-web-gratis-btn"
                 >
-                  <span className="flex items-center justify-center gap-1 sm:gap-2">
-                    <Zap size={16} className="sm:w-5 sm:h-5" />
+                  <span className="flex items-center justify-center gap-1.5">
+                    <Zap size={14} className="sm:w-4 sm:h-4 lg:w-5 lg:h-5" />
                     ¡QUIERO MI WEB GRATIS!
-                    <Zap size={16} className="sm:w-5 sm:h-5" />
+                    <Zap size={14} className="sm:w-4 sm:h-4 lg:w-5 lg:h-5" />
                   </span>
-                  <div className="absolute inset-0 bg-white/20 rounded-lg sm:rounded-xl opacity-0 group-hover:opacity-100 transition-opacity" />
                 </motion.button>
 
                 {/* Fine print */}
-                <p className="mt-2 sm:mt-4 text-[10px] sm:text-xs text-slate-500">
-                  *Promoción limitada. Sin compromiso. Te contactaremos en 24-48h.
+                <p className="mt-2 text-[8px] sm:text-[9px] lg:text-xs text-slate-500">
+                  *Promoción limitada. Te contactaremos en 24-48h.
                 </p>
               </div>
             </div>
