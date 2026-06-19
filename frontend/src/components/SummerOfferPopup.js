@@ -30,31 +30,20 @@ const SummerOfferPopup = () => {
     return () => clearInterval(timer);
   }, []);
 
-  // Show popup EVERY TIME user opens the main page
+  // Show popup EVERY TIME user opens the main page - NO CONDITIONS
   useEffect(() => {
     // Only show on homepage
-    if (location.pathname !== '/') return;
-
-    const cookieConsent = localStorage.getItem('cookieConsent');
-    
-    if (cookieConsent) {
-      // If cookies already accepted, show popup after 1.5 seconds
-      const timer = setTimeout(() => {
-        setIsOpen(true);
-      }, 1500);
-      return () => clearTimeout(timer);
-    } else {
-      // Wait for cookie consent, then show popup
-      const checkConsent = setInterval(() => {
-        if (localStorage.getItem('cookieConsent')) {
-          clearInterval(checkConsent);
-          setTimeout(() => {
-            setIsOpen(true);
-          }, 1000);
-        }
-      }, 500);
-      return () => clearInterval(checkConsent);
+    if (location.pathname !== '/') {
+      setIsOpen(false);
+      return;
     }
+
+    // Always show popup after 1.5 seconds on homepage
+    const timer = setTimeout(() => {
+      setIsOpen(true);
+    }, 1500);
+    
+    return () => clearTimeout(timer);
   }, [location.pathname]);
 
   const handleAccessOffer = () => {
