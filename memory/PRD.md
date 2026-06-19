@@ -76,11 +76,19 @@ Full-stack marketing website for "Destaca en Línea" digital marketing agency wi
 - GET/POST/PUT/DELETE /api/admin/success-cases
 - GET/POST/PUT/DELETE /api/admin/blogs
 
+## Recent Bug Fixes (June 19, 2026)
+
+### Dynamic Blog Fetching ✅
+- Fixed `BlogsPage.js` and `BlogDetailPage.js` to fetch blogs from `/api/blogs` instead of static data
+- Fixed language code parsing in backend: now handles `es-ES`, `en-US@posix` formats correctly
+- Normalized language code extraction: `lang.split('-')[0].split('@')[0].lower()`
+- 6 blogs now display correctly with translation support for blogs that have translations
+
 ## Backlog
 
 ### P1 - Translation Content
 - [ ] Add translation editing UI for blogs and cases in admin
-- [ ] Translate dynamic content (currently interface only)
+- [ ] Add translations to the 4 newer blogs (currently only 2 have EN/FR translations)
 
 ### P2 - Enhancements
 - [ ] Image upload to cloud storage

@@ -17,19 +17,27 @@ admin_router = APIRouter(prefix="/api/admin", tags=["admin-blogs"])
 @router.get("/blogs", response_model=List[Blog])
 async def get_blogs(lang: str = "es", published_only: bool = True):
     """Get all blogs (public endpoint)"""
+    # Normalize language code: "en-US@posix" -> "en", "es-ES" -> "es"
+    normalized_lang = lang.split('-')[0].split('@')[0].lower() if lang else "es"
+    
     query = {"published": True} if published_only else {}
     blogs = await db.blogs.find(query, {"_id": 0}).sort("created_at", -1).to_list(100)
     result = []
     for blog in blogs:
+        if not blog:
+            continue
+            
         if isinstance(blog.get('created_at'), str):
             blog['created_at'] = datetime.fromisoformat(blog['created_at'])
         if isinstance(blog.get('updated_at'), str):
             blog['updated_at'] = datetime.fromisoformat(blog['updated_at'])
         
         # Apply translation if available and requested
-        if lang != "es" and blog.get("translations", {}).get(lang):
-            translation = blog["translations"][lang]
-            blog = {**blog, **translation}
+        translations = blog.get("translations") or {}
+        if normalized_lang != "es" and translations.get(normalized_lang):
+            translation = translations[normalized_lang]
+            if translation:
+                blog = {**blog, **translation}
         
         result.append(blog)
     return result
@@ -38,6 +46,9 @@ async def get_blogs(lang: str = "es", published_only: bool = True):
 @router.get("/blogs/{slug}")
 async def get_blog_by_slug(slug: str, lang: str = "es"):
     """Get a single blog by slug"""
+    # Normalize language code: "en-US@posix" -> "en", "es-ES" -> "es"
+    normalized_lang = lang.split('-')[0].split('@')[0].lower() if lang else "es"
+    
     blog = await db.blogs.find_one({"slug": slug, "published": True}, {"_id": 0})
     if not blog:
         raise HTTPException(status_code=404, detail="Blog no encontrado")
@@ -48,9 +59,11 @@ async def get_blog_by_slug(slug: str, lang: str = "es"):
         blog['updated_at'] = datetime.fromisoformat(blog['updated_at'])
     
     # Apply translation
-    if lang != "es" and blog.get("translations", {}).get(lang):
-        translation = blog["translations"][lang]
-        blog = {**blog, **translation}
+    translations = blog.get("translations") or {}
+    if normalized_lang != "es" and translations.get(normalized_lang):
+        translation = translations[normalized_lang]
+        if translation:
+            blog = {**blog, **translation}
     
     return blog
 
