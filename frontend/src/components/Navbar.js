@@ -159,6 +159,9 @@ const Navbar = () => {
             >
               Blog
             </Link>
+            <div className="px-4 py-3">
+              <LanguageSelector />
+            </div>
             <button
               onClick={() => scrollToSection('contacto')}
               className="block w-full px-4 py-3 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white font-medium text-center"

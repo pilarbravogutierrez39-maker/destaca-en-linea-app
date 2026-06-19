@@ -18,7 +18,6 @@ const ContactForm = () => {
     empresa: '',
     email: '',
     interes_principal: '',
-    presupuesto_mensual: '',
     mensaje: '',
     acepto_tratamiento: false,
   });
@@ -60,7 +59,6 @@ const ContactForm = () => {
         empresa: '',
         email: '',
         interes_principal: '',
-        presupuesto_mensual: '',
         mensaje: '',
         acepto_tratamiento: false,
       });
@@ -278,26 +276,6 @@ const ContactForm = () => {
                     <option value="automatizacion">Automatización</option>
                     <option value="escalamiento">Escalamiento y Captación</option>
                     <option value="otros">Otros</option>
-                  </select>
-                </div>
-                <div>
-                  <label htmlFor="presupuesto_mensual" className="block text-sm font-medium text-slate-300 mb-2">
-                    Presupuesto Mensual *
-                  </label>
-                  <select
-                    id="presupuesto_mensual"
-                    name="presupuesto_mensual"
-                    value={formData.presupuesto_mensual}
-                    onChange={handleChange}
-                    required
-                    className="w-full h-12 rounded-lg bg-slate-950/50 border border-white/10 focus:border-violet-500 focus:ring-1 focus:ring-violet-500 transition-all text-white px-4"
-                    data-testid="form-presupuesto"
-                  >
-                    <option value="">Seleccionar</option>
-                    <option value="500-1000">500€ - 1,000€</option>
-                    <option value="1000-2500">1,000€ - 2,500€</option>
-                    <option value="2500-5000">2,500€ - 5,000€</option>
-                    <option value="5000+">5,000€+</option>
                   </select>
                 </div>
               </div>
