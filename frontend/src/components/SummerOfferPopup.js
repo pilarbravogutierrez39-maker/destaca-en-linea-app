@@ -10,12 +10,17 @@ const SummerOfferPopup = () => {
   const location = useLocation();
   const { t } = useTranslation();
 
-  // Calculate time until end of June 2026
+  // Calculate time until end of current month (dynamic - rolls over each month)
   useEffect(() => {
     const calculateTimeLeft = () => {
-      const endOfJune = new Date('2026-06-30T23:59:59');
       const now = new Date();
-      const difference = endOfJune - now;
+      
+      // Get the last day of the current month at 23:59:59
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const lastDayOfMonth = new Date(year, month + 1, 0, 23, 59, 59);
+      
+      const difference = lastDayOfMonth - now;
 
       if (difference > 0) {
         setTimeLeft({
@@ -24,6 +29,9 @@ const SummerOfferPopup = () => {
           minutes: Math.floor((difference / 1000 / 60) % 60),
           seconds: Math.floor((difference / 1000) % 60)
         });
+      } else {
+        // If we've passed the end of the month, reset to next month
+        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
       }
     };
 
