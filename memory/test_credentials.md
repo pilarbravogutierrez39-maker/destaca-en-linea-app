@@ -1,21 +1,16 @@
 # Test Credentials - Destaca en Línea
 
-## Admin Dashboard
-- **URL**: /admin
-- **Email**: admin@destacaenlinea.com
-- **Password**: Destaca131131*%
+## Admin Dashboard (/admin)
+- URL: /admin
+- Email: admin@destacaenlinea.com
+- Password: Destaca131131*%
+- Role: admin
+
+## Auth Endpoints
+- POST /api/admin/login -> {token, role, name}
+- GET /api/admin/me (Bearer token)
 
 ## Notes
-- Admin authentication uses JSON token-based system (not HTTP Basic Auth)
-- Token is stored in localStorage as 'adminToken'
-- Token is sent via Authorization: Bearer header
-
-## SMTP Email (Hostinger)
-- Host: smtp.hostinger.com
-- Port: 465 (SSL)
-- User: info@destacaenlinea.com
-- Password: Destaca131131*%
-
-## Gemini API
-- Key: AIzaSyBOg1skVj09x1A8wB0b0z_j-U615z1YAtI
-- Note: May have quota limits (429 error if exceeded)
+- Users stored in MongoDB `users` collection with bcrypt hashes
+- Roles: admin (full access) / editor (content, no user management)
+- Editor users can be created from the dashboard (Usuarios y Roles module, admin only)

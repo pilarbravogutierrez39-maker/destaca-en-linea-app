@@ -1,5 +1,5 @@
 import '@/App.css';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { Toaster } from '@/components/ui/sonner';
 import ScrollToTop from '@/components/ScrollToTop';
 import PageTracker from '@/components/PageTracker';
@@ -13,6 +13,18 @@ import TerminosCondicionesPage from '@/pages/TerminosCondicionesPage';
 import BlogsPage from '@/pages/BlogsPage';
 import BlogDetailPage from '@/pages/BlogDetailPage';
 import AdminDashboard from '@/pages/AdminDashboard';
+
+const PublicOverlays = () => {
+  const location = useLocation();
+  if (location.pathname.startsWith('/admin')) return null;
+  return (
+    <>
+      <CookieBanner />
+      <CookieSettingsButton />
+      <PromoPopup />
+    </>
+  );
+};
 
 function App() {
   return (
@@ -31,9 +43,7 @@ function App() {
           <Route path="/admin" element={<AdminDashboard />} />
         </Routes>
         <Toaster richColors />
-        <CookieBanner />
-        <CookieSettingsButton />
-        <PromoPopup />
+        <PublicOverlays />
       </div>
     </BrowserRouter>
   );
