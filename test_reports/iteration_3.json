@@ -1,0 +1,59 @@
+{
+  "summary": "Full test of the Admin Dashboard redesign (Panel Principal + 7 modules) - backend and frontend. Created /app/backend/tests/test_dashboard_redesign.py with 41 pytest tests covering auth (login+/me+role), promotions CRUD (+ public /active window), analytics (track+overview+integrations), media (upload+list+static access+delete+ext validation), services (public seeded 6 + admin CRUD) + testimonials, users management (admin+editor roles, require_admin 403 for editor, cannot delete main admin), leads status PATCH (valid transitions + invalid state 400 + missing lead 404), blogs meta_title/meta_description/tags persistence. Result: 41/41 passed. UI: verified admin login, role badge 'Administrador', all 7 sidebar navs, 4 stat cards, GA4 save toast, promotions CRUD via UI, blog creation with meta_title, portfolio subtabs (services/cases/testimonials), testimonial create, leads filters (all 5), users create/delete, logout. Public home: 6 service cards render dynamically, active promotion popup with correct title and close button works, when no active promo the popup does NOT appear, and the old 'Promoción de Verano' banner is fully removed from the contact form and popup. All test data cleaned up (promos, blogs, testimonials, users, GA4 setting restored).",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Admin Dashboard - Blog modal", "issues": ["React hydration console warnings: '<span> cannot be a child of <select>/<option>'. This is caused by the visual-editing instrumentation wrapper (x-ve-dynamic spans) around <option> tags in BlogsModule category select. Functional impact: none, but pollutes the console. Consider guarding those Field/Select wrappers or removing the instrumentation for <option> children."]},
+      {"screen": "Global", "issues": ["CookieBanner still overlays the bottom of every page including /admin (pre-existing from iteration_2 report); can obscure buttons on smaller viewports."]}
+    ]
+  },
+  "passed_tests": [
+    "BACKEND 41/41: auth (login+role+name, /me, unauth 401), promotions (CRUD, toggle, public active with window, delete), analytics (track, overview with totals+timeseries[7]+top_pages+recent_leads+integrations, save+persist GA4), media (upload PNG multipart, list, static file served at /api/uploads/{name}, delete removes file, bad extension 400), services (public returns >=6 seeded, admin CRUD, testimonial create+public visibility+delete), users (list, create editor lowercased email, short-password 400, editor login returns role=editor, editor gets 403 on /admin/users, cannot delete main admin 400, delete editor), leads (create via public /api/leads, PATCH status en_proceso/contactado/cerrado/nuevo, invalid state 400, missing lead 404), blogs (POST persists meta_title/meta_description/tags, GET returns them, DELETE ok)",
+    "FRONTEND admin login + role badge 'Administrador' + all 7 sidebar navs present",
+    "FRONTEND Overview: 4 stat cards visible (stat-visitors/pageviews/leads/conversion), GA4 save shows 'Integraciones guardadas' toast, timeseries+leads charts render, top pages + recent leads cards render",
+    "FRONTEND Promotions: add-promo-button opens modal, create with title/discount/coupon/end date works, promo appears in list with 'Activa' state",
+    "FRONTEND Blogs: add-blog-button opens modal, meta_title input persists to backend, blog appears in list",
+    "FRONTEND Portfolio subtabs (services/cases/testimonials) all rendered; testimonial create flow works",
+    "FRONTEND Leads: all 5 status filters render (todos/nuevo/en_proceso/contactado/cerrado)",
+    "FRONTEND Users: create editor via modal (name/email/password/role) shows toast 'Usuario creado' and user appears in list",
+    "FRONTEND Logout returns to admin-login-page",
+    "FRONTEND Public /: promo-popup appears with correct title from active promo; promo-close-btn hides it; after deactivating and clearing session, popup NO LONGER appears",
+    "FRONTEND Public /: 6 service cards render dynamically from /api/services (Local SEO, Google Ads, Web Development, E-commerce, Analytics, Social Media)",
+    "FRONTEND Public /: old 'Promoción de Verano' banner/text completely removed from contact form and page"
+  ],
+  "test_report_links": [
+    "/app/backend/tests/test_dashboard_redesign.py",
+    "/app/test_reports/pytest/pytest_redesign.xml"
+  ],
+  "action_items": [
+    "(Optional) Suppress React hydration warnings in BlogsModule <select><option> caused by visual-edit instrumentation spans.",
+    "(Optional) Hide CookieBanner on /admin route to avoid overlay on admin controls."
+  ],
+  "critical_code_review_comments": [
+    "auth.py: JWT_SECRET falls back to `secrets.token_urlsafe(32)` when env var missing - regenerates on each backend restart, invalidating all issued tokens. Fail-fast (raise on missing JWT_SECRET) is safer in prod, or persist a secret at first boot.",
+    "auth.py: brute-force `login_attempts` dict is in-process memory only - not shared across workers and lost on restart.",
+    "promotions.py: `active_promotion` returns the newest promo but does not enforce a single-active invariant; two active promos in window means one is silently hidden.",
+    "media.py: no MIME sniffing/validation - relies only on extension. A malicious file renamed to .png would still be accepted (10MB limit only). Consider checking magic bytes.",
+    "media.py: stored files are served via `/api/uploads/{filename}` (mounted static). No auth on served files - anything uploaded is publicly reachable (probably intended for media library).",
+    "users_mgmt.py: no admin protection on PUT /users/{id}/role - an admin could downgrade another admin, but there is no check against demoting the LAST admin (locking everyone out).",
+    "leads.py: create_lead sends synchronous SMTP email inside the request path - a slow/blocked SMTP server delays the response and eventually returns 500. Consider background task / queue.",
+    "analytics.py: /api/track has no rate limiting or IP protection - trivial to inflate pageview counts.",
+    "config/routers auth.py: `verify_admin_token` used as regular function, not FastAPI Depends - loses OpenAPI security metadata; consider migrating to `Depends(security)`."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_dashboard_redesign.py (created)",
+    "/app/test_reports/iteration_3.json (created)"
+  ],
+  "success_rate": {"backend": "100% (41/41)", "frontend": "100% on tested flows"},
+  "test_credentials": "admin@destacaenlinea.com / Destaca131131*% (from /app/memory/test_credentials.md)",
+  "seed_data_creation": "All temporary data (TEST_ prefixed promos, blogs, testimonials, users, and the test PNG media file) is created and deleted within the tests. Test lead created via public /api/leads is deleted at end of TestLeads. UI test also API-cleans TEST_UI_* records and resets GA4 integration to empty. No leftover test data.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend uses JWT (24h) with bcrypt-hashed users in db.users. Admin login returns {success, token, message, role, name}. Emails are lowercased server-side, so tests must use lowercase or expect lowercased responses. Popup uses sessionStorage 'promo_seen_{id}'; new sessionStorage.clear() forces reappearance. Static uploads are served at /api/uploads/{filename}. Frontend admin route: /admin. Sidebar testids: nav-overview, nav-promotions, nav-blogs, nav-portfolio, nav-media, nav-leads, nav-users. All required data-testid attributes are present in the codebase.",
+  "rca_of_the_issue": "N/A - no failures. Initial test failure was a test-side expectation mismatch (uppercase email vs backend lowercasing) that was fixed by using lowercase in test data."
+}

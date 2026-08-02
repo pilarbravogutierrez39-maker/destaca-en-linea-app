@@ -2,8 +2,9 @@ import '@/App.css';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Toaster } from '@/components/ui/sonner';
 import ScrollToTop from '@/components/ScrollToTop';
+import PageTracker from '@/components/PageTracker';
 import CookieBanner, { CookieSettingsButton } from '@/components/CookieBanner';
-import SummerOfferPopup from '@/components/SummerOfferPopup';
+import PromoPopup from '@/components/PromoPopup';
 import HomePage from '@/pages/HomePage';
 import EmailMarketingPage from '@/pages/EmailMarketingPage';
 import ServiceDetailPage from '@/pages/ServiceDetailPage';
@@ -17,6 +18,7 @@ function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <PageTracker />
       <div className="App min-h-screen bg-background text-foreground">
         <Routes>
           <Route path="/" element={<HomePage />} />
@@ -31,7 +33,7 @@ function App() {
         <Toaster richColors />
         <CookieBanner />
         <CookieSettingsButton />
-        <SummerOfferPopup />
+        <PromoPopup />
       </div>
     </BrowserRouter>
   );

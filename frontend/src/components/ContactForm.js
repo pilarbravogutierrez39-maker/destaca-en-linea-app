@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import axios from 'axios';
 import { toast } from 'sonner';
-import { Send, Mail, Phone, Gift, Sparkles } from 'lucide-react';
+import { Send, Mail, Phone } from 'lucide-react';
 import PhoneInput from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
 import { useTranslation } from 'react-i18next';
@@ -163,28 +163,7 @@ const ContactForm = () => {
             viewport={{ once: true, margin: '-100px' }}
             transition={{ duration: 0.6 }}
           >
-            {/* Summer Promotion Banner */}
-            <motion.div 
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mb-6 p-4 rounded-2xl bg-gradient-to-r from-violet-600/20 via-fuchsia-600/20 to-violet-600/20 border border-violet-500/30 backdrop-blur-sm"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-gradient-to-br from-amber-500 to-orange-500 rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg shadow-amber-500/30">
-                  <Gift size={24} className="text-white" />
-                </div>
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-1">
-                    <Sparkles size={14} className="text-amber-400" />
-                    <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">{t('summerOffer.bannerBadge')}</span>
-                  </div>
-                  <p className="text-sm text-white font-medium">
-                    {t('summerOffer.banner')}
-                  </p>
-                </div>
-              </div>
-            </motion.div>
-
+            {/* Formulario */}
             <form onSubmit={handleSubmit} className="p-8 rounded-2xl bg-slate-900/50 border border-white/5 backdrop-blur-sm" data-testid="contact-form">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                 <div>

@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 import logging
 
 from config import db, NOTIFICATION_EMAIL
-from models import Lead, LeadFormInput, ChatLead
+from models import Lead, LeadFormInput, ChatLead, LeadStatusUpdate
 from routers.auth import verify_admin_token
 from email_service import (
     email_service,
@@ -159,6 +159,33 @@ async def admin_get_chatbot_leads(authorization: str = Header(None)):
         if isinstance(lead.get('created_at'), str):
             lead['created_at'] = datetime.fromisoformat(lead['created_at'])
     return leads
+
+
+VALID_LEAD_STATUSES = {"nuevo", "en_proceso", "contactado", "cerrado"}
+
+
+@admin_router.patch("/leads/{lead_id}/status")
+async def admin_update_lead_status(lead_id: str, input: LeadStatusUpdate, authorization: str = Header(None)):
+    """Update lead status (admin only)"""
+    verify_admin_token(authorization)
+    if input.status not in VALID_LEAD_STATUSES:
+        raise HTTPException(status_code=400, detail="Estado inválido")
+    result = await db.leads.update_one({"id": lead_id}, {"$set": {"status": input.status}})
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Lead no encontrado")
+    return {"success": True, "status": input.status}
+
+
+@admin_router.patch("/chatbot-leads/{lead_id}/status")
+async def admin_update_chat_lead_status(lead_id: str, input: LeadStatusUpdate, authorization: str = Header(None)):
+    """Update chatbot lead status (admin only)"""
+    verify_admin_token(authorization)
+    if input.status not in VALID_LEAD_STATUSES:
+        raise HTTPException(status_code=400, detail="Estado inválido")
+    result = await db.chat_leads.update_one({"id": lead_id}, {"$set": {"status": input.status}})
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Lead no encontrado")
+    return {"success": True, "status": input.status}
 
 
 @admin_router.delete("/leads/{lead_id}")

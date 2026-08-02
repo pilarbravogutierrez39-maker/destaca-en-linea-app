@@ -11,11 +11,16 @@ from config import db, UPLOADS_DIR, client
 from models import StatusCheck, StatusCheckCreate
 
 # Import routers
-from routers.auth import router as auth_router
+from routers.auth import router as auth_router, seed_admin_user
 from routers.leads import router as leads_router, admin_router as leads_admin_router
 from routers.chat import router as chat_router
 from routers.cases import router as cases_router, admin_router as cases_admin_router, seed_success_cases
 from routers.blogs import router as blogs_router, admin_router as blogs_admin_router, seed_blogs
+from routers.promotions import router as promotions_router, admin_router as promotions_admin_router
+from routers.analytics import router as analytics_router, admin_router as analytics_admin_router
+from routers.media import admin_router as media_admin_router
+from routers.users_mgmt import admin_router as users_admin_router
+from routers.services_mgmt import router as services_router, admin_router as services_admin_router, seed_services
 
 # Logging configuration
 logging.basicConfig(
@@ -75,6 +80,14 @@ app.include_router(cases_router)
 app.include_router(cases_admin_router)
 app.include_router(blogs_router)
 app.include_router(blogs_admin_router)
+app.include_router(promotions_router)
+app.include_router(promotions_admin_router)
+app.include_router(analytics_router)
+app.include_router(analytics_admin_router)
+app.include_router(media_admin_router)
+app.include_router(users_admin_router)
+app.include_router(services_router)
+app.include_router(services_admin_router)
 
 # Mount static files for uploaded images
 app.mount("/api/uploads", StaticFiles(directory=str(UPLOADS_DIR)), name="uploads")
@@ -86,6 +99,8 @@ async def startup_event():
     logger.info("Starting up Destaca en Línea API v2.0.0")
     await seed_success_cases()
     await seed_blogs()
+    await seed_admin_user()
+    await seed_services()
     logger.info("Database seeding complete")
 
 

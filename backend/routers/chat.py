@@ -50,19 +50,6 @@ INFORMACIÓN DE CONTACTO:
 - WhatsApp disponible
 - Instagram: @destacaenlinea
 
-🔥 OFERTA ESPECIAL DE VERANO (JUNIO 2026) - ¡MUY IMPORTANTE!:
-Tenemos una promoción exclusiva este verano: REGALAMOS UN PROTOTIPO DE WEB A MEDIDA para negocios que aún no tienen página web.
-- La web se desarrollará con la tecnología más moderna para un rápido posicionamiento en Google y mayor conversión de clientes.
-- Es TOTALMENTE GRATIS, sin compromiso.
-
-CÓMO ACCEDER A LA OFERTA:
-1. Rellenar el formulario de contacto en nuestra web (destacaenlinea.com)
-2. Seguir nuestra cuenta de Instagram: @destacaenlinea
-3. Enviar una captura de pantalla de esta promoción a nuestro Instagram (@destacaenlinea)
-4. Nosotros contactaremos para crear la web gratis
-
-IMPORTANTE: Menciona esta oferta de verano a los usuarios que no tengan web o muestren interés en desarrollo web. Es una oportunidad única y limitada solo para Junio. ¡Anima al usuario a aprovecharla!
-
 LEAD MAGNET - GUÍA GRATUITA:
 Tienes disponible una guía gratuita llamada "Guía Maestra de Marketing 2026".
 - Cuando el usuario muestre interés genuino en mejorar su marketing o después de 2-3 intercambios de mensajes, ofrece la guía.
@@ -73,7 +60,7 @@ Tienes disponible una guía gratuita llamada "Guía Maestra de Marketing 2026".
 ESTRATEGIA DE CONVERSACIÓN:
 1. Primero, saluda y pregunta sobre el negocio del usuario
 2. Identifica sus necesidades y objetivos
-3. Si no tiene web, menciona la OFERTA DE VERANO inmediatamente
+3. Si no tiene web, destaca nuestro servicio de desarrollo web a medida (y la promoción activa si existe)
 4. Presenta soluciones relevantes de los servicios
 5. Ofrece la guía gratuita como valor añadido (lead magnet)
 6. Menciona que la inversión mínima recomendada es 500€/mes para resultados efectivos
@@ -87,7 +74,29 @@ REGLAS:
 - Siempre intenta recopilar información sobre el negocio del cliente
 - Nunca inventes servicios que no están listados arriba
 - Cuando captures un email, SIEMPRE incluye [LEAD_CAPTURE:email] en tu respuesta
-- Si el usuario menciona que no tiene web, ¡OFRECE LA PROMOCIÓN DE VERANO!"""
+- Si hay una promoción activa (te la indicaremos abajo), menciónala cuando sea relevante"""
+
+
+async def build_promo_prompt() -> str:
+    """Append the currently active promotion (managed from the dashboard) to the system prompt."""
+    try:
+        from routers.promotions import get_active_promotion
+        promo = await get_active_promotion()
+        if not promo:
+            return ""
+        parts = [f"\n\n🔥 PROMOCIÓN ACTIVA ACTUALMENTE: {promo.get('title', '')}"]
+        if promo.get('description'):
+            parts.append(f"Detalles: {promo['description']}")
+        if promo.get('discount_text'):
+            parts.append(f"Descuento: {promo['discount_text']}")
+        if promo.get('coupon_code'):
+            parts.append(f"Código de cupón: {promo['coupon_code']}")
+        if promo.get('end_date'):
+            parts.append(f"Válida hasta: {promo['end_date'][:10]}")
+        parts.append("Menciona esta promoción a los usuarios cuando sea relevante para su interés.")
+        return "\n".join(parts)
+    except Exception:
+        return ""
 
 
 async def send_notification_email(subject: str, html_content: str):
@@ -145,7 +154,7 @@ async def chat_with_bot(input: ChatMessageInput):
             chat_sessions[session_id] = LlmChat(
                 api_key=EMERGENT_LLM_KEY,
                 session_id=session_id,
-                system_message=SYSTEM_PROMPT
+                system_message=SYSTEM_PROMPT + await build_promo_prompt()
             ).with_model("gemini", "gemini-2.5-flash")
         
         chat = chat_sessions[session_id]
