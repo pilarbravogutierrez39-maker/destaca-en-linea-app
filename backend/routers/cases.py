@@ -88,24 +88,6 @@ async def admin_delete_success_case(case_id: str, authorization: str = Header(No
     return {"success": True, "message": "Caso de éxito eliminado"}
 
 
-@admin_router.post("/success-cases/upload-image")
-async def admin_upload_image(file: UploadFile = File(...), authorization: str = Header(None)):
-    """Upload an image for a success case"""
-    verify_admin_token(authorization)
-    if not file.content_type.startswith('image/'):
-        raise HTTPException(status_code=400, detail="El archivo debe ser una imagen")
-    
-    extension = file.filename.split('.')[-1] if '.' in file.filename else 'jpg'
-    filename = f"{uuid.uuid4()}.{extension}"
-    filepath = UPLOADS_DIR / filename
-    
-    content = await file.read()
-    with open(filepath, 'wb') as f:
-        f.write(content)
-    
-    return {"success": True, "image_url": f"/api/uploads/{filename}"}
-
-
 async def seed_success_cases():
     """Seed database with default success cases if empty"""
     count = await db.success_cases.count_documents({})

@@ -50,21 +50,18 @@ Español (default), English, 中文, Français, Italiano, Svenska
 - GET/DELETE /api/admin/leads, /api/admin/chatbot-leads | PATCH .../{id}/status
 - Users (admin only): GET/POST/PUT/DELETE /api/admin/users
 
+## B2B Client Portal (ADDED Jun 2026) ✅
+Separate client-facing portal at `/portal` (independent from `/admin`), Spanish, dark violet theme.
+- **Auth** (`clients` collection, bcrypt, JWT scope="client", reused JWT_SECRET): register collects Razón Social, NIF/CIF/EIN, fiscal address (street/city/postal_code/country), contact name, corporate email, password. Login + protected routes. Cross-scope isolation enforced both ways (client token 403 on /admin/*, admin token 403 on /portal/*).
+- **Dashboard** (`/portal/dashboard`, protected): "Proyectos / Pedidos" cards with name, product badge, total + deposit amounts, status (Pendiente/Pagado). Two CTAs enabled only when Pendiente: "Pagar Anticipo del Proyecto" (one-time) + "Suscribirse al Mantenimiento" (recurring). New clients auto-seed 2 demo projects.
+- **Stripe (BYOK / Flow B, raw stripe SDK, LIVE keys in backend/.env)**: `/api/portal/checkout/deposit` → mode=payment dynamic price_data; `/api/portal/checkout/subscription` → mode=subscription price_id from env (STRIPE_PRICE_MAINTENANCE). Both use billing_address_collection='required' + tax_id_collection enabled + customer_email prefill (B2B invoicing). Status via `/api/portal/payments/status/{session_id}` (polls Stripe directly → no webhook required) + webhook `/api/webhook/stripe`. Price IDs in env: STRIPE_PRICE_WEBSITE, STRIPE_PRICE_STORE, STRIPE_PRICE_MAINTENANCE.
+- **Email**: switched EmailService transport to Resend (user's own account, RESEND_API_KEY) with branded templates + corporate signature (Ivan Flores Bejarano); SMTP Hostinger fallback. Triggers: client welcome, order/subscription confirmation, contact confirmation. Best-effort/non-blocking.
+- **Frontend**: `context/ClientAuthContext.js` (localStorage 'portalToken', axios Bearer), `components/portal/PortalProtectedRoute.js`, pages under `pages/portal/`. Navbar "Área de Clientes" link → /portal/login.
+- Tested: `/app/test_reports/iteration_4.json` (backend 14/14 after security fix, frontend 100%). Test file `/app/backend/tests/test_portal_b2b.py`.
+- **Prod note**: preview .env keys do NOT carry to production — user must add Stripe (STRIPE_API_KEY, price IDs) + RESEND_API_KEY in Manage → Secrets and redeploy. Optional: configure Stripe webhook at https://destacaenlinea.com/api/webhook/stripe + STRIPE_WEBHOOK_SECRET.
+
 ## Key DB Collections
-users, promotions, services, testimonials, media, pageviews, settings, leads, chat_leads, blogs, success_cases
-
-## Testing
-- Aug 2, 2026: testing_agent iteration_3.json — 41/41 backend pytest passed, all frontend flows passed (test file: /app/backend/tests/test_dashboard_redesign.py)
-
-## Backlog
-### P1
-- [ ] Translation editing UI for blogs/cases in admin
-### P2
-- [ ] Testimonials public section on homepage (data managed in dashboard, not yet rendered publicly)
-- [ ] Rate limiting on /api/track; single-active-promo invariant
-- [ ] GA4 script injection on public site using saved measurement ID
-- [ ] Background task for lead notification emails (currently sync SMTP in request)
-- [ ] Guard against demoting the last admin
+users, promotions, services, testimonials, media, pageviews, settings, leads, chat_leads, blogs, success_cases, clients, projects, payment_transactions
 
 ---
-*Last updated: August 2, 2026*
+*Last updated: June 2026*

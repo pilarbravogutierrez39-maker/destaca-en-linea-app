@@ -77,6 +77,8 @@ def verify_admin_token(authorization: str = None):
     token = authorization.replace("Bearer ", "")
     try:
         payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        if payload.get("scope") not in (None, "admin"):
+            raise HTTPException(status_code=403, detail="Token no válido para el panel de administración")
         return payload
     except jwt.ExpiredSignatureError:
         raise HTTPException(status_code=401, detail="Token expirado. Por favor, inicia sesión de nuevo.")
@@ -152,5 +154,5 @@ async def get_me(authorization: str = Header(None)):
     payload = verify_admin_token(authorization)
     user = await db.users.find_one({"email": payload["sub"]}, {"_id": 0, "password_hash": 0})
     if not user:
-        return {"email": payload["sub"], "role": payload.get("role", "admin"), "name": payload.get("name", "")}
+        raise HTTPException(status_code=404, detail="Usuario no encontrado")
     return user
