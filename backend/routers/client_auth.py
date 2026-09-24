@@ -107,39 +107,6 @@ def _client_public(doc: dict) -> dict:
     }
 
 
-async def _seed_demo_projects(client_id: str):
-    """Create demo projects so the client dashboard has something to manage."""
-    demo = [
-        {
-            "id": str(uuid.uuid4()),
-            "client_id": client_id,
-            "name": "Desarrollo E-commerce B2B",
-            "description": "Tienda online a medida con catálogo mayorista, pagos y panel de gestión.",
-            "product_key": "online_store",
-            "currency": "eur",
-            "total_amount": 4800.0,
-            "deposit_amount": 1440.0,
-            "payment_status": "pending",
-            "subscription_status": "none",
-            "created_at": datetime.now(timezone.utc).isoformat(),
-        },
-        {
-            "id": str(uuid.uuid4()),
-            "client_id": client_id,
-            "name": "Sitio Web Corporativo a Medida",
-            "description": "Web corporativa multi-idioma optimizada para captación de leads y SEO.",
-            "product_key": "custom_website",
-            "currency": "eur",
-            "total_amount": 2600.0,
-            "deposit_amount": 780.0,
-            "payment_status": "pending",
-            "subscription_status": "none",
-            "created_at": datetime.now(timezone.utc).isoformat(),
-        },
-    ]
-    await db.projects.insert_many(demo)
-
-
 # ============================================
 # ENDPOINTS
 # ============================================
@@ -163,7 +130,6 @@ async def register_client(input: ClientRegisterInput):
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
     await db.clients.insert_one(doc)
-    await _seed_demo_projects(client_id)
     logger.info(f"New B2B client registered: {input.razon_social} ({email})")
 
     # Welcome email (non-blocking / best effort)

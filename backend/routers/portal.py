@@ -25,6 +25,8 @@ STRIPE_WEBHOOK_SECRET = _env.get("STRIPE_WEBHOOK_SECRET") or os.environ.get("STR
 
 stripe.api_key = STRIPE_API_KEY
 
+ALLOWED_PERCENTAGES = {30, 50, 100}
+
 router = APIRouter(prefix="/api/portal", tags=["portal"])
 webhook_router = APIRouter(prefix="/api", tags=["stripe-webhook"])
 
@@ -34,15 +36,29 @@ class CheckoutRequest(BaseModel):
     origin_url: str
 
 
+class DepositCheckoutRequest(CheckoutRequest):
+    percentage: int = 100  # 30 / 50 / 100 of the project total (capped at remaining)
+
+
+def _sget(obj, key):
+    if obj is None:
+        return None
+    return obj.get(key) if isinstance(obj, dict) else getattr(obj, key, None)
+
+
 def _project_public(doc: dict) -> dict:
+    total = float(doc.get("total_amount", 0) or 0)
+    paid = float(doc.get("amount_paid", 0) or 0)
     return {
         "id": doc["id"],
         "name": doc["name"],
         "description": doc.get("description", ""),
         "product_key": doc.get("product_key", "custom"),
         "currency": doc.get("currency", "eur"),
-        "total_amount": doc.get("total_amount", 0),
-        "deposit_amount": doc.get("deposit_amount", 0),
+        "total_amount": total,
+        "deposit_amount": float(doc.get("deposit_amount", 0) or 0),
+        "amount_paid": paid,
+        "amount_remaining": round(max(total - paid, 0), 2),
         "payment_status": doc.get("payment_status", "pending"),
         "subscription_status": doc.get("subscription_status", "none"),
         "created_at": doc.get("created_at"),
@@ -65,19 +81,27 @@ async def list_projects(authorization: str = Header(None)):
 
 
 @router.post("/checkout/deposit")
-async def checkout_deposit(req: CheckoutRequest, authorization: str = Header(None)):
-    """One-time payment (mode=payment) for the project deposit using dynamic price_data."""
+async def checkout_deposit(req: DepositCheckoutRequest, authorization: str = Header(None)):
+    """One-time payment (mode=payment) for the project deposit using dynamic price_data.
+    Supports flexible fractional payments (30/50/100% of the total, capped at the remaining balance)."""
     client = await _get_client(authorization)
     project = await db.projects.find_one({"id": req.project_id, "client_id": client["id"]})
     if not project:
         raise HTTPException(status_code=404, detail="Proyecto no encontrado")
-    if project.get("payment_status") == "paid":
-        raise HTTPException(status_code=400, detail="El anticipo de este proyecto ya está pagado.")
+    if req.percentage not in ALLOWED_PERCENTAGES:
+        raise HTTPException(status_code=400, detail="Porcentaje no válido. Elige 30, 50 o 100.")
 
     currency = project.get("currency", "eur")
-    amount_cents = int(round(float(project.get("deposit_amount", 0)) * 100))
+    total = float(project.get("total_amount", 0) or 0)
+    paid = float(project.get("amount_paid", 0) or 0)
+    remaining = round(total - paid, 2)
+    if remaining <= 0:
+        raise HTTPException(status_code=400, detail="Este proyecto ya está totalmente pagado.")
+
+    charge = min(round(total * req.percentage / 100.0, 2), remaining)
+    amount_cents = int(round(charge * 100))
     if amount_cents <= 0:
-        raise HTTPException(status_code=400, detail="Importe de anticipo no válido.")
+        raise HTTPException(status_code=400, detail="Importe de pago no válido.")
 
     try:
         session = stripe.checkout.Session.create(
@@ -86,8 +110,8 @@ async def checkout_deposit(req: CheckoutRequest, authorization: str = Header(Non
                 "price_data": {
                     "currency": currency,
                     "product_data": {
-                        "name": f"Anticipo del proyecto: {project['name']}",
-                        "description": "Pago fraccionado del anticipo del proyecto (DESTACA EN LINEA LLC)",
+                        "name": f"Anticipo ({req.percentage}%) del proyecto: {project['name']}",
+                        "description": "Pago fraccionado del proyecto (DESTACA EN LINEA LLC)",
                     },
                     "unit_amount": amount_cents,
                 },
@@ -97,12 +121,14 @@ async def checkout_deposit(req: CheckoutRequest, authorization: str = Header(Non
             customer_creation="always",
             billing_address_collection="required",
             tax_id_collection={"enabled": True},
+            invoice_creation={"enabled": True},
             success_url=f"{req.origin_url}/portal/pago/exito?session_id={{CHECKOUT_SESSION_ID}}",
             cancel_url=f"{req.origin_url}/portal/pago/cancelado",
             metadata={
                 "type": "deposit",
                 "project_id": project["id"],
                 "client_id": client["id"],
+                "percentage": str(req.percentage),
                 "razon_social": client.get("razon_social", ""),
             },
         )
@@ -115,7 +141,8 @@ async def checkout_deposit(req: CheckoutRequest, authorization: str = Header(Non
         "type": "deposit",
         "project_id": project["id"],
         "client_id": client["id"],
-        "amount": amount_cents / 100,
+        "percentage": req.percentage,
+        "amount": charge,
         "currency": currency,
         "status": "initiated",
         "payment_status": "pending",
@@ -169,35 +196,59 @@ async def checkout_subscription(req: CheckoutRequest, authorization: str = Heade
     return {"checkout_url": session.url, "session_id": session.id}
 
 
+async def _billing_links(session_obj):
+    """Best-effort retrieval of invoice PDF / hosted invoice / receipt from a session."""
+    invoice_pdf = hosted = receipt = None
+    try:
+        invoice = _sget(session_obj, "invoice")
+        invoice_id = invoice if isinstance(invoice, str) else _sget(invoice, "id")
+        if invoice_id:
+            inv = stripe.Invoice.retrieve(invoice_id)
+            invoice_pdf = _sget(inv, "invoice_pdf")
+            hosted = _sget(inv, "hosted_invoice_url")
+        if not invoice_pdf:
+            pi = _sget(session_obj, "payment_intent")
+            pi_id = pi if isinstance(pi, str) else _sget(pi, "id")
+            if pi_id:
+                pi_obj = stripe.PaymentIntent.retrieve(pi_id, expand=["latest_charge"])
+                charge = _sget(pi_obj, "latest_charge")
+                receipt = _sget(charge, "receipt_url")
+    except stripe.error.StripeError as e:
+        logger.error(f"Billing links retrieval error: {e}")
+    return invoice_pdf, hosted, receipt
+
+
 async def _apply_paid(session_obj, txn):
-    """Mark project as paid / subscribed and send confirmation email (idempotent)."""
+    """Mark project as paid/partial or subscribed and send confirmation email (called once per txn)."""
     kind = txn.get("type")
+    invoice_pdf, hosted, receipt = await _billing_links(session_obj)
+    await db.payment_transactions.update_one(
+        {"session_id": txn["session_id"]},
+        {"$set": {"invoice_pdf": invoice_pdf, "hosted_invoice_url": hosted, "receipt_url": receipt, "applied": True}},
+    )
+
     project = await db.projects.find_one({"id": txn.get("project_id")})
-    if not project:
-        return
-    if kind == "deposit" and project.get("payment_status") != "paid":
-        await db.projects.update_one({"id": project["id"]}, {"$set": {"payment_status": "paid"}})
-    elif kind == "subscription" and project.get("subscription_status") != "active":
-        await db.projects.update_one(
-            {"id": project["id"]},
-            {"$set": {"subscription_status": "active",
-                      "stripe_subscription_id": session_obj.get("subscription") if isinstance(session_obj, dict) else getattr(session_obj, "subscription", None)}},
-        )
-    else:
-        return  # already applied
+    if project:
+        if kind == "deposit":
+            total = float(project.get("total_amount", 0) or 0)
+            new_paid = round(float(project.get("amount_paid", 0) or 0) + float(txn.get("amount", 0) or 0), 2)
+            status = "paid" if new_paid >= total - 0.01 else "partial"
+            await db.projects.update_one({"id": project["id"]}, {"$set": {"amount_paid": new_paid, "payment_status": status}})
+        elif kind == "subscription":
+            await db.projects.update_one(
+                {"id": project["id"]},
+                {"$set": {"subscription_status": "active", "stripe_subscription_id": _sget(session_obj, "subscription")}},
+            )
 
     client = await db.clients.find_one({"id": txn.get("client_id")})
-    if client:
+    if client and project:
         try:
             await email_service.send_email(
                 to=client["email"],
                 subject=f"Confirmación de pago - {project['name']}",
                 html_content=get_order_confirmation_template(
-                    client.get("contact_name", ""),
-                    project["name"],
-                    txn.get("amount"),
-                    txn.get("currency", "eur"),
-                    kind,
+                    client.get("contact_name", ""), project["name"],
+                    txn.get("amount"), txn.get("currency", "eur"), kind,
                 ),
             )
         except Exception as e:
@@ -213,14 +264,15 @@ async def payment_status(session_id: str, authorization: str = Header(None)):
 
     if txn.get("payment_status") != "paid":
         try:
-            s = stripe.checkout.Session.retrieve(session_id)
+            s = stripe.checkout.Session.retrieve(session_id, expand=["invoice", "payment_intent"])
             if s.payment_status == "paid" or s.status == "complete":
-                await db.payment_transactions.update_one(
+                res = await db.payment_transactions.update_one(
                     {"session_id": session_id, "payment_status": {"$ne": "paid"}},
                     {"$set": {"status": "completed", "payment_status": "paid",
                               "updated_at": datetime.now(timezone.utc).isoformat()}},
                 )
-                await _apply_paid(s, txn)
+                if res.modified_count == 1:
+                    await _apply_paid(s, txn)
                 txn = await db.payment_transactions.find_one({"session_id": session_id}, {"_id": 0})
         except stripe.error.StripeError as e:
             logger.error(f"Stripe status retrieve error: {e}")
@@ -231,6 +283,36 @@ async def payment_status(session_id: str, authorization: str = Header(None)):
         "status": txn.get("status"),
         "payment_status": txn.get("payment_status"),
     }
+
+
+@router.get("/invoices")
+async def list_invoices(authorization: str = Header(None)):
+    """Payment history / invoices for the authenticated client."""
+    client = await _get_client(authorization)
+    txns = await db.payment_transactions.find(
+        {"client_id": client["id"], "payment_status": "paid"}, {"_id": 0}
+    ).sort("updated_at", -1).to_list(300)
+
+    proj_cache = {}
+    result = []
+    for t in txns:
+        pid = t.get("project_id")
+        if pid not in proj_cache:
+            p = await db.projects.find_one({"id": pid}, {"_id": 0, "name": 1})
+            proj_cache[pid] = p.get("name") if p else "Proyecto"
+        result.append({
+            "session_id": t.get("session_id"),
+            "type": t.get("type"),
+            "project_name": proj_cache[pid],
+            "amount": t.get("amount"),
+            "currency": t.get("currency", "eur"),
+            "percentage": t.get("percentage"),
+            "date": t.get("updated_at") or t.get("created_at"),
+            "invoice_pdf": t.get("invoice_pdf"),
+            "hosted_invoice_url": t.get("hosted_invoice_url"),
+            "receipt_url": t.get("receipt_url"),
+        })
+    return result
 
 
 @webhook_router.post("/webhook/stripe")
@@ -253,13 +335,14 @@ async def stripe_webhook(request: Request):
     obj = (event["data"]["object"] if isinstance(event, dict) else event.data.object)
 
     if etype == "checkout.session.completed":
-        session_id = obj.get("id")
+        session_id = _sget(obj, "id")
         txn = await db.payment_transactions.find_one({"session_id": session_id})
         if txn and txn.get("payment_status") != "paid":
-            await db.payment_transactions.update_one(
+            res = await db.payment_transactions.update_one(
                 {"session_id": session_id, "payment_status": {"$ne": "paid"}},
                 {"$set": {"status": "completed", "payment_status": "paid",
                           "updated_at": datetime.now(timezone.utc).isoformat()}},
             )
-            await _apply_paid(obj, txn)
+            if res.modified_count == 1:
+                await _apply_paid(obj, txn)
     return {"status": "ok"}
