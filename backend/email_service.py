@@ -1,23 +1,8 @@
 """
 Módulo de Email - Destaca en Línea
 ==================================
-Este módulo gestiona el envío de correos electrónicos usando SMTP de Hostinger.
-
-Configuración requerida en .env:
-- SMTP_HOST: smtp.hostinger.com
-- SMTP_PORT: 465 (SSL/TLS)
-- SMTP_USER: info@destacaenlinea.com
-- SMTP_PASS: Tu contraseña
-
-Uso:
-    from email_service import EmailService
-    
-    email_service = EmailService()
-    await email_service.send_email(
-        to="destinatario@ejemplo.com",
-        subject="Asunto del correo",
-        html_content="<h1>Contenido HTML</h1>"
-    )
+Envío de correos transaccionales vía Resend (cuenta propia del cliente),
+con SMTP de Hostinger como respaldo. Plantillas de marca con logo y firma.
 """
 
 import os
@@ -26,314 +11,263 @@ import asyncio
 import logging
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
-from email.mime.base import MIMEBase
-from email import encoders
-from typing import Optional, List
+from typing import Optional
+from html import escape
 import smtplib
 import aiosmtplib
 from pathlib import Path
 from dotenv import load_dotenv
 
-# Cargar variables de entorno
+import resend
+
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
-# Configuración desde variables de entorno
 SMTP_HOST = os.environ.get('SMTP_HOST', 'smtp.hostinger.com')
 SMTP_PORT = int(os.environ.get('SMTP_PORT', 465))
 SMTP_USER = os.environ.get('SMTP_USER', '')
 SMTP_PASS = os.environ.get('SMTP_PASS', '')
+RESEND_API_KEY = os.environ.get('RESEND_API_KEY', '')
+EMAIL_SENDER = os.environ.get('EMAIL_SENDER', 'info@destacaenlinea.com')
 NOTIFICATION_EMAIL = os.environ.get('NOTIFICATION_EMAIL', 'info@destacaenlinea.com')
 
-# Configurar logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+if RESEND_API_KEY:
+    resend.api_key = RESEND_API_KEY
+
 
 class EmailService:
-    """
-    Servicio de email usando SMTP de Hostinger con SSL/TLS
-    """
-    
+    """Servicio de email: Resend (primario) con respaldo SMTP Hostinger."""
+
     def __init__(self):
-        self.host = SMTP_HOST
-        self.port = SMTP_PORT
-        self.user = SMTP_USER
-        self.password = SMTP_PASS
-        # ============================================
-        # CONFIGURACIÓN DEL REMITENTE (FROM)
-        # Modifica este valor para cambiar el nombre 
-        # que aparece como remitente
-        # ============================================
         self.from_name = "Destaca en Línea"
-        self.from_email = SMTP_USER  # info@destacaenlinea.com
-        
-    def _create_message(
-        self,
-        to: str,
-        subject: str,
-        html_content: str,
-        text_content: Optional[str] = None,
-        attachments: Optional[List[dict]] = None
-    ) -> MIMEMultipart:
-        """
-        Crea el mensaje de email con formato MIME
-        
-        Args:
-            to: Email del destinatario
-            subject: Asunto del correo
-            html_content: Contenido HTML del correo
-            text_content: Contenido de texto plano (opcional)
-            attachments: Lista de archivos adjuntos [{"filename": "...", "content": bytes}]
-        """
+        self.from_email = EMAIL_SENDER
+
+    def _resend_send(self, to: str, subject: str, html_content: str) -> dict:
+        params = {
+            "from": f"{self.from_name} <{self.from_email}>",
+            "to": [to],
+            "subject": subject,
+            "html": html_content,
+            "reply_to": self.from_email,
+        }
+        result = resend.Emails.send(params)
+        return {"success": True, "message": f"Email enviado a {to}", "id": getattr(result, "get", lambda k, d=None: None)("id") if isinstance(result, dict) else str(result)}
+
+    def _smtp_message(self, to: str, subject: str, html_content: str) -> MIMEMultipart:
         msg = MIMEMultipart('alternative')
-        
-        # ============================================
-        # CONFIGURACIÓN DE CABECERAS
-        # ============================================
         msg['Subject'] = subject
         msg['From'] = f"{self.from_name} <{self.from_email}>"
         msg['To'] = to
         msg['Reply-To'] = self.from_email
-        
-        # Agregar contenido de texto plano (fallback)
-        if text_content:
-            part_text = MIMEText(text_content, 'plain', 'utf-8')
-            msg.attach(part_text)
-        
-        # Agregar contenido HTML
-        part_html = MIMEText(html_content, 'html', 'utf-8')
-        msg.attach(part_html)
-        
-        # Agregar archivos adjuntos si los hay
-        if attachments:
-            for attachment in attachments:
-                part = MIMEBase('application', 'octet-stream')
-                part.set_payload(attachment['content'])
-                encoders.encode_base64(part)
-                part.add_header(
-                    'Content-Disposition',
-                    f"attachment; filename={attachment['filename']}"
-                )
-                msg.attach(part)
-        
+        msg.attach(MIMEText(html_content, 'html', 'utf-8'))
         return msg
-    
-    async def send_email(
-        self,
-        to: str,
-        subject: str,
-        html_content: str,
-        text_content: Optional[str] = None,
-        attachments: Optional[List[dict]] = None
-    ) -> dict:
-        """
-        Envía un correo electrónico de forma asíncrona
-        
-        Args:
-            to: Email del destinatario (PARA/TO)
-            subject: Asunto del correo
-            html_content: Contenido HTML del correo
-            text_content: Contenido de texto plano (opcional)
-            attachments: Lista de archivos adjuntos
-            
-        Returns:
-            dict: {"success": bool, "message": str}
-        """
-        if not self.user or not self.password:
-            logger.error("SMTP credentials not configured")
-            return {"success": False, "message": "Credenciales SMTP no configuradas"}
-        
+
+    async def send_email(self, to: str, subject: str, html_content: str, **kwargs) -> dict:
+        # Primary: Resend
+        if RESEND_API_KEY:
+            try:
+                res = await asyncio.to_thread(self._resend_send, to, subject, html_content)
+                logger.info(f"Email (Resend) enviado a: {to}")
+                return res
+            except Exception as e:
+                logger.error(f"Resend falló ({e}); intentando SMTP")
+
+        # Fallback: SMTP
+        if not SMTP_USER or not SMTP_PASS:
+            return {"success": False, "message": "Ningún proveedor de email configurado"}
         try:
-            msg = self._create_message(to, subject, html_content, text_content, attachments)
-            
-            # Crear contexto SSL
+            msg = self._smtp_message(to, subject, html_content)
             context = ssl.create_default_context()
-            
-            # Enviar usando aiosmtplib (asíncrono)
             await aiosmtplib.send(
-                msg,
-                hostname=self.host,
-                port=self.port,
-                username=self.user,
-                password=self.password,
-                use_tls=True,
-                tls_context=context
+                msg, hostname=SMTP_HOST, port=SMTP_PORT,
+                username=SMTP_USER, password=SMTP_PASS,
+                use_tls=True, tls_context=context,
             )
-            
-            logger.info(f"Email enviado exitosamente a: {to}")
+            logger.info(f"Email (SMTP) enviado a: {to}")
             return {"success": True, "message": f"Email enviado a {to}"}
-            
-        except aiosmtplib.SMTPAuthenticationError as e:
-            logger.error(f"Error de autenticación SMTP: {e}")
-            return {"success": False, "message": "Error de autenticación con el servidor de correo"}
-        except aiosmtplib.SMTPConnectError as e:
-            logger.error(f"Error de conexión SMTP: {e}")
-            return {"success": False, "message": "No se pudo conectar al servidor de correo"}
         except Exception as e:
-            logger.error(f"Error al enviar email: {e}")
+            logger.error(f"Error al enviar email SMTP: {e}")
             return {"success": False, "message": str(e)}
-    
-    def send_email_sync(
-        self,
-        to: str,
-        subject: str,
-        html_content: str,
-        text_content: Optional[str] = None,
-        attachments: Optional[List[dict]] = None
-    ) -> dict:
-        """
-        Envía un correo electrónico de forma síncrona (para uso en scripts)
-        
-        Args:
-            to: Email del destinatario
-            subject: Asunto del correo
-            html_content: Contenido HTML
-            text_content: Contenido texto plano (opcional)
-            attachments: Archivos adjuntos (opcional)
-            
-        Returns:
-            dict: {"success": bool, "message": str}
-        """
-        if not self.user or not self.password:
-            logger.error("SMTP credentials not configured")
-            return {"success": False, "message": "Credenciales SMTP no configuradas"}
-        
+
+    def send_email_sync(self, to: str, subject: str, html_content: str, **kwargs) -> dict:
+        if RESEND_API_KEY:
+            try:
+                return self._resend_send(to, subject, html_content)
+            except Exception as e:
+                logger.error(f"Resend sync falló: {e}")
+        if not SMTP_USER or not SMTP_PASS:
+            return {"success": False, "message": "Ningún proveedor de email configurado"}
         try:
-            msg = self._create_message(to, subject, html_content, text_content, attachments)
-            
-            # Conexión SSL directa al puerto 465
+            msg = self._smtp_message(to, subject, html_content)
             context = ssl.create_default_context()
-            with smtplib.SMTP_SSL(self.host, self.port, context=context) as server:
-                server.login(self.user, self.password)
+            with smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT, context=context) as server:
+                server.login(SMTP_USER, SMTP_PASS)
                 server.send_message(msg)
-            
-            logger.info(f"Email enviado exitosamente a: {to}")
             return {"success": True, "message": f"Email enviado a {to}"}
-            
-        except smtplib.SMTPAuthenticationError as e:
-            logger.error(f"Error de autenticación SMTP: {e}")
-            return {"success": False, "message": "Error de autenticación con el servidor de correo"}
-        except smtplib.SMTPConnectError as e:
-            logger.error(f"Error de conexión SMTP: {e}")
-            return {"success": False, "message": "No se pudo conectar al servidor de correo"}
         except Exception as e:
-            logger.error(f"Error al enviar email: {e}")
+            logger.error(f"Error al enviar email SMTP: {e}")
             return {"success": False, "message": str(e)}
 
 
 # ============================================
-# PLANTILLAS DE EMAIL PREDEFINIDAS
+# PLANTILLAS DE MARCA
 # ============================================
 
-def get_lead_notification_template(lead_data: dict) -> str:
-    """Plantilla HTML para notificación de nuevo lead"""
+LOGO_URL = "https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/q28vbdrh_logo_blanco_2000x800.png"
+BRAND_DARK = "#0b1120"
+BRAND_VIOLET = "#7c3aed"
+BRAND_PINK = "#db2777"
+
+
+def get_email_signature() -> str:
+    """Firma de pie de correo con logo a la izquierda (fondo oscuro de marca)."""
     return f"""
-    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #0f172a; color: #ffffff;">
-        <div style="text-align: center; margin-bottom: 20px;">
-            <h1 style="color: #a78bfa; margin: 0;">🎯 Nuevo Lead Recibido</h1>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:{BRAND_DARK};border-radius:14px;margin-top:8px;">
+      <tr>
+        <td style="padding:22px 24px;">
+          <table role="presentation" cellpadding="0" cellspacing="0">
+            <tr>
+              <td valign="middle" style="padding-right:20px;border-right:2px solid {BRAND_VIOLET};">
+                <img src="{LOGO_URL}" alt="Destaca en Línea" width="130" style="display:block;width:130px;height:auto;">
+              </td>
+              <td valign="middle" style="padding-left:20px;font-family:Arial,Helvetica,sans-serif;color:#ffffff;">
+                <div style="font-size:15px;font-weight:bold;letter-spacing:.5px;color:#ffffff;">IVAN FLORES BEJARANO</div>
+                <div style="font-size:12px;color:#a78bfa;margin-top:2px;">DIRECTOR DE PROYECTOS</div>
+                <div style="font-size:12px;color:#e2e8f0;margin-top:2px;font-weight:bold;">DESTACA EN LINEA LLC</div>
+                <div style="font-size:11px;color:#94a3b8;margin-top:6px;line-height:1.5;">
+                  C. de Boston 4, Bajo 4 Salamanca, 28028 Madrid<br>
+                  <a href="https://www.destacaenlinea.com" style="color:#a78bfa;text-decoration:none;">www.destacaenlinea.com</a>
+                  &nbsp;·&nbsp;
+                  <a href="mailto:info@destacaenlinea.com" style="color:#a78bfa;text-decoration:none;">info@destacaenlinea.com</a>
+                </div>
+                <div style="font-size:11px;color:#64748b;margin-top:8px;font-style:italic;">Impulsando negocios con desarrollo web a medida</div>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+    """
+
+
+def render_branded_email(heading: str, body_html: str, cta_text: str = "", cta_link: str = "") -> str:
+    """Envuelve el contenido en la plantilla de marca (cabecera + cuerpo + firma)."""
+    cta_block = ""
+    if cta_text and cta_link:
+        cta_block = f"""
+        <div style="text-align:center;margin:28px 0 8px 0;">
+          <a href="{cta_link}" style="display:inline-block;background:linear-gradient(135deg,{BRAND_VIOLET} 0%,{BRAND_PINK} 100%);color:#ffffff;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold;font-size:15px;padding:14px 34px;border-radius:999px;">{escape(cta_text)}</a>
         </div>
-        
-        <div style="background-color: #1e293b; border-radius: 12px; padding: 20px; margin-bottom: 20px;">
-            <h2 style="color: #ffffff; margin-top: 0;">Datos del contacto:</h2>
-            <p style="margin: 8px 0;"><strong style="color: #a78bfa;">Nombre:</strong> {lead_data.get('nombre', 'N/A')}</p>
-            <p style="margin: 8px 0;"><strong style="color: #a78bfa;">Empresa:</strong> {lead_data.get('empresa', 'N/A')}</p>
-            <p style="margin: 8px 0;"><strong style="color: #a78bfa;">Email:</strong> {lead_data.get('email', 'N/A')}</p>
-            <p style="margin: 8px 0;"><strong style="color: #a78bfa;">Teléfono:</strong> {lead_data.get('telefono', 'N/A')}</p>
-            <p style="margin: 8px 0;"><strong style="color: #a78bfa;">Interés:</strong> {lead_data.get('interes_principal', 'N/A')}</p>
-            <p style="margin: 8px 0;"><strong style="color: #a78bfa;">Presupuesto:</strong> {lead_data.get('presupuesto_mensual', 'N/A')}</p>
-        </div>
-        
-        <div style="background-color: #1e293b; border-radius: 12px; padding: 20px;">
-            <h3 style="color: #ffffff; margin-top: 0;">Mensaje:</h3>
-            <p style="color: #94a3b8; line-height: 1.6;">{lead_data.get('mensaje', 'Sin mensaje')}</p>
-        </div>
-        
-        <div style="text-align: center; margin-top: 20px; padding-top: 20px; border-top: 1px solid #334155;">
-            <p style="color: #64748b; font-size: 12px;">
-                Destaca en Línea - Sistema de Notificaciones
+        """
+    return f"""
+    <div style="background-color:#eef1f6;padding:28px 12px;font-family:Arial,Helvetica,sans-serif;">
+      <table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background-color:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 8px 30px rgba(15,23,42,.08);">
+        <tr>
+          <td style="background:linear-gradient(135deg,{BRAND_DARK} 0%,#1e1b4b 100%);padding:30px 24px;text-align:center;">
+            <img src="{LOGO_URL}" alt="Destaca en Línea" width="200" style="display:inline-block;width:200px;height:auto;">
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:34px 34px 10px 34px;">
+            <h1 style="margin:0 0 16px 0;font-size:23px;line-height:1.3;color:{BRAND_DARK};">{heading}</h1>
+            <div style="font-size:15px;line-height:1.7;color:#334155;">{body_html}</div>
+            {cta_block}
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:14px 24px 26px 24px;">
+            {get_email_signature()}
+            <p style="text-align:center;color:#94a3b8;font-size:11px;margin:16px 0 0 0;">
+              © 2026 DESTACA EN LINEA LLC · Este es un correo transaccional relacionado con tu cuenta.
             </p>
-        </div>
+          </td>
+        </tr>
+      </table>
     </div>
     """
+
+
+def get_client_welcome_template(contact_name: str, razon_social: str) -> str:
+    body = f"""
+      <p>Hola <strong>{escape(contact_name)}</strong>,</p>
+      <p>¡Bienvenido al portal de clientes de <strong>Destaca en Línea</strong>! Hemos creado la cuenta corporativa para <strong>{escape(razon_social)}</strong> correctamente.</p>
+      <p>Desde tu panel privado podrás consultar el estado de tus proyectos, pagar el anticipo de forma segura y activar tu plan de mantenimiento web mensual cuando lo necesites.</p>
+      <p>Si tienes cualquier duda, responde directamente a este correo y nuestro equipo te atenderá.</p>
+    """
+    return render_branded_email(
+        f"Bienvenido, {escape(razon_social)}",
+        body,
+        cta_text="Acceder a mi panel",
+        cta_link="https://www.destacaenlinea.com/portal/login",
+    )
+
+
+def get_order_confirmation_template(contact_name: str, project_name: str, amount, currency: str, kind: str) -> str:
+    is_sub = kind == "subscription"
+    kind_label = "Suscripción de Mantenimiento Web Mensual" if is_sub else "Anticipo del Proyecto"
+    amount_html = ""
+    if not is_sub and amount:
+        amount_html = f"<p style='margin:6px 0;'><strong>Importe abonado:</strong> {amount:.2f} {currency.upper()}</p>"
+    intro = "tu suscripción de mantenimiento ha quedado activada" if is_sub else "hemos recibido correctamente el pago de tu anticipo"
+    body = f"""
+      <p>Hola <strong>{escape(contact_name)}</strong>,</p>
+      <p>Te confirmamos que {intro}. ¡Gracias por confiar en Destaca en Línea!</p>
+      <div style="background-color:#f5f3ff;border-left:4px solid {BRAND_VIOLET};border-radius:10px;padding:16px 18px;margin:18px 0;">
+        <p style="margin:6px 0;"><strong>Proyecto:</strong> {escape(project_name)}</p>
+        <p style="margin:6px 0;"><strong>Concepto:</strong> {kind_label}</p>
+        {amount_html}
+      </div>
+      <p>Encontrarás la factura y todos los detalles fiscales asociados a tu empresa en tu cuenta de facturación. Nuestro equipo continuará con los siguientes pasos del proyecto.</p>
+    """
+    return render_branded_email(
+        "Pago confirmado ✓",
+        body,
+        cta_text="Ver mis proyectos",
+        cta_link="https://www.destacaenlinea.com/portal/dashboard",
+    )
 
 
 def get_user_confirmation_template(user_name: str) -> str:
-    """Plantilla HTML para confirmación al usuario"""
-    return f"""
-    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px 20px; background-color: #0f172a;">
-        <div style="text-align: center; margin-bottom: 30px;">
-            <h1 style="color: #ffffff; font-size: 28px; margin: 0;">¡Hola {user_name}!</h1>
-            <p style="color: #94a3b8; font-size: 16px; margin-top: 10px;">Hemos recibido tu mensaje</p>
-        </div>
-        
-        <div style="background: linear-gradient(135deg, #7c3aed 0%, #db2777 100%); border-radius: 16px; padding: 30px; margin-bottom: 30px;">
-            <h2 style="color: #ffffff; font-size: 22px; margin: 0 0 15px 0;">Gracias por contactarnos</h2>
-            <p style="color: #e2e8f0; font-size: 16px; line-height: 1.6; margin: 0;">
-                Tu solicitud ha sido recibida correctamente. Nuestro equipo de expertos en marketing digital 
-                revisará tu información y se pondrá en contacto contigo en las próximas <strong>24-48 horas</strong>.
-            </p>
-        </div>
-        
-        <div style="background-color: #1e293b; border-radius: 12px; padding: 25px; margin-bottom: 30px;">
-            <h3 style="color: #ffffff; font-size: 18px; margin: 0 0 15px 0;">Mientras tanto...</h3>
-            <p style="color: #94a3b8; font-size: 14px; line-height: 1.6; margin: 0 0 15px 0;">
-                Si tienes alguna consulta urgente, no dudes en contactarnos directamente:
-            </p>
-            <p style="color: #a78bfa; font-size: 14px; margin: 0;">
-                📞 +34 611 436 663<br>
-                ✉️ info@destacaenlinea.com<br>
-                🌐 destacaenlinea.com
-            </p>
-        </div>
-        
-        <div style="text-align: center; padding-top: 20px; border-top: 1px solid #334155;">
-            <p style="color: #64748b; font-size: 12px; margin: 0;">
-                © 2026 Destaca en Línea - Agencia de Marketing Digital en Madrid
-            </p>
-        </div>
-    </div>
+    """Confirmación al usuario que envía el formulario de contacto (marca + firma)."""
+    body = f"""
+      <p>Hola <strong>{escape(user_name)}</strong>,</p>
+      <p>Hemos recibido tu mensaje correctamente. Nuestro equipo de expertos revisará tu información y se pondrá en contacto contigo en las próximas <strong>24-48 horas</strong>.</p>
+      <p>Si tienes una consulta urgente, puedes escribirnos a <a href="mailto:info@destacaenlinea.com" style="color:{BRAND_VIOLET};">info@destacaenlinea.com</a>.</p>
     """
+    return render_branded_email(f"¡Gracias por contactarnos, {escape(user_name)}!", body)
+
+
+def get_lead_notification_template(lead_data: dict) -> str:
+    """Notificación interna de nuevo lead."""
+    def g(k):
+        return escape(str(lead_data.get(k, 'N/A')))
+    body = f"""
+      <p>Se ha recibido un nuevo contacto desde la web:</p>
+      <div style="background-color:#f5f3ff;border-left:4px solid {BRAND_VIOLET};border-radius:10px;padding:16px 18px;margin:14px 0;">
+        <p style="margin:6px 0;"><strong>Nombre:</strong> {g('nombre')}</p>
+        <p style="margin:6px 0;"><strong>Empresa:</strong> {g('empresa')}</p>
+        <p style="margin:6px 0;"><strong>Email:</strong> {g('email')}</p>
+        <p style="margin:6px 0;"><strong>Teléfono:</strong> {g('telefono')}</p>
+        <p style="margin:6px 0;"><strong>Interés:</strong> {g('interes_principal')}</p>
+        <p style="margin:6px 0;"><strong>Presupuesto:</strong> {g('presupuesto_mensual')}</p>
+        <p style="margin:6px 0;"><strong>Mensaje:</strong> {g('mensaje')}</p>
+      </div>
+    """
+    return render_branded_email("🎯 Nuevo Lead Recibido", body)
 
 
 def get_guide_email_template() -> str:
-    """Plantilla HTML para envío de la guía de marketing"""
-    return """
-    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px 20px; background-color: #0f172a;">
-        <div style="text-align: center; margin-bottom: 30px;">
-            <h1 style="color: #ffffff; font-size: 28px; margin: 0;">¡Gracias por tu interés!</h1>
-        </div>
-        
-        <div style="background: linear-gradient(135deg, #7c3aed 0%, #db2777 100%); border-radius: 16px; padding: 30px; margin-bottom: 30px;">
-            <h2 style="color: #ffffff; font-size: 22px; margin: 0 0 15px 0;">Tu Guía Maestra de Marketing 2026</h2>
-            <p style="color: #e2e8f0; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">
-                Hemos preparado esta guía especialmente para ayudarte a impulsar tu negocio con las estrategias de marketing más efectivas para este año.
-            </p>
-            <p style="color: #ffffff; font-size: 16px; line-height: 1.6; margin: 0;">
-                📎 <strong>Encontrarás la guía adjunta a este email.</strong>
-            </p>
-        </div>
-        
-        <div style="background-color: #1e293b; border-radius: 12px; padding: 25px; margin-bottom: 30px;">
-            <h3 style="color: #ffffff; font-size: 18px; margin: 0 0 15px 0;">¿Quieres ir más allá?</h3>
-            <p style="color: #94a3b8; font-size: 14px; line-height: 1.6; margin: 0 0 15px 0;">
-                Agenda una auditoría gratuita con nuestro equipo y descubre cómo podemos ayudarte a escalar tu negocio.
-            </p>
-            <p style="color: #a78bfa; font-size: 14px; margin: 0;">
-                📞 +34 611 436 663<br>
-                ✉️ info@destacaenlinea.com<br>
-                🌐 destacaenlinea.com
-            </p>
-        </div>
-        
-        <div style="text-align: center; padding-top: 20px; border-top: 1px solid #334155;">
-            <p style="color: #64748b; font-size: 12px; margin: 0;">
-                © 2026 Destaca en Línea - Agencia de Marketing Digital en Madrid
-            </p>
-        </div>
-    </div>
+    """Envío de la guía de marketing (marca + firma)."""
+    body = f"""
+      <p>¡Gracias por tu interés!</p>
+      <p>Hemos preparado esta <strong>Guía Maestra de Marketing 2026</strong> para ayudarte a impulsar tu negocio con las estrategias más efectivas del año.</p>
+      <p>📎 <strong>Encontrarás la guía adjunta a este email.</strong></p>
+      <p>¿Quieres ir más allá? Agenda una auditoría gratuita con nuestro equipo escribiéndonos a <a href="mailto:info@destacaenlinea.com" style="color:{BRAND_VIOLET};">info@destacaenlinea.com</a>.</p>
     """
+    return render_branded_email("Tu Guía Maestra de Marketing 2026", body)
 
 
-# Instancia global del servicio
 email_service = EmailService()

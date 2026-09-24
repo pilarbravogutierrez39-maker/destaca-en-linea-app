@@ -21,6 +21,8 @@ from routers.analytics import router as analytics_router, admin_router as analyt
 from routers.media import admin_router as media_admin_router
 from routers.users_mgmt import admin_router as users_admin_router
 from routers.services_mgmt import router as services_router, admin_router as services_admin_router, seed_services
+from routers.client_auth import router as client_auth_router
+from routers.portal import router as portal_router, webhook_router as stripe_webhook_router
 
 # Logging configuration
 logging.basicConfig(
@@ -88,6 +90,9 @@ app.include_router(media_admin_router)
 app.include_router(users_admin_router)
 app.include_router(services_router)
 app.include_router(services_admin_router)
+app.include_router(client_auth_router)
+app.include_router(portal_router)
+app.include_router(stripe_webhook_router)
 
 # Mount static files for uploaded images
 app.mount("/api/uploads", StaticFiles(directory=str(UPLOADS_DIR)), name="uploads")

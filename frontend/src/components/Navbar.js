@@ -95,6 +95,13 @@ const Navbar = () => {
             >
               {t('nav.blog')}
             </Link>
+            <Link
+              to="/portal/login"
+              className="text-white hover:text-violet-400 transition-colors duration-300 font-medium"
+              data-testid="nav-portal-btn"
+            >
+              {t('nav.clientArea', 'Área de Clientes')}
+            </Link>
             <LanguageSelector />
             <button
               onClick={() => scrollToSection('contacto')}
@@ -158,6 +165,14 @@ const Navbar = () => {
               data-testid="mobile-nav-blog-btn"
             >
               {t('nav.blog')}
+            </Link>
+            <Link
+              to="/portal/login"
+              onClick={() => setIsOpen(false)}
+              className="block w-full text-left px-4 py-3 text-white hover:text-violet-400 hover:bg-white/5 rounded-lg transition-colors"
+              data-testid="mobile-nav-portal-btn"
+            >
+              {t('nav.clientArea', 'Área de Clientes')}
             </Link>
             <div className="px-4 py-3">
               <LanguageSelector />

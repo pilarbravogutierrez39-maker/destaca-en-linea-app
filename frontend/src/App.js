@@ -13,10 +13,16 @@ import TerminosCondicionesPage from '@/pages/TerminosCondicionesPage';
 import BlogsPage from '@/pages/BlogsPage';
 import BlogDetailPage from '@/pages/BlogDetailPage';
 import AdminDashboard from '@/pages/AdminDashboard';
+import { ClientAuthProvider } from '@/context/ClientAuthContext';
+import PortalProtectedRoute from '@/components/portal/PortalProtectedRoute';
+import ClientLoginPage from '@/pages/portal/ClientLoginPage';
+import ClientRegisterPage from '@/pages/portal/ClientRegisterPage';
+import ClientDashboardPage from '@/pages/portal/ClientDashboardPage';
+import PaymentResultPage from '@/pages/portal/PaymentResultPage';
 
 const PublicOverlays = () => {
   const location = useLocation();
-  if (location.pathname.startsWith('/admin')) return null;
+  if (location.pathname.startsWith('/admin') || location.pathname.startsWith('/portal')) return null;
   return (
     <>
       <CookieBanner />
@@ -29,22 +35,43 @@ const PublicOverlays = () => {
 function App() {
   return (
     <BrowserRouter>
-      <ScrollToTop />
-      <PageTracker />
-      <div className="App min-h-screen bg-background text-foreground">
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/servicios/email-marketing" element={<EmailMarketingPage />} />
-          <Route path="/servicios/:slug" element={<ServiceDetailPage />} />
-          <Route path="/politica-privacidad" element={<PoliticaPrivacidadPage />} />
-          <Route path="/terminos-condiciones" element={<TerminosCondicionesPage />} />
-          <Route path="/blog" element={<BlogsPage />} />
-          <Route path="/blog/:slug" element={<BlogDetailPage />} />
-          <Route path="/admin" element={<AdminDashboard />} />
-        </Routes>
-        <Toaster richColors />
-        <PublicOverlays />
-      </div>
+      <ClientAuthProvider>
+        <ScrollToTop />
+        <PageTracker />
+        <div className="App min-h-screen bg-background text-foreground">
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/servicios/email-marketing" element={<EmailMarketingPage />} />
+            <Route path="/servicios/:slug" element={<ServiceDetailPage />} />
+            <Route path="/politica-privacidad" element={<PoliticaPrivacidadPage />} />
+            <Route path="/terminos-condiciones" element={<TerminosCondicionesPage />} />
+            <Route path="/blog" element={<BlogsPage />} />
+            <Route path="/blog/:slug" element={<BlogDetailPage />} />
+            <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/portal/login" element={<ClientLoginPage />} />
+            <Route path="/portal/registro" element={<ClientRegisterPage />} />
+            <Route
+              path="/portal/dashboard"
+              element={
+                <PortalProtectedRoute>
+                  <ClientDashboardPage />
+                </PortalProtectedRoute>
+              }
+            />
+            <Route
+              path="/portal/pago/exito"
+              element={
+                <PortalProtectedRoute>
+                  <PaymentResultPage status="success" />
+                </PortalProtectedRoute>
+              }
+            />
+            <Route path="/portal/pago/cancelado" element={<PaymentResultPage status="cancel" />} />
+          </Routes>
+          <Toaster richColors />
+          <PublicOverlays />
+        </div>
+      </ClientAuthProvider>
     </BrowserRouter>
   );
 }

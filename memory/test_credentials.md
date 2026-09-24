@@ -6,11 +6,31 @@
 - Password: Destaca131131*%
 - Role: admin
 
-## Auth Endpoints
+## Admin Auth Endpoints
 - POST /api/admin/login -> {token, role, name}
 - GET /api/admin/me (Bearer token)
 
+## B2B Client Portal (/portal)
+- Register: POST /api/portal/register  (razon_social, tax_id, address{street,city,postal_code,country}, contact_name, email, password) -> {token, client}
+- Login: POST /api/portal/login {email, password} -> {token, client}
+- Me: GET /api/portal/me (Bearer token)
+- Projects: GET /api/portal/projects (Bearer token)
+- Deposit checkout: POST /api/portal/checkout/deposit {project_id, origin_url}
+- Subscription checkout: POST /api/portal/checkout/subscription {project_id, origin_url}
+- Payment status: GET /api/portal/payments/status/{session_id}
+- Stripe webhook: POST /api/webhook/stripe
+
+### Test client account (create fresh via /portal/registro, e.g.)
+- Email: qa.b2b@example.com
+- Password: secret123
+- Razón Social: Acme Global SL / NIF: B12345678
+- Note: registration auto-seeds 2 demo projects (pending) per new client.
+
 ## Notes
-- Users stored in MongoDB `users` collection with bcrypt hashes
-- Roles: admin (full access) / editor (content, no user management)
-- Editor users can be created from the dashboard (Usuarios y Roles module, admin only)
+- Admin users: MongoDB `users` collection (bcrypt). Roles: admin/editor.
+- B2B clients: MongoDB `clients` collection (bcrypt) — SEPARATE from admin users.
+- Client JWT carries scope="client"; admin routes reject client tokens and vice versa.
+- Stripe: BYOK (Flow B) using the user's OWN LIVE keys in backend/.env (STRIPE_API_KEY = rk_live_...).
+  IMPORTANT: Do NOT complete real payments during testing (live mode). Only verify that
+  checkout session creation returns a valid checkout_url + session_id.
+- Email: Resend (user's own account, RESEND_API_KEY), sender info@destacaenlinea.com. Best-effort / non-blocking.
