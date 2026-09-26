@@ -9,18 +9,6 @@ import { useClientAuth, formatApiErrorDetail } from '@/context/ClientAuthContext
 
 const LOGO = 'https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/q28vbdrh_logo_blanco_2000x800.png';
 
-const Field = ({ label, icon: Icon, testid, children }) => (
-  <div>
-    <Label className="text-slate-300 mb-2 block text-sm">{label}</Label>
-    <div className="relative">
-      {Icon && <Icon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />}
-      {children}
-    </div>
-  </div>
-);
-
-const inputCls = 'pl-10 bg-slate-800/60 border-white/10 text-white placeholder:text-slate-500';
-
 export default function ClientRegisterPage() {
   const { register } = useClientAuth();
   const navigate = useNavigate();
@@ -30,8 +18,6 @@ export default function ClientRegisterPage() {
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-
-  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -81,12 +67,34 @@ export default function ClientRegisterPage() {
             <div>
               <p className="text-xs uppercase tracking-wider text-violet-400 font-semibold mb-3">Datos de la empresa</p>
               <div className="grid md:grid-cols-2 gap-4">
-                <Field label="Razón Social" icon={Building2}>
-                  <Input required value={form.razon_social} onChange={set('razon_social')} placeholder="Nombre legal de la empresa" className={inputCls} data-testid="reg-razon-social" />
-                </Field>
-                <Field label="NIF / CIF / EIN" icon={FileText}>
-                  <Input required value={form.tax_id} onChange={set('tax_id')} placeholder="Nº de identificación fiscal" className={inputCls} data-testid="reg-tax-id" />
-                </Field>
+                <div>
+                  <Label className="text-slate-300 mb-2 block text-sm">Razón Social</Label>
+                  <div className="relative">
+                    <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                    <Input
+                      required
+                      value={form.razon_social}
+                      onChange={(e) => setForm((f) => ({ ...f, razon_social: e.target.value }))}
+                      placeholder="Nombre legal de la empresa"
+                      className="pl-10 bg-slate-800/60 border-white/10 text-white placeholder:text-slate-500"
+                      data-testid="reg-razon-social"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <Label className="text-slate-300 mb-2 block text-sm">NIF / CIF / EIN</Label>
+                  <div className="relative">
+                    <FileText className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                    <Input
+                      required
+                      value={form.tax_id}
+                      onChange={(e) => setForm((f) => ({ ...f, tax_id: e.target.value }))}
+                      placeholder="Nº de identificación fiscal"
+                      className="pl-10 bg-slate-800/60 border-white/10 text-white placeholder:text-slate-500"
+                      data-testid="reg-tax-id"
+                    />
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -94,20 +102,51 @@ export default function ClientRegisterPage() {
               <p className="text-xs uppercase tracking-wider text-violet-400 font-semibold mb-3">Dirección fiscal</p>
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="md:col-span-2">
-                  <Field label="Calle y número" icon={MapPin}>
-                    <Input required value={form.street} onChange={set('street')} placeholder="C. de Boston 4, Bajo 4" className={inputCls} data-testid="reg-street" />
-                  </Field>
+                  <Label className="text-slate-300 mb-2 block text-sm">Calle y número</Label>
+                  <div className="relative">
+                    <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                    <Input
+                      required
+                      value={form.street}
+                      onChange={(e) => setForm((f) => ({ ...f, street: e.target.value }))}
+                      placeholder="C. de Boston 4, Bajo 4"
+                      className="pl-10 bg-slate-800/60 border-white/10 text-white placeholder:text-slate-500"
+                      data-testid="reg-street"
+                    />
+                  </div>
                 </div>
-                <Field label="Ciudad">
-                  <Input required value={form.city} onChange={set('city')} placeholder="Madrid" className="bg-slate-800/60 border-white/10 text-white placeholder:text-slate-500" data-testid="reg-city" />
-                </Field>
-                <Field label="Código Postal">
-                  <Input required value={form.postal_code} onChange={set('postal_code')} placeholder="28028" className="bg-slate-800/60 border-white/10 text-white placeholder:text-slate-500" data-testid="reg-postal" />
-                </Field>
+                <div>
+                  <Label className="text-slate-300 mb-2 block text-sm">Ciudad</Label>
+                  <Input
+                    required
+                    value={form.city}
+                    onChange={(e) => setForm((f) => ({ ...f, city: e.target.value }))}
+                    placeholder="Madrid"
+                    className="bg-slate-800/60 border-white/10 text-white placeholder:text-slate-500"
+                    data-testid="reg-city"
+                  />
+                </div>
+                <div>
+                  <Label className="text-slate-300 mb-2 block text-sm">Código Postal</Label>
+                  <Input
+                    required
+                    value={form.postal_code}
+                    onChange={(e) => setForm((f) => ({ ...f, postal_code: e.target.value }))}
+                    placeholder="28028"
+                    className="bg-slate-800/60 border-white/10 text-white placeholder:text-slate-500"
+                    data-testid="reg-postal"
+                  />
+                </div>
                 <div className="md:col-span-2">
-                  <Field label="País">
-                    <Input required value={form.country} onChange={set('country')} placeholder="España" className="bg-slate-800/60 border-white/10 text-white placeholder:text-slate-500" data-testid="reg-country" />
-                  </Field>
+                  <Label className="text-slate-300 mb-2 block text-sm">País</Label>
+                  <Input
+                    required
+                    value={form.country}
+                    onChange={(e) => setForm((f) => ({ ...f, country: e.target.value }))}
+                    placeholder="España"
+                    className="bg-slate-800/60 border-white/10 text-white placeholder:text-slate-500"
+                    data-testid="reg-country"
+                  />
                 </div>
               </div>
             </div>
@@ -116,16 +155,50 @@ export default function ClientRegisterPage() {
               <p className="text-xs uppercase tracking-wider text-violet-400 font-semibold mb-3">Persona de contacto y acceso</p>
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="md:col-span-2">
-                  <Field label="Nombre y apellidos" icon={User}>
-                    <Input required value={form.contact_name} onChange={set('contact_name')} placeholder="Nombre del responsable" className={inputCls} data-testid="reg-contact-name" />
-                  </Field>
+                  <Label className="text-slate-300 mb-2 block text-sm">Nombre y apellidos</Label>
+                  <div className="relative">
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                    <Input
+                      required
+                      value={form.contact_name}
+                      onChange={(e) => setForm((f) => ({ ...f, contact_name: e.target.value }))}
+                      placeholder="Nombre del responsable"
+                      className="pl-10 bg-slate-800/60 border-white/10 text-white placeholder:text-slate-500"
+                      data-testid="reg-contact-name"
+                    />
+                  </div>
                 </div>
-                <Field label="Correo corporativo" icon={Mail}>
-                  <Input required type="email" value={form.email} onChange={set('email')} placeholder="empresa@dominio.com" className={inputCls} data-testid="reg-email" />
-                </Field>
-                <Field label="Contraseña" icon={Lock}>
-                  <Input required type="password" minLength={6} value={form.password} onChange={set('password')} placeholder="Mínimo 6 caracteres" className={inputCls} data-testid="reg-password" />
-                </Field>
+                <div>
+                  <Label className="text-slate-300 mb-2 block text-sm">Correo corporativo</Label>
+                  <div className="relative">
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                    <Input
+                      required
+                      type="email"
+                      value={form.email}
+                      onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+                      placeholder="empresa@dominio.com"
+                      className="pl-10 bg-slate-800/60 border-white/10 text-white placeholder:text-slate-500"
+                      data-testid="reg-email"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <Label className="text-slate-300 mb-2 block text-sm">Contraseña</Label>
+                  <div className="relative">
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                    <Input
+                      required
+                      type="password"
+                      minLength={6}
+                      value={form.password}
+                      onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
+                      placeholder="Mínimo 6 caracteres"
+                      className="pl-10 bg-slate-800/60 border-white/10 text-white placeholder:text-slate-500"
+                      data-testid="reg-password"
+                    />
+                  </div>
+                </div>
               </div>
             </div>
 
