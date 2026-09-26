@@ -71,3 +71,4 @@ users, promotions, services, testimonials, media, pageviews, settings, leads, ch
 
 ---
 *Last updated: June 2026*
+- Fix (Jun 2026): resolved a webpack/Babel build error in `ClientRegisterPage.js` (visual-edits babel-metadata-plugin crashed on a custom `Field` wrapper + identifier-valued props) that showed a "Compiled with problems" overlay on every route. Rewrote the page to the plain inline pattern used by `ClientLoginPage.js`. Verified: `iteration_6.json` (frontend 6/6, no error overlay).
