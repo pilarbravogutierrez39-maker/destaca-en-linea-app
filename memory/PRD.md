@@ -52,6 +52,12 @@ Español (default), English, 中文, Français, Italiano, Svenska
 
 ## B2B Client Portal (ADDED Jun 2026) ✅
 Separate client-facing portal at `/portal` (independent from `/admin`), Spanish, dark violet theme.
+
+### Enhancements (Jun 2026) ✅
+- **Pago Fraccionado Flexible**: deposit modal lets the client choose 30/50/100% of the total; amount computed server-side (`min(pct*total/100, remaining)`), tracked via `amount_paid` → status pending/partial/paid with a progress bar. Invalid % → 400, fully-paid → 400.
+- **Panel de Proyectos (Admin)**: new "Proyectos B2B" admin module (`ProjectsModule.js` + `routers/projects_mgmt.py`): CRUD projects per client, client filter, edit amounts/status/subscription. Auto-seed of demo projects REMOVED — new clients start empty and the agency assigns projects. Endpoints: GET `/api/admin/clients`, GET/POST/PUT/DELETE `/api/admin/projects` (Field ge=0 on amounts).
+- **Historial de Facturas**: client dashboard "Historial de Facturas" section + GET `/api/portal/invoices`. Deposit sessions use `invoice_creation={enabled}`; on payment, `_billing_links` stores invoice_pdf/hosted_invoice_url/receipt_url per transaction for download.
+
 - **Auth** (`clients` collection, bcrypt, JWT scope="client", reused JWT_SECRET): register collects Razón Social, NIF/CIF/EIN, fiscal address (street/city/postal_code/country), contact name, corporate email, password. Login + protected routes. Cross-scope isolation enforced both ways (client token 403 on /admin/*, admin token 403 on /portal/*).
 - **Dashboard** (`/portal/dashboard`, protected): "Proyectos / Pedidos" cards with name, product badge, total + deposit amounts, status (Pendiente/Pagado). Two CTAs enabled only when Pendiente: "Pagar Anticipo del Proyecto" (one-time) + "Suscribirse al Mantenimiento" (recurring). New clients auto-seed 2 demo projects.
 - **Stripe (BYOK / Flow B, raw stripe SDK, LIVE keys in backend/.env)**: `/api/portal/checkout/deposit` → mode=payment dynamic price_data; `/api/portal/checkout/subscription` → mode=subscription price_id from env (STRIPE_PRICE_MAINTENANCE). Both use billing_address_collection='required' + tax_id_collection enabled + customer_email prefill (B2B invoicing). Status via `/api/portal/payments/status/{session_id}` (polls Stripe directly → no webhook required) + webhook `/api/webhook/stripe`. Price IDs in env: STRIPE_PRICE_WEBSITE, STRIPE_PRICE_STORE, STRIPE_PRICE_MAINTENANCE.

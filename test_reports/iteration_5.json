@@ -1,0 +1,33 @@
+{
+  "summary": "Full backend + frontend testing of the 3 new B2B enhancements: (1) flexible % anticipo (30/50/100), (2) admin Proyectos B2B CRUD, (3) Historial de Facturas. Backend: 26/26 pytest tests pass. Auto-seed removal verified (new client -> 0 projects). Admin CRUD (create/list/update/delete + validation) verified with cross-scope auth rejection in BOTH directions (client token -> /api/admin/me returns 403 — the cross-scope bug flagged in iteration_4 is FIXED). Flexible deposit percentages 30/50/100 each return valid https://checkout.stripe.com/... session_ids with server-side amounts min(pct*total/100, remaining); invalid pct=42 -> 400; fully-paid project -> 400. Subscription checkout still returns a valid Stripe URL. GET /api/portal/invoices returns [] when no paid txns (expected) and requires Bearer auth. Frontend: Admin login -> Proyectos B2B sidebar module -> Nuevo proyecto flow works (client dropdown populates, project persists with Pendiente status, edit changes status to partial, delete removes it and shows 'Proyecto eliminado' toast). Client dashboard: demo.cliente@example.com sees 2 project cards + Historial de Facturas section with empty state. 'Pagar Anticipo del Proyecto' opens deposit-modal with 3 percentage options (30%/1440€, 50%/2400€, 100%/4800€) — confirming redirects to checkout.stripe.com/... via POST /api/portal/checkout/deposit (no card entered). Partial status flow: admin edit -> amount_paid=600/4800 renders 'Pago parcial' badge + progress bar (~12.5%) with CTA still enabled; setting to paid (amount_paid=total) renders 'Pagado' badge + 100% progress bar and disables the 'Pagar Anticipo' CTA. Project data reset to pending after test.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Admin > Proyectos B2B > Nuevo proyecto modal", "issues": ["React hydration warnings in console: '<span> cannot be a child of <select>/<option>' — appears to be caused by dev-mode instrumentation wrapping options with <span data-ve-dynamic>. Non-blocking (forms function correctly) but should be cleaned up before prod."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_portal_b2b.py",
+    "/app/test_reports/pytest/portal_b2b.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "portal.py checkout_deposit: server-side percentage validation + remaining-cap logic is correct. Consider adding a max cap so tax_id_collection/customer_creation='always' doesn't create duplicate Stripe customers when the same client pays multiple times — minor.",
+    "projects_mgmt.py admin_create_project: no cap on total_amount / deposit_amount (negative or absurd values accepted since Pydantic uses plain float). Consider Field(ge=0) validators.",
+    "portal.py list_invoices: only returns paid txns — correct, but consider also returning 'pending' invoices for visibility. Non-blocking / product decision.",
+    "auth cross-scope isolation now enforced both ways (verify_admin_token rejects scope='client'). Good."
+  ],
+  "updated_files": ["/app/backend/tests/test_portal_b2b.py"],
+  "success_rate": {"backend": "100% (26/26)", "frontend": "100% (all target flows verified)"},
+  "test_credentials": "Admin: admin@destacaenlinea.com / Destaca131131*% ; Demo client: demo.cliente@example.com / secret123 (2 pre-existing projects). Test also registers fresh testco+<hex>@example.com/secret123 clients per module run.",
+  "seed_data_creation": "Each pytest run creates one fresh TEST_ client + one admin-created project + one fully-paid throwaway project (both deleted at end of module). Frontend UI test also creates+deletes one 'TEST_UI_Project'. Demo project payment_status reset to 'pending' at end of frontend test.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend regression file at /app/backend/tests/test_portal_b2b.py now covers registration, no-auto-seed, admin CRUD, flexible % deposit, invoices empty, and full cross-scope isolation. Live Stripe: only checkout_url + session_id validated (no card entry). Demo client currently has 2 projects (Web Corporativa Multi-idioma 2600€ and Desarrollo E-commerce B2B 4800€) both in 'pending' state after test cleanup. Frontend uses localStorage 'adminToken' (admin) / 'portalToken' (client).",
+  "rca of the issue": "No open issues — the cross-scope auth bug from iteration_4 has been resolved and all target flows for the 3 new features work end-to-end."
+}

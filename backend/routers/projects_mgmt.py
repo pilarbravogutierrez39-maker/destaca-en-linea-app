@@ -1,6 +1,6 @@
 # Admin management of B2B client projects/orders
 from fastapi import APIRouter, HTTPException, Header
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from datetime import datetime, timezone
 from typing import Optional
 import uuid
@@ -19,8 +19,8 @@ class ProjectInput(BaseModel):
     description: str = ""
     product_key: str = "custom"
     currency: str = "eur"
-    total_amount: float = 0
-    deposit_amount: float = 0
+    total_amount: float = Field(0, ge=0)
+    deposit_amount: float = Field(0, ge=0)
 
 
 class ProjectUpdate(BaseModel):
@@ -28,10 +28,10 @@ class ProjectUpdate(BaseModel):
     description: Optional[str] = None
     product_key: Optional[str] = None
     currency: Optional[str] = None
-    total_amount: Optional[float] = None
-    deposit_amount: Optional[float] = None
+    total_amount: Optional[float] = Field(None, ge=0)
+    deposit_amount: Optional[float] = Field(None, ge=0)
     payment_status: Optional[str] = None
-    amount_paid: Optional[float] = None
+    amount_paid: Optional[float] = Field(None, ge=0)
     subscription_status: Optional[str] = None
 
 
