@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import {
   LogOut, Loader2, CreditCard, RefreshCw, Store, Globe, Layers,
   CheckCircle2, Clock, Building2, X, FileText, Download, Receipt,
+  Wrench, Bug, Search, Sparkles, Headphones,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
@@ -22,6 +23,14 @@ const PAY_STATUS = {
   partial: { label: 'Pago parcial', cls: 'bg-sky-500/15 text-sky-300', Icon: Clock },
   paid: { label: 'Pagado', cls: 'bg-emerald-500/15 text-emerald-300', Icon: CheckCircle2 },
 };
+
+const MAINT_FEATURES = [
+  { icon: Bug, text: 'Solución de bugs y errores del sitio' },
+  { icon: RefreshCw, text: 'Actualizaciones de seguridad y plugins' },
+  { icon: Search, text: 'Mejoras de posicionamiento (SEO)' },
+  { icon: Sparkles, text: 'Cambios y ajustes de contenido' },
+  { icon: Headphones, text: 'Soporte técnico prioritario' },
+];
 
 const money = (v, c) =>
   new Intl.NumberFormat('es-ES', { style: 'currency', currency: (c || 'eur').toUpperCase() }).format(Number(v) || 0);
@@ -182,7 +191,9 @@ function InvoiceRow({ inv }) {
   const url = inv.invoice_pdf || inv.hosted_invoice_url || inv.receipt_url;
   const concept = inv.type === 'subscription'
     ? 'Mantenimiento web'
-    : `Anticipo${inv.percentage ? ` (${inv.percentage}%)` : ''}`;
+    : inv.type === 'maintenance'
+      ? 'Mantenimiento y Soporte'
+      : `Anticipo${inv.percentage ? ` (${inv.percentage}%)` : ''}`;
   return (
     <div className="flex items-center justify-between gap-3 p-4 hover:bg-white/5 transition-colors" data-testid={`invoice-row-${inv.session_id}`}>
       <div className="flex items-center gap-3 min-w-0">
@@ -195,10 +206,10 @@ function InvoiceRow({ inv }) {
         </div>
       </div>
       <div className="flex items-center gap-4 shrink-0">
-        <span className="text-white text-sm font-semibold">{money(inv.amount, inv.currency)}</span>
+        <span className="text-white text-sm font-semibold">{inv.amount ? money(inv.amount, inv.currency) : ''}</span>
         {url ? (
           <a href={url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-violet-300 hover:text-violet-200 text-sm" data-testid={`invoice-download-${inv.session_id}`}>
-            <Download className="w-4 h-4" /> Factura
+            <Download className="w-4 h-4" /> Descargar
           </a>
         ) : (
           <span className="text-xs text-slate-600">—</span>
@@ -208,29 +219,103 @@ function InvoiceRow({ inv }) {
   );
 }
 
+function MaintenanceCard({ active, busy, onSubscribe }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="bg-slate-900/70 border border-white/10 rounded-3xl overflow-hidden"
+      data-testid="maintenance-card"
+    >
+      <div className="p-8 bg-gradient-to-br from-violet-600/20 to-pink-600/10 border-b border-white/10">
+        <div className="flex items-center gap-3 mb-2">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-600 to-pink-600 flex items-center justify-center">
+            <Wrench className="w-6 h-6 text-white" />
+          </div>
+          <div>
+            <h2 className="text-xl font-bold text-white">Mantenimiento y Soporte Web Mensual</h2>
+            <p className="text-violet-200 text-sm">Soporte manual gestionado por nuestro equipo</p>
+          </div>
+        </div>
+        <p className="text-slate-300 text-sm leading-relaxed mt-3">
+          Nos encargamos del cuidado continuo de tu sitio web con intervención manual de nuestros especialistas.
+          Suscripción mensual que puedes cancelar cuando quieras.
+        </p>
+      </div>
+
+      <div className="p-8">
+        <ul className="space-y-3 mb-8">
+          {MAINT_FEATURES.map((f, i) => {
+            const FIcon = f.icon;
+            return (
+              <li key={i} className="flex items-center gap-3 text-slate-200 text-sm">
+                <span className="w-8 h-8 rounded-lg bg-violet-500/15 flex items-center justify-center shrink-0">
+                  <FIcon className="w-4 h-4 text-violet-300" />
+                </span>
+                {f.text}
+              </li>
+            );
+          })}
+        </ul>
+
+        {active ? (
+          <div className="w-full text-center text-sm text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 rounded-full py-3 flex items-center justify-center gap-2" data-testid="maintenance-active">
+            <CheckCircle2 className="w-4 h-4" /> Suscripción activa · gracias por confiar en nosotros
+          </div>
+        ) : (
+          <Button
+            disabled={!!busy}
+            onClick={onSubscribe}
+            className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-500 hover:to-pink-500 text-white rounded-full py-6"
+            data-testid="maintenance-subscribe-btn"
+          >
+            {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : (<><CreditCard className="w-4 h-4 mr-2" /> Suscribirme al Mantenimiento</>)}
+          </Button>
+        )}
+        <p className="text-[11px] text-slate-500 text-center mt-3">
+          Pago seguro con Stripe · se te enviará un recibo por correo cada mes.
+        </p>
+      </div>
+    </motion.div>
+  );
+}
+
 export default function ClientDashboardPage() {
-  const { client, logout } = useClientAuth();
+  const { client, logout, refresh } = useClientAuth();
   const navigate = useNavigate();
+  const isIndividual = client?.account_type === 'individual';
+
   const [projects, setProjects] = useState([]);
   const [invoices, setInvoices] = useState([]);
+  const [maintActive, setMaintActive] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState({});
+  const [maintBusy, setMaintBusy] = useState(false);
   const [depositProject, setDepositProject] = useState(null);
 
   const load = useCallback(async () => {
     try {
-      const [p, inv] = await Promise.all([
-        portalApi.get('/projects'),
-        portalApi.get('/invoices').catch(() => ({ data: [] })),
-      ]);
-      setProjects(p.data);
-      setInvoices(inv.data);
+      if (isIndividual) {
+        const [m, inv] = await Promise.all([
+          portalApi.get('/maintenance').catch(() => ({ data: { status: 'none' } })),
+          portalApi.get('/invoices').catch(() => ({ data: [] })),
+        ]);
+        setMaintActive(m.data.status === 'active');
+        setInvoices(inv.data);
+      } else {
+        const [p, inv] = await Promise.all([
+          portalApi.get('/projects'),
+          portalApi.get('/invoices').catch(() => ({ data: [] })),
+        ]);
+        setProjects(p.data);
+        setInvoices(inv.data);
+      }
     } catch (e) {
-      toast.error('No se pudieron cargar los proyectos');
+      toast.error('No se pudieron cargar los datos');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [isIndividual]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -238,9 +323,7 @@ export default function ClientDashboardPage() {
     setBusy((b) => ({ ...b, [projectId]: 'deposit' }));
     try {
       const { data } = await portalApi.post('/checkout/deposit', {
-        project_id: projectId,
-        origin_url: window.location.origin,
-        percentage,
+        project_id: projectId, origin_url: window.location.origin, percentage,
       });
       window.location.href = data.checkout_url;
     } catch (err) {
@@ -253,8 +336,7 @@ export default function ClientDashboardPage() {
     setBusy((b) => ({ ...b, [projectId]: 'subscription' }));
     try {
       const { data } = await portalApi.post('/checkout/subscription', {
-        project_id: projectId,
-        origin_url: window.location.origin,
+        project_id: projectId, origin_url: window.location.origin,
       });
       window.location.href = data.checkout_url;
     } catch (err) {
@@ -263,10 +345,23 @@ export default function ClientDashboardPage() {
     }
   };
 
+  const subscribeMaintenance = async () => {
+    setMaintBusy(true);
+    try {
+      const { data } = await portalApi.post('/checkout/maintenance', { origin_url: window.location.origin });
+      window.location.href = data.checkout_url;
+    } catch (err) {
+      toast.error(err.response?.data?.detail || 'No se pudo iniciar la suscripción');
+      setMaintBusy(false);
+    }
+  };
+
   const handleLogout = () => {
     logout();
     navigate('/portal/login');
   };
+
+  const displayName = client?.razon_social || client?.name || client?.contact_name;
 
   return (
     <div className="min-h-screen bg-slate-950">
@@ -276,9 +371,9 @@ export default function ClientDashboardPage() {
           <div className="flex items-center gap-4">
             <div className="text-right hidden sm:block">
               <p className="text-white text-sm font-medium flex items-center gap-1.5 justify-end" data-testid="client-company-name">
-                <Building2 className="w-3.5 h-3.5 text-violet-400" />{client?.razon_social}
+                <Building2 className="w-3.5 h-3.5 text-violet-400" />{displayName}
               </p>
-              <p className="text-slate-500 text-xs">{client?.contact_name}</p>
+              <p className="text-slate-500 text-xs">{isIndividual ? 'Cuenta particular' : client?.contact_name}</p>
             </div>
             <Button variant="ghost" onClick={handleLogout} className="text-slate-300 hover:text-white hover:bg-white/5" data-testid="logout-button">
               <LogOut className="w-4 h-4 sm:mr-2" /> <span className="hidden sm:inline">Salir</span>
@@ -289,13 +384,23 @@ export default function ClientDashboardPage() {
 
       <main className="max-w-6xl mx-auto px-6 py-10">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-white" data-testid="dashboard-title">Mis Proyectos / Pedidos</h1>
-          <p className="text-slate-400 mt-1">Gestiona el estado y los pagos de tus proyectos con Destaca en Línea.</p>
+          <h1 className="text-3xl font-bold text-white" data-testid="dashboard-title">
+            {isIndividual ? 'Mi Servicio de Soporte' : 'Mis Proyectos / Pedidos'}
+          </h1>
+          <p className="text-slate-400 mt-1">
+            {isIndividual
+              ? 'Gestiona tu suscripción de mantenimiento y consulta tus recibos.'
+              : 'Gestiona el estado y los pagos de tus proyectos con Destaca en Línea.'}
+          </p>
         </div>
 
         {loading ? (
           <div className="flex justify-center py-24" data-testid="projects-loading">
             <Loader2 className="w-8 h-8 text-violet-500 animate-spin" />
+          </div>
+        ) : isIndividual ? (
+          <div className="max-w-2xl">
+            <MaintenanceCard active={maintActive} busy={maintBusy} onSubscribe={subscribeMaintenance} />
           </div>
         ) : projects.length === 0 ? (
           <div className="text-center py-20 text-slate-500 border border-dashed border-white/10 rounded-2xl" data-testid="projects-empty">
@@ -305,27 +410,21 @@ export default function ClientDashboardPage() {
         ) : (
           <div className="grid md:grid-cols-2 gap-6" data-testid="projects-grid">
             {projects.map((p) => (
-              <ProjectCard
-                key={p.id}
-                project={p}
-                onDeposit={setDepositProject}
-                onSubscribe={handleSubscribe}
-                busy={busy[p.id]}
-              />
+              <ProjectCard key={p.id} project={p} onDeposit={setDepositProject} onSubscribe={handleSubscribe} busy={busy[p.id]} />
             ))}
           </div>
         )}
 
-        {/* Invoice history */}
+        {/* Payment history */}
         <section className="mt-12" data-testid="invoices-section">
           <div className="flex items-center gap-2 mb-4">
             <FileText className="w-5 h-5 text-violet-400" />
-            <h2 className="text-xl font-bold text-white">Historial de Facturas</h2>
+            <h2 className="text-xl font-bold text-white">{isIndividual ? 'Historial de Recibos' : 'Historial de Facturas'}</h2>
           </div>
           <div className="rounded-2xl bg-slate-900/60 border border-white/10 overflow-hidden">
             {invoices.length === 0 ? (
               <div className="p-8 text-center text-slate-500 text-sm" data-testid="invoices-empty">
-                Aún no hay pagos registrados. Tus facturas aparecerán aquí tras tu primer pago.
+                Aún no hay pagos registrados. Tus {isIndividual ? 'recibos' : 'facturas'} aparecerán aquí tras tu primer pago.
               </div>
             ) : (
               <div className="divide-y divide-white/5">

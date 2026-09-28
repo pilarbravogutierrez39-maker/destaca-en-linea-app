@@ -69,13 +69,27 @@ export const ClientAuthProvider = ({ children }) => {
     return data.client;
   };
 
+  const registerIndividual = async (payload) => {
+    const { data } = await portalApi.post('/register/individual', payload);
+    localStorage.setItem(TOKEN_KEY, data.token);
+    setClient(data.client);
+    return data.client;
+  };
+
+  const refresh = async () => {
+    try {
+      const { data } = await portalApi.get('/me');
+      setClient(data);
+    } catch (e) { /* ignore */ }
+  };
+
   const logout = () => {
     localStorage.removeItem(TOKEN_KEY);
     setClient(null);
   };
 
   return (
-    <ClientAuthContext.Provider value={{ client, loading, login, register, logout }}>
+    <ClientAuthContext.Provider value={{ client, loading, login, register, registerIndividual, refresh, logout }}>
       {children}
     </ClientAuthContext.Provider>
   );

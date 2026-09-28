@@ -95,20 +95,20 @@ const Navbar = () => {
             >
               {t('nav.blog')}
             </Link>
-            <Link
-              to="/portal/login"
-              className="text-white hover:text-violet-400 transition-colors duration-300 font-medium"
-              data-testid="nav-portal-btn"
-            >
-              {t('nav.clientArea', 'Área de Clientes')}
-            </Link>
-            <LanguageSelector />
             <button
               onClick={() => scrollToSection('contacto')}
-              className="h-12 px-8 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white font-medium transition-all duration-300 shadow-[0_0_20px_-5px_rgba(124,58,237,0.5)] hover:shadow-[0_0_30px_-5px_rgba(124,58,237,0.6)] hover:-translate-y-1"
+              className="text-white hover:text-violet-400 transition-colors duration-300 font-medium"
               data-testid="nav-contacto-btn"
             >
               {t('nav.contact')}
+            </button>
+            <LanguageSelector />
+            <button
+              onClick={() => navigate('/portal/login')}
+              className="h-12 px-8 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white font-medium transition-all duration-300 shadow-[0_0_20px_-5px_rgba(124,58,237,0.5)] hover:shadow-[0_0_30px_-5px_rgba(124,58,237,0.6)] hover:-translate-y-1"
+              data-testid="nav-portal-btn"
+            >
+              {t('nav.clientArea', 'Área de Clientes')}
             </button>
           </div>
 
@@ -166,23 +166,22 @@ const Navbar = () => {
             >
               {t('nav.blog')}
             </Link>
-            <Link
-              to="/portal/login"
-              onClick={() => setIsOpen(false)}
+            <button
+              onClick={() => scrollToSection('contacto')}
               className="block w-full text-left px-4 py-3 text-white hover:text-violet-400 hover:bg-white/5 rounded-lg transition-colors"
-              data-testid="mobile-nav-portal-btn"
+              data-testid="mobile-nav-contacto-btn"
             >
-              {t('nav.clientArea', 'Área de Clientes')}
-            </Link>
+              {t('nav.contact')}
+            </button>
             <div className="px-4 py-3">
               <LanguageSelector />
             </div>
             <button
-              onClick={() => scrollToSection('contacto')}
+              onClick={() => { setIsOpen(false); navigate('/portal/login'); }}
               className="block w-full px-4 py-3 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white font-medium text-center"
-              data-testid="mobile-nav-contacto-btn"
+              data-testid="mobile-nav-portal-btn"
             >
-              {t('nav.contactBtn')}
+              {t('nav.clientArea', 'Área de Clientes')}
             </button>
           </div>
         </motion.div>

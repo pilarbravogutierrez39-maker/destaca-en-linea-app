@@ -205,27 +205,60 @@ def get_client_welcome_template(contact_name: str, razon_social: str) -> str:
     )
 
 
+def get_individual_welcome_template(name: str) -> str:
+    body = f"""
+      <p>Hola <strong>{escape(name)}</strong>,</p>
+      <p>¡Bienvenido a <strong>Destaca en Línea</strong>! Tu cuenta ya está lista.</p>
+      <p>Desde tu panel privado podrás contratar nuestro servicio de <strong>Mantenimiento y Soporte Web Mensual</strong>: un soporte manual que incluye solución de bugs, actualizaciones, mejoras de posicionamiento (SEO) y ajustes de tu sitio web, gestionados directamente por nuestro equipo.</p>
+      <p>Si tienes cualquier duda, responde directamente a este correo y te atenderemos.</p>
+    """
+    return render_branded_email(
+        f"Bienvenido, {escape(name)}",
+        body,
+        cta_text="Acceder a mi panel",
+        cta_link="https://www.destacaenlinea.com/portal/login",
+    )
+
+
 def get_order_confirmation_template(contact_name: str, project_name: str, amount, currency: str, kind: str) -> str:
-    is_sub = kind == "subscription"
-    kind_label = "Suscripción de Mantenimiento Web Mensual" if is_sub else "Anticipo del Proyecto"
+    is_maintenance = kind == "maintenance"
+    is_sub = kind in ("subscription", "maintenance")
+    if is_maintenance:
+        kind_label = "Mantenimiento y Soporte Web Mensual"
+    elif kind == "subscription":
+        kind_label = "Suscripción de Mantenimiento Web Mensual"
+    else:
+        kind_label = "Anticipo del Proyecto"
     amount_html = ""
     if not is_sub and amount:
         amount_html = f"<p style='margin:6px 0;'><strong>Importe abonado:</strong> {amount:.2f} {currency.upper()}</p>"
-    intro = "tu suscripción de mantenimiento ha quedado activada" if is_sub else "hemos recibido correctamente el pago de tu anticipo"
+    if is_maintenance:
+        intro = "hemos activado tu servicio de Mantenimiento y Soporte Web Mensual"
+    elif kind == "subscription":
+        intro = "tu suscripción de mantenimiento ha quedado activada"
+    else:
+        intro = "hemos recibido correctamente el pago de tu anticipo"
+    closing = (
+        "Adjuntamos el recibo de tu suscripción, que también podrás consultar desde tu panel de cliente. Nuestro equipo dará soporte a tu sitio de forma manual."
+        if is_maintenance else
+        "Encontrarás la factura y todos los detalles fiscales asociados a tu empresa en tu cuenta de facturación. Nuestro equipo continuará con los siguientes pasos del proyecto."
+    )
+    heading = "Recibo de pago ✓" if is_maintenance else "Pago confirmado ✓"
+    label_line = "Concepto" if is_maintenance else "Proyecto"
     body = f"""
       <p>Hola <strong>{escape(contact_name)}</strong>,</p>
       <p>Te confirmamos que {intro}. ¡Gracias por confiar en Destaca en Línea!</p>
       <div style="background-color:#f5f3ff;border-left:4px solid {BRAND_VIOLET};border-radius:10px;padding:16px 18px;margin:18px 0;">
-        <p style="margin:6px 0;"><strong>Proyecto:</strong> {escape(project_name)}</p>
-        <p style="margin:6px 0;"><strong>Concepto:</strong> {kind_label}</p>
+        <p style="margin:6px 0;"><strong>{label_line}:</strong> {escape(project_name)}</p>
+        <p style="margin:6px 0;"><strong>Servicio:</strong> {kind_label}</p>
         {amount_html}
       </div>
-      <p>Encontrarás la factura y todos los detalles fiscales asociados a tu empresa en tu cuenta de facturación. Nuestro equipo continuará con los siguientes pasos del proyecto.</p>
+      <p>{closing}</p>
     """
     return render_branded_email(
-        "Pago confirmado ✓",
+        heading,
         body,
-        cta_text="Ver mis proyectos",
+        cta_text="Ir a mi panel",
         cta_link="https://www.destacaenlinea.com/portal/dashboard",
     )
 

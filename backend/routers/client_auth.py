@@ -10,7 +10,7 @@ import bcrypt
 import jwt
 
 from config import db
-from email_service import email_service, get_client_welcome_template
+from email_service import email_service, get_client_welcome_template, get_individual_welcome_template
 
 logger = logging.getLogger(__name__)
 
@@ -44,6 +44,13 @@ class ClientRegisterInput(BaseModel):
 class ClientLoginInput(BaseModel):
     email: EmailStr
     password: str
+
+
+class IndividualRegisterInput(BaseModel):
+    full_name: str = Field(min_length=2)
+    email: EmailStr
+    password: str = Field(min_length=6)
+    phone: Optional[str] = None
 
 
 class ClientTokenResponse(BaseModel):
@@ -98,11 +105,15 @@ def verify_client_token(authorization: str = None) -> dict:
 def _client_public(doc: dict) -> dict:
     return {
         "id": doc["id"],
-        "razon_social": doc["razon_social"],
-        "tax_id": doc["tax_id"],
-        "address": doc["address"],
-        "contact_name": doc["contact_name"],
+        "account_type": doc.get("account_type", "business"),
+        "razon_social": doc.get("razon_social", ""),
+        "name": doc.get("name") or doc.get("contact_name", ""),
+        "tax_id": doc.get("tax_id", ""),
+        "address": doc.get("address"),
+        "contact_name": doc.get("contact_name", ""),
+        "phone": doc.get("phone", ""),
         "email": doc["email"],
+        "maintenance_status": doc.get("maintenance_status", "none"),
         "created_at": doc.get("created_at"),
     }
 
@@ -121,6 +132,7 @@ async def register_client(input: ClientRegisterInput):
     client_id = str(uuid.uuid4())
     doc = {
         "id": client_id,
+        "account_type": "business",
         "razon_social": input.razon_social.strip(),
         "tax_id": input.tax_id.strip(),
         "address": input.address.model_dump(),
@@ -146,13 +158,53 @@ async def register_client(input: ClientRegisterInput):
     return ClientTokenResponse(success=True, token=token, client=_client_public(doc))
 
 
+@router.post("/register/individual", response_model=ClientTokenResponse)
+async def register_individual(input: IndividualRegisterInput):
+    email = input.email.strip().lower()
+    existing = await db.clients.find_one({"email": email})
+    if existing:
+        raise HTTPException(status_code=409, detail="Ya existe una cuenta con este correo.")
+
+    client_id = str(uuid.uuid4())
+    name = input.full_name.strip()
+    doc = {
+        "id": client_id,
+        "account_type": "individual",
+        "name": name,
+        "contact_name": name,
+        "razon_social": "",
+        "tax_id": "",
+        "address": None,
+        "phone": (input.phone or "").strip(),
+        "email": email,
+        "password_hash": hash_password(input.password),
+        "maintenance_status": "none",
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.clients.insert_one(doc)
+    logger.info(f"New individual client registered: {name} ({email})")
+
+    try:
+        await email_service.send_email(
+            to=email,
+            subject=f"Bienvenido a Destaca en Línea, {name}",
+            html_content=get_individual_welcome_template(name),
+        )
+    except Exception as e:
+        logger.error(f"Welcome email failed: {e}")
+
+    token = generate_client_token(client_id, email, name)
+    return ClientTokenResponse(success=True, token=token, client=_client_public(doc))
+
+
 @router.post("/login", response_model=ClientTokenResponse)
 async def login_client(input: ClientLoginInput):
     email = input.email.strip().lower()
     client = await db.clients.find_one({"email": email})
     if not client or not verify_password(input.password, client.get("password_hash", "")):
         raise HTTPException(status_code=401, detail="Correo o contraseña incorrectos.")
-    token = generate_client_token(client["id"], email, client["razon_social"])
+    display = client.get("razon_social") or client.get("name") or client.get("contact_name") or "Cliente"
+    token = generate_client_token(client["id"], email, display)
     return ClientTokenResponse(success=True, token=token, client=_client_public(client))
 
 

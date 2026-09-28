@@ -40,6 +40,10 @@ class DepositCheckoutRequest(CheckoutRequest):
     percentage: int = 100  # 30 / 50 / 100 of the project total (capped at remaining)
 
 
+class MaintenanceCheckoutRequest(BaseModel):
+    origin_url: str
+
+
 def _sget(obj, key):
     if obj is None:
         return None
@@ -196,6 +200,55 @@ async def checkout_subscription(req: CheckoutRequest, authorization: str = Heade
     return {"checkout_url": session.url, "session_id": session.id}
 
 
+@router.get("/maintenance")
+async def maintenance_status(authorization: str = Header(None)):
+    client = await _get_client(authorization)
+    return {
+        "status": client.get("maintenance_status", "none"),
+        "subscription_id": client.get("maintenance_subscription_id"),
+    }
+
+
+@router.post("/checkout/maintenance")
+async def checkout_maintenance(req: MaintenanceCheckoutRequest, authorization: str = Header(None)):
+    """Monthly maintenance subscription. For individuals only a receipt is issued (no tax_id collection)."""
+    client = await _get_client(authorization)
+    if not STRIPE_PRICE_MAINTENANCE:
+        raise HTTPException(status_code=500, detail="No hay un plan de mantenimiento configurado.")
+    if client.get("maintenance_status") == "active":
+        raise HTTPException(status_code=400, detail="Ya tienes el mantenimiento activo.")
+
+    is_individual = client.get("account_type") == "individual"
+    kwargs = dict(
+        mode="subscription",
+        line_items=[{"price": STRIPE_PRICE_MAINTENANCE, "quantity": 1}],
+        customer_email=client["email"],
+        success_url=f"{req.origin_url}/portal/pago/exito?session_id={{CHECKOUT_SESSION_ID}}",
+        cancel_url=f"{req.origin_url}/portal/pago/cancelado",
+        metadata={"type": "maintenance", "client_id": client["id"]},
+    )
+    if not is_individual:
+        kwargs["billing_address_collection"] = "required"
+        kwargs["tax_id_collection"] = {"enabled": True}
+
+    try:
+        session = stripe.checkout.Session.create(**kwargs)
+    except stripe.error.StripeError as e:
+        logger.error(f"Stripe maintenance session error: {e}")
+        raise HTTPException(status_code=502, detail=f"No se pudo iniciar la suscripción: {getattr(e, 'user_message', None) or str(e)}")
+
+    await db.payment_transactions.insert_one({
+        "session_id": session.id,
+        "type": "maintenance",
+        "client_id": client["id"],
+        "currency": "eur",
+        "status": "initiated",
+        "payment_status": "pending",
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    })
+    return {"checkout_url": session.url, "session_id": session.id}
+
+
 async def _billing_links(session_obj):
     """Best-effort retrieval of invoice PDF / hosted invoice / receipt from a session."""
     invoice_pdf = hosted = receipt = None
@@ -219,7 +272,7 @@ async def _billing_links(session_obj):
 
 
 async def _apply_paid(session_obj, txn):
-    """Mark project as paid/partial or subscribed and send confirmation email (called once per txn)."""
+    """Mark project/maintenance as paid and send confirmation/receipt email (called once per txn)."""
     kind = txn.get("type")
     invoice_pdf, hosted, receipt = await _billing_links(session_obj)
     await db.payment_transactions.update_one(
@@ -227,7 +280,7 @@ async def _apply_paid(session_obj, txn):
         {"$set": {"invoice_pdf": invoice_pdf, "hosted_invoice_url": hosted, "receipt_url": receipt, "applied": True}},
     )
 
-    project = await db.projects.find_one({"id": txn.get("project_id")})
+    project = await db.projects.find_one({"id": txn.get("project_id")}) if txn.get("project_id") else None
     if project:
         if kind == "deposit":
             total = float(project.get("total_amount", 0) or 0)
@@ -240,19 +293,34 @@ async def _apply_paid(session_obj, txn):
                 {"$set": {"subscription_status": "active", "stripe_subscription_id": _sget(session_obj, "subscription")}},
             )
 
+    if kind == "maintenance":
+        await db.clients.update_one(
+            {"id": txn.get("client_id")},
+            {"$set": {"maintenance_status": "active", "maintenance_subscription_id": _sget(session_obj, "subscription")}},
+        )
+
     client = await db.clients.find_one({"id": txn.get("client_id")})
-    if client and project:
+    if client:
         try:
-            await email_service.send_email(
-                to=client["email"],
-                subject=f"Confirmación de pago - {project['name']}",
-                html_content=get_order_confirmation_template(
+            if kind == "maintenance":
+                subject = "Recibo - Mantenimiento y Soporte Web Mensual"
+                html = get_order_confirmation_template(
+                    client.get("name") or client.get("contact_name", ""),
+                    "Mantenimiento y Soporte Web Mensual",
+                    txn.get("amount"), txn.get("currency", "eur"), "maintenance",
+                )
+            elif project:
+                subject = f"Confirmación de pago - {project['name']}"
+                html = get_order_confirmation_template(
                     client.get("contact_name", ""), project["name"],
                     txn.get("amount"), txn.get("currency", "eur"), kind,
-                ),
-            )
+                )
+            else:
+                html = None
+            if html:
+                await email_service.send_email(to=client["email"], subject=subject, html_content=html)
         except Exception as e:
-            logger.error(f"Order confirmation email failed: {e}")
+            logger.error(f"Confirmation email failed: {e}")
 
 
 @router.get("/payments/status/{session_id}")
