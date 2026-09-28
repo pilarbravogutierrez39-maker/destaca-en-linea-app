@@ -211,7 +211,7 @@ async def login_client(input: ClientLoginInput):
 @router.get("/me")
 async def get_client_me(authorization: str = Header(None)):
     payload = verify_client_token(authorization)
-    client = await db.clients.find_one({"id": payload["sub"]}, {"_id": 0, "password_hash": 0})
+    client = await db.clients.find_one({"id": payload["sub"]})
     if not client:
         raise HTTPException(status_code=404, detail="Cliente no encontrado")
-    return client
+    return _client_public(client)

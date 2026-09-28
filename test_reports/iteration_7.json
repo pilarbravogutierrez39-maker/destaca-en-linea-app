@@ -1,0 +1,40 @@
+{
+  "summary": "Iteration 7 verified individual account type + maintenance-only dashboard, navbar swap (Área de Clientes as right gradient CTA, Contacto as scroll link), and Stripe webhook signature enforcement. Backend: 11/11 tests passed (individual register + duplicate 409 + /me + /maintenance status none + /checkout/maintenance returns cs_live checkout_url, business regression register/projects/deposit still works, webhook with bad/missing signature returns 400, scope isolation admin<->client). Frontend: navbar CTA text='Área de Clientes' navigates to /portal/login; Contacto scrolls without leaving /. Register /portal/registro shows account-type toggle; selecting Particular reveals individual-note + ind-* fields; submitting redirects to /portal/dashboard which shows a single maintenance-card + invoices-section empty state and NO project cards. Clicking maintenance-subscribe-btn opens https://checkout.stripe.com/... (not completed). Business demo dashboard still shows 2 project cards, deposit buttons and Historial de Facturas, no maintenance-card.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/portal/me", "issue": "Returns raw client doc (does not use _client_public); legacy accounts (e.g. demo.cliente@example.com) lack the account_type field. New accounts persist account_type so this only affects pre-existing docs. Consider normalizing via _client_public for consistency with /login and /register responses."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "HomePage ContactForm select", "issues": ["Pre-existing hydration warning: <span> injected inside <option> by visual-edits babel plugin. Non-blocking (carried over from iteration_6)."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_individual_maintenance.py",
+    "/app/backend/tests/test_portal_b2b.py",
+    "/app/test_reports/pytest/iter7.xml"
+  ],
+  "action_items": [
+    "(Low) Normalize GET /api/portal/me to return via _client_public so account_type is always present, even for legacy clients."
+  ],
+  "critical_code_review_comments": [
+    "portal.py checkout_maintenance correctly toggles billing_address_collection/tax_id_collection off for individuals (receipt-only) — matches spec.",
+    "webhook_router uses stripe.Webhook.construct_event with raw request.body() and now enforces STRIPE_WEBHOOK_SECRET (returns 400 on bad/missing signature). Correct.",
+    "client_auth.register_individual sets account_type='individual', maintenance_status='none', and _client_public exposes them. Good.",
+    "Minor: /api/portal/me bypasses _client_public — inconsistent shape with /login and /register responses (see minor issue above)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_individual_maintenance.py (new)"
+  ],
+  "success_rate": {"backend": "100% (11/11)", "frontend": "100% (all critical flows)"},
+  "test_credentials": "Admin admin@destacaenlinea.com / Destaca131131*%; Demo business demo.cliente@example.com / secret123; Fresh individual created during test (ind.<random>@example.com / secret123).",
+  "seed_data_creation": "Registered fresh individual client via UI + a fresh business client via API for regression. No real Stripe payments completed (LIVE mode).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "All three iteration_7 changes verified end-to-end. Backend suite lives at /app/backend/tests/test_individual_maintenance.py (uses dotenv_values on frontend/.env for BASE_URL). Stripe LIVE — never enter card data; only verify redirects to checkout.stripe.com. Existing minor caveat: GET /api/portal/me returns raw doc; legacy clients may lack account_type field.",
+  "rca of the issue": "N/A — no blocking issues found."
+}
