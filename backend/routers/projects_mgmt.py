@@ -1,6 +1,6 @@
 # Admin management of B2B client projects/orders
 from fastapi import APIRouter, HTTPException, Header
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, EmailStr
 from datetime import datetime, timezone
 from typing import Optional
 import uuid
@@ -47,7 +47,57 @@ async def admin_list_clients(authorization: str = Header(None)):
     # attach project count
     for c in clients:
         c["project_count"] = await db.projects.count_documents({"client_id": c["id"]})
+        c.setdefault("account_type", "business")
     return clients
+
+
+class ClientAdminUpdate(BaseModel):
+    email: Optional[EmailStr] = None
+    contact_name: Optional[str] = None
+    name: Optional[str] = None
+    razon_social: Optional[str] = None
+    tax_id: Optional[str] = None
+    phone: Optional[str] = None
+
+
+@admin_router.put("/clients/{client_id}")
+async def admin_update_client(client_id: str, input: ClientAdminUpdate, authorization: str = Header(None)):
+    verify_admin_token(authorization)
+    client = await db.clients.find_one({"id": client_id})
+    if not client:
+        raise HTTPException(status_code=404, detail="Cliente no encontrado")
+
+    updates = {}
+    data = input.model_dump(exclude_none=True)
+    if "email" in data:
+        new_email = data["email"].strip().lower()
+        dup = await db.clients.find_one({"email": new_email, "id": {"$ne": client_id}})
+        if dup:
+            raise HTTPException(status_code=409, detail="Ya existe otro cliente con ese correo.")
+        updates["email"] = new_email
+    for key in ("contact_name", "name", "razon_social", "tax_id", "phone"):
+        if key in data:
+            updates[key] = (data[key] or "").strip()
+    if not updates:
+        raise HTTPException(status_code=400, detail="Nada que actualizar")
+
+    await db.clients.update_one({"id": client_id}, {"$set": updates})
+    doc = await db.clients.find_one({"id": client_id}, {"_id": 0, "password_hash": 0})
+    doc.setdefault("account_type", "business")
+    doc["project_count"] = await db.projects.count_documents({"client_id": client_id})
+    return doc
+
+
+@admin_router.delete("/clients/{client_id}")
+async def admin_delete_client(client_id: str, authorization: str = Header(None)):
+    verify_admin_token(authorization)
+    client = await db.clients.find_one({"id": client_id})
+    if not client:
+        raise HTTPException(status_code=404, detail="Cliente no encontrado")
+    await db.projects.delete_many({"client_id": client_id})
+    await db.payment_transactions.delete_many({"client_id": client_id})
+    await db.clients.delete_one({"id": client_id})
+    return {"success": True, "message": "Cliente y sus datos asociados eliminados"}
 
 
 @admin_router.get("/projects")

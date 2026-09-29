@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   LayoutDashboard, Megaphone, FileText, Briefcase, Image as ImageIcon,
-  Users, ShieldCheck, LogOut, Menu, X, Globe, FolderKanban,
+  Users, ShieldCheck, LogOut, Menu, X, Globe, FolderKanban, Contact,
 } from 'lucide-react';
 import { API_URL, api } from '@/components/admin/adminApi';
 import OverviewModule from '@/components/admin/OverviewModule';
@@ -14,9 +14,11 @@ import MediaModule from '@/components/admin/MediaModule';
 import LeadsModule from '@/components/admin/LeadsModule';
 import UsersModule from '@/components/admin/UsersModule';
 import ProjectsModule from '@/components/admin/ProjectsModule';
+import ClientsModule from '@/components/admin/ClientsModule';
 
 const MODULES = [
   { id: 'overview', label: 'Panel Principal', icon: LayoutDashboard },
+  { id: 'clients', label: 'Clientes B2B', icon: Contact },
   { id: 'projects', label: 'Proyectos B2B', icon: FolderKanban },
   { id: 'promotions', label: 'Promociones', icon: Megaphone },
   { id: 'blogs', label: 'Blog y Contenido', icon: FileText },
@@ -216,6 +218,7 @@ const AdminDashboard = () => {
 
         <main className="p-4 lg:p-8">
           {activeModule === 'overview' && <OverviewModule />}
+          {activeModule === 'clients' && <ClientsModule />}
           {activeModule === 'projects' && <ProjectsModule />}
           {activeModule === 'promotions' && <PromotionsModule />}
           {activeModule === 'blogs' && <BlogsModule />}

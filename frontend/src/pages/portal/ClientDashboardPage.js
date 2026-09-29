@@ -98,7 +98,7 @@ function DepositModal({ project, onClose, onConfirm, busy }) {
   );
 }
 
-function ProjectCard({ project, onDeposit, onSubscribe, busy }) {
+function ProjectCard({ project, onDeposit, busy }) {
   const meta = PRODUCT_META[project.product_key] || PRODUCT_META.custom;
   const Icon = meta.icon;
   const st = PAY_STATUS[project.payment_status] || PAY_STATUS.pending;
@@ -107,7 +107,6 @@ function ProjectCard({ project, onDeposit, onSubscribe, busy }) {
   const paid = Number(project.amount_paid) || 0;
   const remaining = Number(project.amount_remaining ?? total - paid) || 0;
   const canPay = remaining > 0.009;
-  const subActive = project.subscription_status === 'active';
   const pct = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 0;
 
   return (
@@ -157,7 +156,7 @@ function ProjectCard({ project, onDeposit, onSubscribe, busy }) {
         </div>
       )}
 
-      <div className="mt-6 flex flex-col gap-3">
+      <div className="mt-6">
         <Button
           disabled={!canPay || !!busy}
           onClick={() => onDeposit(project)}
@@ -166,22 +165,6 @@ function ProjectCard({ project, onDeposit, onSubscribe, busy }) {
         >
           {busy === 'deposit' ? <Loader2 className="w-4 h-4 animate-spin" /> : (<><CreditCard className="w-4 h-4 mr-2" /> Pagar Anticipo del Proyecto</>)}
         </Button>
-
-        {subActive ? (
-          <div className="w-full text-center text-sm text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 rounded-full py-2.5 flex items-center justify-center gap-2" data-testid={`sub-active-${project.id}`}>
-            <CheckCircle2 className="w-4 h-4" /> Mantenimiento activo
-          </div>
-        ) : (
-          <Button
-            variant="outline"
-            disabled={!!busy}
-            onClick={() => onSubscribe(project.id)}
-            className="w-full border-violet-500/40 bg-transparent text-violet-200 hover:bg-violet-500/10 hover:text-white rounded-full disabled:opacity-40 disabled:cursor-not-allowed"
-            data-testid={`subscribe-btn-${project.id}`}
-          >
-            {busy === 'subscription' ? <Loader2 className="w-4 h-4 animate-spin" /> : (<><RefreshCw className="w-4 h-4 mr-2" /> Suscribirse al Mantenimiento</>)}
-          </Button>
-        )}
       </div>
     </motion.div>
   );
@@ -303,11 +286,13 @@ export default function ClientDashboardPage() {
         setMaintActive(m.data.status === 'active');
         setInvoices(inv.data);
       } else {
-        const [p, inv] = await Promise.all([
+        const [p, m, inv] = await Promise.all([
           portalApi.get('/projects'),
+          portalApi.get('/maintenance').catch(() => ({ data: { status: 'none' } })),
           portalApi.get('/invoices').catch(() => ({ data: [] })),
         ]);
         setProjects(p.data);
+        setMaintActive(m.data.status === 'active');
         setInvoices(inv.data);
       }
     } catch (e) {
@@ -328,19 +313,6 @@ export default function ClientDashboardPage() {
       window.location.href = data.checkout_url;
     } catch (err) {
       toast.error(err.response?.data?.detail || 'No se pudo iniciar el pago');
-      setBusy((b) => ({ ...b, [projectId]: null }));
-    }
-  };
-
-  const handleSubscribe = async (projectId) => {
-    setBusy((b) => ({ ...b, [projectId]: 'subscription' }));
-    try {
-      const { data } = await portalApi.post('/checkout/subscription', {
-        project_id: projectId, origin_url: window.location.origin,
-      });
-      window.location.href = data.checkout_url;
-    } catch (err) {
-      toast.error(err.response?.data?.detail || 'No se pudo iniciar la suscripción');
       setBusy((b) => ({ ...b, [projectId]: null }));
     }
   };
@@ -402,17 +374,31 @@ export default function ClientDashboardPage() {
           <div className="max-w-2xl">
             <MaintenanceCard active={maintActive} busy={maintBusy} onSubscribe={subscribeMaintenance} />
           </div>
-        ) : projects.length === 0 ? (
-          <div className="text-center py-20 text-slate-500 border border-dashed border-white/10 rounded-2xl" data-testid="projects-empty">
-            Todavía no tienes proyectos asignados.<br />
-            <span className="text-sm">Nuestro equipo los añadirá a tu cuenta en breve.</span>
-          </div>
         ) : (
-          <div className="grid md:grid-cols-2 gap-6" data-testid="projects-grid">
-            {projects.map((p) => (
-              <ProjectCard key={p.id} project={p} onDeposit={setDepositProject} onSubscribe={handleSubscribe} busy={busy[p.id]} />
-            ))}
-          </div>
+          <>
+            {projects.length === 0 ? (
+              <div className="text-center py-16 text-slate-500 border border-dashed border-white/10 rounded-2xl" data-testid="projects-empty">
+                Todavía no tienes proyectos asignados.<br />
+                <span className="text-sm">Nuestro equipo los añadirá a tu cuenta en breve.</span>
+              </div>
+            ) : (
+              <div className="grid md:grid-cols-2 gap-6" data-testid="projects-grid">
+                {projects.map((p) => (
+                  <ProjectCard key={p.id} project={p} onDeposit={setDepositProject} busy={busy[p.id]} />
+                ))}
+              </div>
+            )}
+
+            <section className="mt-12" data-testid="maintenance-section">
+              <div className="flex items-center gap-2 mb-4">
+                <Wrench className="w-5 h-5 text-violet-400" />
+                <h2 className="text-xl font-bold text-white">Mantenimiento y Soporte Web Mensual</h2>
+              </div>
+              <div className="max-w-2xl">
+                <MaintenanceCard active={maintActive} busy={maintBusy} onSubscribe={subscribeMaintenance} />
+              </div>
+            </section>
+          </>
         )}
 
         {/* Payment history */}
