@@ -1,0 +1,35 @@
+{
+  "summary": "Iteration 8 validates admin client management (edit/delete with cascade) + business dashboard maintenance card. Backend: 11/11 pytest tests passed against LIVE preview URL — GET /api/admin/clients (list with account_type + project_count, 401 without auth), PUT /api/admin/clients/{id} (business email update, individual name update, 409 on duplicate email, 404 on missing), DELETE /api/admin/clients/{id} (cascade removes projects and payment_transactions, post-delete portal login returns 401, 404 on missing), POST /api/portal/checkout/maintenance for BUSINESS returns cs_live checkout URL + GET /api/portal/maintenance works, regressions (individual maintenance, business deposit) still work. Frontend: admin login → 'Clientes B2B' sidebar item opens clients-module; each row has edit/delete testids; editing opens client-form-modal, changing client-email-input + Save updates the row (toast 'Cliente actualizado'); Delete confirms via window.confirm and removes the row (toast 'Cliente eliminado'). Business dashboard shows 1 project card with ONLY pay-deposit-btn (no per-project 'Suscribirse al Mantenimiento' button) PLUS a maintenance-section containing maintenance-card + maintenance-subscribe-btn that redirects to checkout.stripe.com (cs_live). Not completed (LIVE).",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_admin_clients_mgmt.py",
+    "/app/test_reports/pytest/iter8.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "projects_mgmt.py admin_update_client correctly lowercases email + checks duplicates against other clients (id $ne) → returns 409. Strips optional fields. Good.",
+    "projects_mgmt.py admin_delete_client cascades to db.projects and db.payment_transactions before deleting the client doc. Correct order (parent-last would also work but current order matches spec).",
+    "portal.py checkout_maintenance branches on account_type to toggle billing_address_collection + tax_id_collection for business only. Individual gets receipt-only. Correct.",
+    "ClientDashboardPage.js: ProjectCard no longer has a per-project subscription button (only pay-deposit-btn), and business branch renders MaintenanceCard inside maintenance-section, mirroring the individual branch's card. Matches spec.",
+    "ClientsModule.js uses window.confirm for destructive delete + toast feedback + optimistic list update. Good.",
+    "Minor consistency (carry-over from iteration 7): GET /api/portal/me still returns raw client doc (not via _client_public); legacy accounts may lack account_type. Non-blocking."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_admin_clients_mgmt.py (new)"
+  ],
+  "success_rate": {"backend": "100% (11/11)", "frontend": "100% (all critical flows)"},
+  "test_credentials": "Admin admin@destacaenlinea.com / Destaca131131*% ; fresh business + individual clients created per test with unique emails.",
+  "seed_data_creation": "Registered multiple TEST_biz_* and TEST_ind_* clients + admin projects; deleted-test cleanup happens via the DELETE endpoint under test. Remaining TEST_* clients are safe to leave for future testing agents to prune.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Backend regression suite: /app/backend/tests/test_admin_clients_mgmt.py (uses dotenv on frontend/.env for BASE_URL). All admin client CRUD + business maintenance flows are green. For future runs, remember: register/individual endpoint is POST /api/portal/register/individual with field 'full_name' (not 'name'); backend lowercases emails on update; delete cascades projects+payment_transactions. Stripe LIVE — never enter card data.",
+  "rca of the issue": "N/A — no blocking issues found."
+}
