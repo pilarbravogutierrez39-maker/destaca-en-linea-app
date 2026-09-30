@@ -15,7 +15,7 @@ class LeadFormInput(BaseModel):
     empresa: str
     email: str
     interes_principal: str
-    presupuesto_mensual: str
+    presupuesto_mensual: str = "No especificado"
     mensaje: str
     acepto_tratamiento: bool = True
 
@@ -28,7 +28,7 @@ class Lead(BaseModel):
     empresa: str
     email: str
     interes_principal: str
-    presupuesto_mensual: str
+    presupuesto_mensual: str = "No especificado"
     mensaje: str
     acepto_tratamiento: bool
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))

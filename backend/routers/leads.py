@@ -9,7 +9,8 @@ from models import Lead, LeadFormInput, ChatLead, LeadStatusUpdate
 from routers.auth import verify_admin_token
 from email_service import (
     email_service,
-    get_user_confirmation_template
+    get_user_confirmation_template,
+    get_lead_notification_template,
 )
 
 router = APIRouter(prefix="/api", tags=["leads"])
@@ -60,55 +61,24 @@ async def create_lead(input: LeadFormInput):
         
         await db.leads.insert_one(doc)
         logging.info(f"New lead: {lead_obj.nombre} - {lead_obj.empresa}")
-        
-        # Send notification email
-        email_html = f"""
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-            <h2 style="color: #7C3AED; border-bottom: 2px solid #7C3AED; padding-bottom: 10px;">
-                🎯 Nuevo Lead desde el Formulario de Contacto
-            </h2>
-            <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
-                <tr style="background-color: #f8f9fa;">
-                    <td style="padding: 12px; border: 1px solid #dee2e6; font-weight: bold; width: 35%;">Nombre</td>
-                    <td style="padding: 12px; border: 1px solid #dee2e6;">{lead_obj.nombre}</td>
-                </tr>
-                <tr>
-                    <td style="padding: 12px; border: 1px solid #dee2e6; font-weight: bold;">Empresa</td>
-                    <td style="padding: 12px; border: 1px solid #dee2e6;">{lead_obj.empresa}</td>
-                </tr>
-                <tr style="background-color: #f8f9fa;">
-                    <td style="padding: 12px; border: 1px solid #dee2e6; font-weight: bold;">Teléfono</td>
-                    <td style="padding: 12px; border: 1px solid #dee2e6;">{lead_obj.telefono}</td>
-                </tr>
-                <tr>
-                    <td style="padding: 12px; border: 1px solid #dee2e6; font-weight: bold;">Email</td>
-                    <td style="padding: 12px; border: 1px solid #dee2e6;">{lead_obj.email}</td>
-                </tr>
-                <tr style="background-color: #f8f9fa;">
-                    <td style="padding: 12px; border: 1px solid #dee2e6; font-weight: bold;">Interés Principal</td>
-                    <td style="padding: 12px; border: 1px solid #dee2e6;">{lead_obj.interes_principal}</td>
-                </tr>
-                <tr>
-                    <td style="padding: 12px; border: 1px solid #dee2e6; font-weight: bold;">Presupuesto Mensual</td>
-                    <td style="padding: 12px; border: 1px solid #dee2e6;">{lead_obj.presupuesto_mensual}</td>
-                </tr>
-            </table>
-            <div style="margin-top: 20px; padding: 15px; background-color: #f8f9fa; border-left: 4px solid #7C3AED;">
-                <strong>Mensaje:</strong><br>
-                {lead_obj.mensaje}
-            </div>
-            <p style="margin-top: 20px; color: #6c757d; font-size: 12px;">
-                Recibido: {datetime.now(timezone.utc).strftime('%d/%m/%Y %H:%M')} UTC
-            </p>
-        </div>
-        """
+
+        # Branded internal notification to info@destacaenlinea.com
+        email_html = get_lead_notification_template({
+            "nombre": lead_obj.nombre,
+            "empresa": lead_obj.empresa,
+            "email": lead_obj.email,
+            "telefono": lead_obj.telefono,
+            "interes_principal": lead_obj.interes_principal,
+            "presupuesto_mensual": getattr(lead_obj, "presupuesto_mensual", "N/A"),
+            "mensaje": lead_obj.mensaje,
+        })
         await send_notification_email(
             subject=f"🎯 Nuevo Lead: {lead_obj.nombre} - {lead_obj.empresa}",
             html_content=email_html
         )
-        
+
         await send_confirmation_to_user(lead_obj.email, lead_obj.nombre)
-        
+
         return lead_obj
     except Exception as e:
         logging.error(f"Error creating lead: {str(e)}")
