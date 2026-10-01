@@ -1,0 +1,24 @@
+{
+  "summary": "Iter10 regression after fix: Lead model defaults for legacy docs + presupuesto_mensual optional. Backend 5/5 tests pass (POST /api/leads 200 without presupuesto_mensual, GET /api/leads 200 no ResponseValidationError, admin CRM shows lead, email internal + confirmation logged, missing nombre still 422). Frontend: contact form submits successfully, success toast '¡Solicitud enviada! Te contactaremos en menos de 24h' appears, form fields clear. No regressions detected.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "HomePage (select hydration)", "issues": ["React console warning: 'In HTML, <span> cannot be a child of <option>' causing hydration error on Main Interest select. Non-blocking but should be cleaned up (translation markup inside <option> likely has a <span>)."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_contact_form_leads.py", "/app/test_reports/pytest/iter10.xml"],
+  "action_items": ["(Low) Clean up Main Interest <select> options to not render <span> inside <option> (hydration warning in console)."],
+  "critical_code_review_comments": [
+    "GET /api/leads now returns 200 even for legacy rows because Lead fields have safe defaults - good fix. Consider adding a lightweight data-migration script in future if you want strict schema.",
+    "create_lead broad try/except catches Pydantic validation issues as 500 internally; this is fine since FastAPI handles LeadFormInput validation before entering the function."
+  ],
+  "updated_files": ["/app/backend/tests/test_contact_form_leads.py (updated SUBMITTER_EMAIL to qa.cont2.destaca@gmail.com)"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "test_credentials": "Admin: admin@destacaenlinea.com / Destaca131131*%",
+  "seed_data_creation": "Created leads with email qa.cont2.destaca@gmail.com + timestamped variants during testing.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Primary 422 fix and secondary GET /api/leads 500 fix are both verified. Test file /app/backend/tests/test_contact_form_leads.py is the regression suite. Resend 'not authorized' + SMTP fallback is expected and treated as success in logs."
+}

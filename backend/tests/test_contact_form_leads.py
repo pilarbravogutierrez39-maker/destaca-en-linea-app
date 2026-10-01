@@ -18,7 +18,7 @@ if not BASE_URL:
 
 ADMIN_EMAIL = "admin@destacaenlinea.com"
 ADMIN_PASSWORD = "Destaca131131*%"
-SUBMITTER_EMAIL = "qa.destaca.lead@gmail.com"
+SUBMITTER_EMAIL = "qa.cont2.destaca@gmail.com"
 
 BACKEND_LOG = "/var/log/supervisor/backend.err.log"
 
