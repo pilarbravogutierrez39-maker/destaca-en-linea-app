@@ -1,0 +1,48 @@
+{
+  "summary": "Verified the contact-form fix end-to-end. Backend: POST /api/leads without 'presupuesto_mensual' now returns 200 (previously 422), lead is persisted with default 'No especificado', appears in admin CRM (GET /api/admin/leads). Both notification emails are logged as sent via Hostinger SMTP fallback (Resend rejects the domain as expected). Frontend: on the homepage /, invalid submit (no privacy checkbox) shows the Spanish error toast 'Debes aceptar el tratamiento de datos'; a valid submit shows the success toast '¡Solicitud enviada! Te contactaremos en menos de 24h' and clears the form. 4/5 pytest tests passed; 1 failure is a pre-existing (not caused by this fix) issue in GET /api/leads response validation due to legacy DB rows.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {
+        "endpoint": "GET /api/leads",
+        "issue": "Endpoint returns HTTP 500 (ResponseValidationError) because legacy documents in db.leads have old schema fields (apellido, sitio_web) and are missing telefono/email. The Lead pydantic response_model rejects them. Admin route (/api/admin/leads) has no response_model so it works. Recommend: either (a) drop response_model on GET /api/leads and return raw docs, or (b) run a migration to add empty telefono/email to legacy rows, or (c) make telefono/email Optional in the Lead model. Does not affect the new contact-form flow (POST works, admin CRM works)."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {
+        "screen": "Homepage ContactForm",
+        "issues": [
+          "React hydration warning in console: '<span> cannot be a child of <option>'. Caused by the visual-editor wrapper injecting a <span> inside <option value=''> in the interes_principal <select>. Cosmetic only (form still works), but should be cleaned up."
+        ]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_contact_form_leads.py",
+    "/app/test_reports/pytest/contact_form_results.xml"
+  ],
+  "action_items": [
+    "Fix GET /api/leads 500 caused by legacy documents (see backend_issues.minor). Suggested minimal patch: remove response_model on public GET /api/leads OR migrate legacy rows.",
+    "(Optional) Clean the injected <span> inside the empty <option> to remove the hydration warning."
+  ],
+  "critical_code_review_comments": [
+    "leads.py send_notification_email / send_confirmation_to_user swallow exceptions and return None but do not fail the request — good UX, keep it.",
+    "GET /api/leads has response_model=List[Lead] but legacy schema drift breaks it (see minor issue). Either loosen the model or drop response_model.",
+    "Email flow: Resend API key is 'not authorized' for destacaenlinea.com; SMTP fallback works. Verify the Resend domain when possible to avoid depending on fallback.",
+    "models.py Lead: 'email' is str not EmailStr; consider validation (already have EmailStr imported)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_contact_form_leads.py (new)"
+  ],
+  "success_rate": {"backend": "80% (4/5 tests; the 1 failure is a pre-existing bug unrelated to the fix)", "frontend": "100% (2/2 flows)"},
+  "test_credentials": "Admin: admin@destacaenlinea.com / Destaca131131*% ; Submitter used for QA: qa.destaca.lead@gmail.com",
+  "seed_data_creation": "Created 1 lead via POST /api/leads with nombre='QA Destaca Lead', email='qa.destaca.lead@gmail.com' (persisted and visible in admin CRM). Plus 1 lead via UI ('QA NoConsent').",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Primary contact-form fix is working (both backend + frontend). Backend log lines confirm 'Email notification sent' to info@destacaenlinea.com and 'Confirmation email sent to: <submitter>' via SMTP fallback (Resend logs a 'not authorized' error line which is expected and OK). One pre-existing side issue: public GET /api/leads returns 500 due to legacy rows failing Lead model validation — admin CRM endpoint is unaffected because it has no response_model.",
+  "rca of the issue": "Original bug: LeadFormInput.presupuesto_mensual was a required str but the ContactForm no longer sends that field, so FastAPI rejected every submission with 422. Fix applied: default value 'No especificado' on presupuesto_mensual in both LeadFormInput and Lead models. Verified: POST /api/leads with the exact payload the frontend sends now returns 200 and both notification emails are dispatched (SMTP fallback because Resend domain is not yet verified)."
+}

@@ -23,14 +23,14 @@ class Lead(BaseModel):
     model_config = ConfigDict(extra="ignore")
     
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    nombre: str
-    telefono: str
-    empresa: str
-    email: str
-    interes_principal: str
+    nombre: str = ""
+    telefono: str = ""
+    empresa: str = ""
+    email: str = ""
+    interes_principal: str = ""
     presupuesto_mensual: str = "No especificado"
-    mensaje: str
-    acepto_tratamiento: bool
+    mensaje: str = ""
+    acepto_tratamiento: bool = True
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     status: str = "nuevo"
 
