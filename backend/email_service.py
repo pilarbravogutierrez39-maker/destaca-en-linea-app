@@ -13,6 +13,7 @@ import logging
 from email.mime.application import MIMEApplication
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
+from email.utils import formatdate, make_msgid
 from typing import Optional
 from html import escape
 import smtplib
@@ -73,6 +74,8 @@ class EmailService:
         msg['From'] = f"{self.from_name} <{self.from_email}>"
         msg['To'] = to
         msg['Reply-To'] = self.from_email
+        msg['Date'] = formatdate(localtime=False)
+        msg['Message-ID'] = make_msgid(domain=self.from_email.split('@')[-1])
         msg.attach(MIMEText(html_content, 'html', 'utf-8'))
         for a in attachments or []:
             part = MIMEApplication(a["content"], Name=a["filename"])
