@@ -85,26 +85,6 @@ async def create_lead(input: LeadFormInput):
         raise HTTPException(status_code=500, detail="Error procesando el formulario")
 
 
-@router.get("/leads", response_model=List[Lead])
-async def get_leads():
-    """Get all leads"""
-    leads = await db.leads.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
-    for lead in leads:
-        if isinstance(lead.get('created_at'), str):
-            lead['created_at'] = datetime.fromisoformat(lead['created_at'])
-    return leads
-
-
-@router.get("/chat-leads", response_model=List[ChatLead])
-async def get_chat_leads():
-    """Get all chatbot leads"""
-    leads = await db.chat_leads.find({}, {"_id": 0}).sort("created_at", -1).to_list(1000)
-    for lead in leads:
-        if isinstance(lead.get('created_at'), str):
-            lead['created_at'] = datetime.fromisoformat(lead['created_at'])
-    return leads
-
-
 # Admin routes for leads
 admin_router = APIRouter(prefix="/api/admin", tags=["admin-leads"])
 

@@ -387,17 +387,13 @@ async def list_invoices(authorization: str = Header(None)):
 async def stripe_webhook(request: Request):
     payload = await request.body()
     sig = request.headers.get("stripe-signature", "")
-    if STRIPE_WEBHOOK_SECRET:
-        try:
-            event = stripe.Webhook.construct_event(payload, sig, STRIPE_WEBHOOK_SECRET)
-        except (stripe.error.SignatureVerificationError, ValueError):
-            raise HTTPException(status_code=400, detail="Firma inválida")
-    else:
-        import json
-        try:
-            event = json.loads(payload)
-        except Exception:
-            raise HTTPException(status_code=400, detail="Payload inválido")
+    if not STRIPE_WEBHOOK_SECRET:
+        logger.error("Stripe webhook rejected: STRIPE_WEBHOOK_SECRET not configured")
+        raise HTTPException(status_code=500, detail="Webhook no configurado")
+    try:
+        event = stripe.Webhook.construct_event(payload, sig, STRIPE_WEBHOOK_SECRET)
+    except (stripe.error.SignatureVerificationError, ValueError):
+        raise HTTPException(status_code=400, detail="Firma inválida")
 
     etype = event["type"] if isinstance(event, dict) else event.type
     obj = (event["data"]["object"] if isinstance(event, dict) else event.data.object)

@@ -5,18 +5,20 @@ from datetime import datetime, timezone, timedelta
 from typing import Optional
 import os
 import uuid
+import secrets
 import logging
 import bcrypt
 import jwt
 
 from config import db
 from email_service import email_service, get_client_welcome_template, get_individual_welcome_template
+from routers.auth import check_brute_force, record_failed_attempt, clear_failed_attempts, login_attempts
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/portal", tags=["portal-auth"])
 
-JWT_SECRET = os.environ.get("JWT_SECRET") or "change-me"
+JWT_SECRET = os.environ.get("JWT_SECRET") or secrets.token_urlsafe(32)
 JWT_ALGORITHM = "HS256"
 TOKEN_EXPIRY_HOURS = 72
 
@@ -198,11 +200,19 @@ async def register_individual(input: IndividualRegisterInput):
 
 
 @router.post("/login", response_model=ClientTokenResponse)
-async def login_client(input: ClientLoginInput):
+async def login_client(input: ClientLoginInput, request: Request):
+    client_ip = request.client.host if request.client else "unknown"
+    key = f"portal:{client_ip}"
+    if not check_brute_force(key):
+        remaining = (login_attempts[key]["locked_until"] - datetime.now(timezone.utc)).seconds
+        raise HTTPException(status_code=429, detail=f"Demasiados intentos fallidos. Intenta de nuevo en {remaining} segundos.")
+
     email = input.email.strip().lower()
     client = await db.clients.find_one({"email": email})
     if not client or not verify_password(input.password, client.get("password_hash", "")):
+        record_failed_attempt(key)
         raise HTTPException(status_code=401, detail="Correo o contraseña incorrectos.")
+    clear_failed_attempts(key)
     display = client.get("razon_social") or client.get("name") or client.get("contact_name") or "Cliente"
     token = generate_client_token(client["id"], email, display)
     return ClientTokenResponse(success=True, token=token, client=_client_public(client))
