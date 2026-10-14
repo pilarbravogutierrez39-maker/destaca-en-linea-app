@@ -7,8 +7,10 @@ con SMTP de Hostinger como respaldo. Plantillas de marca con logo y firma.
 
 import os
 import ssl
+import base64
 import asyncio
 import logging
+from email.mime.application import MIMEApplication
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from typing import Optional
@@ -31,7 +33,7 @@ RESEND_API_KEY = os.environ.get('RESEND_API_KEY', '')
 EMAIL_SENDER = os.environ.get('EMAIL_SENDER', 'info@destacaenlinea.com')
 # Resend requires sending from a verified domain (notificaciones.destacaenlinea.com).
 # SMTP (Hostinger) still sends from the real mailbox (EMAIL_SENDER).
-RESEND_FROM_EMAIL = os.environ.get('RESEND_FROM_EMAIL', EMAIL_SENDER)
+RESEND_FROM_EMAIL = os.environ.get('RESEND_FROM_EMAIL', 'notificaciones@notificaciones.destacaenlinea.com')
 NOTIFICATION_EMAIL = os.environ.get('NOTIFICATION_EMAIL', 'info@destacaenlinea.com')
 
 logging.basicConfig(level=logging.INFO)
@@ -49,7 +51,7 @@ class EmailService:
         self.from_email = EMAIL_SENDER
         self.resend_from = RESEND_FROM_EMAIL
 
-    def _resend_send(self, to: str, subject: str, html_content: str) -> dict:
+    def _resend_send(self, to: str, subject: str, html_content: str, attachments: Optional[list] = None) -> dict:
         params = {
             "from": f"{self.from_name} <{self.resend_from}>",
             "to": [to],
@@ -57,33 +59,49 @@ class EmailService:
             "html": html_content,
             "reply_to": self.from_email,
         }
+        if attachments:
+            params["attachments"] = [
+                {"filename": a["filename"], "content": base64.b64encode(a["content"]).decode()}
+                for a in attachments
+            ]
         result = resend.Emails.send(params)
-        return {"success": True, "message": f"Email enviado a {to}", "id": getattr(result, "get", lambda k, d=None: None)("id") if isinstance(result, dict) else str(result)}
+        return {"success": True, "message": f"Email enviado a {to}", "id": result.get("id") if isinstance(result, dict) else str(result)}
 
-    def _smtp_message(self, to: str, subject: str, html_content: str) -> MIMEMultipart:
-        msg = MIMEMultipart('alternative')
+    def _smtp_message(self, to: str, subject: str, html_content: str, attachments: Optional[list] = None) -> MIMEMultipart:
+        msg = MIMEMultipart('mixed' if attachments else 'alternative')
         msg['Subject'] = subject
         msg['From'] = f"{self.from_name} <{self.from_email}>"
         msg['To'] = to
         msg['Reply-To'] = self.from_email
         msg.attach(MIMEText(html_content, 'html', 'utf-8'))
+        for a in attachments or []:
+            part = MIMEApplication(a["content"], Name=a["filename"])
+            part['Content-Disposition'] = f'attachment; filename="{a["filename"]}"'
+            msg.attach(part)
         return msg
 
-    async def send_email(self, to: str, subject: str, html_content: str, **kwargs) -> dict:
-        # Primary: Resend
+    async def send_email(self, to: str, subject: str, html_content: str, attachments: Optional[list] = None) -> dict:
+        # Primary: Resend (one retry on rate limit)
         if RESEND_API_KEY:
-            try:
-                res = await asyncio.to_thread(self._resend_send, to, subject, html_content)
-                logger.info(f"Email (Resend) enviado a: {to}")
-                return res
-            except Exception as e:
-                logger.error(f"Resend falló ({e}); intentando SMTP")
+            for attempt in range(2):
+                try:
+                    res = await asyncio.to_thread(self._resend_send, to, subject, html_content, attachments)
+                    logger.info(f"Email (Resend) enviado a: {to} [{subject}] id={res.get('id')}")
+                    return res
+                except resend.exceptions.RateLimitError:
+                    if attempt == 0:
+                        await asyncio.sleep(1.2)
+                        continue
+                    logger.error("Resend rate limit; intentando SMTP")
+                except Exception as e:
+                    logger.error(f"Resend falló ({e}); intentando SMTP")
+                    break
 
         # Fallback: SMTP
         if not SMTP_USER or not SMTP_PASS:
             return {"success": False, "message": "Ningún proveedor de email configurado"}
         try:
-            msg = self._smtp_message(to, subject, html_content)
+            msg = self._smtp_message(to, subject, html_content, attachments)
             context = ssl.create_default_context()
             await aiosmtplib.send(
                 msg, hostname=SMTP_HOST, port=SMTP_PORT,
@@ -267,14 +285,77 @@ def get_order_confirmation_template(contact_name: str, project_name: str, amount
     )
 
 
-def get_user_confirmation_template(user_name: str) -> str:
-    """Confirmación al usuario que envía el formulario de contacto (marca + firma)."""
+CONTACT_PHONE_DISPLAY = "+34 611 436 663"
+CONTACT_PHONE_TEL = "tel:+34611436663"
+WHATSAPP_URL = "https://wa.me/34611436663?text=Hola,%20quiero%20saber%20m%C3%A1s%20sobre%20mi%20proyecto"
+
+LEAD_PRICING = {
+    "email-marketing": ("Email Marketing", "90€/mes"),
+    "google-ads": ("Google Ads", "500€/mes"),
+    "desarrollo-web": ("Desarrollo web con IA", "700€"),
+    "ecommerce": ("Tienda Online", "1600€"),
+    "automatizacion": ("Automatización", "90€/mes"),
+    "escalamiento": ("Escalamiento y Captación", "120€/mes"),
+}
+
+
+def lead_interest_label(interes: str) -> str:
+    service = LEAD_PRICING.get(interes)
+    return f"{service[0]} — {service[1]}" if service else "Otros (precio a medida)"
+
+
+def _contact_buttons() -> str:
+    btn = "display:inline-block;color:#ffffff;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold;font-size:15px;padding:13px 26px;border-radius:999px;"
+    return f"""
+      <table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:26px auto 6px auto;">
+        <tr>
+          <td style="padding:0 6px;"><a href="{WHATSAPP_URL}" style="{btn}background-color:#16a34a;">WhatsApp</a></td>
+          <td style="padding:0 6px;"><a href="{CONTACT_PHONE_TEL}" style="{btn}background-color:{BRAND_VIOLET};">Llamar ahora</a></td>
+        </tr>
+      </table>
+      <p style="text-align:center;font-size:13px;color:#64748b;margin:6px 0 0 0;">Teléfono y WhatsApp: <strong>{CONTACT_PHONE_DISPLAY}</strong></p>
+    """
+
+
+def get_lead_welcome_template(user_name: str) -> str:
+    """Correo de bienvenida al cliente que envía el formulario de contacto."""
     body = f"""
       <p>Hola <strong>{escape(user_name)}</strong>,</p>
-      <p>Hemos recibido tu mensaje correctamente. Nuestro equipo de expertos revisará tu información y se pondrá en contacto contigo en las próximas <strong>24-48 horas</strong>.</p>
-      <p>Si tienes una consulta urgente, puedes escribirnos a <a href="mailto:info@destacaenlinea.com" style="color:{BRAND_VIOLET};">info@destacaenlinea.com</a>.</p>
+      <p>¡Te damos la bienvenida a <strong>Destaca en Línea</strong>! Hemos recibido tus datos correctamente y estamos encantados de ayudarte a hacer crecer tu negocio en internet.</p>
+      <p>En unos instantes recibirás un segundo correo con <strong>los precios de tu consulta</strong>. Además, nuestro equipo revisará tu información y se pondrá en contacto contigo en las próximas <strong>24-48 horas</strong>.</p>
+      <p>Si tienes una consulta urgente, responde a este correo o escríbenos a <a href="mailto:info@destacaenlinea.com" style="color:{BRAND_VIOLET};">info@destacaenlinea.com</a>.</p>
     """
-    return render_branded_email(f"¡Gracias por contactarnos, {escape(user_name)}!", body)
+    return render_branded_email(f"¡Bienvenido/a, {escape(user_name)}!", body)
+
+
+def get_lead_pricing_email(user_name: str, interes: str) -> tuple:
+    """Devuelve (asunto, html) con el precio del servicio consultado."""
+    name = escape(user_name)
+    service = LEAD_PRICING.get(interes)
+    if service:
+        label, price = service
+        body = f"""
+          <p>Hola <strong>{name}</strong>,</p>
+          <p>Gracias por tu interés en nuestro servicio de <strong>{label}</strong>. Este es el precio de tu consulta:</p>
+          <div style="background-color:#f5f3ff;border:1px solid #ddd6fe;border-radius:14px;padding:22px;margin:20px 0;text-align:center;">
+            <div style="font-size:12px;color:#6d28d9;text-transform:uppercase;letter-spacing:1.5px;font-weight:bold;">{label}</div>
+            <div style="font-size:36px;line-height:1.2;font-weight:bold;color:{BRAND_DARK};margin-top:8px;">{price}</div>
+          </div>
+          <p>¿Quieres empezar o tienes alguna duda? Escríbenos por WhatsApp o llámanos y te asesoramos sin compromiso.</p>
+          {_contact_buttons()}
+        """
+        heading = f"Precio de tu consulta: {label}"
+        subject = f"💰 Precio de tu consulta: {label} - Destaca en Línea"
+    else:
+        body = f"""
+          <p>Hola <strong>{name}</strong>,</p>
+          <p>Gracias por contarnos sobre tu proyecto. Cada proyecto es único y queremos ofrecerte una solución a tu medida.</p>
+          <p><strong>Contáctanos por llamada o WhatsApp</strong> para saber más sobre tu proyecto y prepararte una propuesta personalizada.</p>
+          {_contact_buttons()}
+        """
+        heading = "Hablemos de tu proyecto"
+        subject = "📞 Hablemos de tu proyecto - Destaca en Línea"
+    return subject, render_branded_email(heading, body)
 
 
 def get_lead_notification_template(lead_data: dict) -> str:
@@ -288,7 +369,7 @@ def get_lead_notification_template(lead_data: dict) -> str:
         <p style="margin:6px 0;"><strong>Empresa:</strong> {g('empresa')}</p>
         <p style="margin:6px 0;"><strong>Email:</strong> {g('email')}</p>
         <p style="margin:6px 0;"><strong>Teléfono:</strong> {g('telefono')}</p>
-        <p style="margin:6px 0;"><strong>Interés:</strong> {g('interes_principal')}</p>
+        <p style="margin:6px 0;"><strong>Interés:</strong> {escape(lead_interest_label(lead_data.get('interes_principal', '')))}</p>
         <p style="margin:6px 0;"><strong>Presupuesto:</strong> {g('presupuesto_mensual')}</p>
         <p style="margin:6px 0;"><strong>Mensaje:</strong> {g('mensaje')}</p>
       </div>

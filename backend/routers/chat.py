@@ -5,6 +5,7 @@ import re
 import uuid
 import logging
 import httpx
+from html import escape
 from dotenv import load_dotenv
 import os
 from pathlib import Path
@@ -212,7 +213,7 @@ async def chat_with_bot(input: ChatMessageInput):
                     </table>
                     <div style="margin-top: 20px; padding: 15px; background-color: #f0fdf4; border-left: 4px solid #10B981;">
                         <strong>Último mensaje:</strong><br>
-                        {input.message}
+                        {escape(input.message)}
                     </div>
                 </div>
                 """

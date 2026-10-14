@@ -1,5 +1,5 @@
 # Leads router
-from fastapi import APIRouter, HTTPException, Header
+from fastapi import APIRouter, HTTPException, Header, BackgroundTasks
 from typing import List
 from datetime import datetime, timezone
 import logging
@@ -9,7 +9,8 @@ from models import Lead, LeadFormInput, ChatLead, LeadStatusUpdate
 from routers.auth import verify_admin_token
 from email_service import (
     email_service,
-    get_user_confirmation_template,
+    get_lead_welcome_template,
+    get_lead_pricing_email,
     get_lead_notification_template,
 )
 
@@ -32,25 +33,36 @@ async def send_notification_email(subject: str, html_content: str):
         return None
 
 
-async def send_confirmation_to_user(user_email: str, user_name: str):
-    """Send confirmation email to user"""
+async def send_lead_emails(lead: Lead):
+    """Internal notification, then client welcome, then client pricing email (in order)."""
+    email_html = get_lead_notification_template({
+        "nombre": lead.nombre,
+        "empresa": lead.empresa,
+        "email": lead.email,
+        "telefono": lead.telefono,
+        "interes_principal": lead.interes_principal,
+        "presupuesto_mensual": lead.presupuesto_mensual,
+        "mensaje": lead.mensaje,
+    })
+    await send_notification_email(
+        subject=f"🎯 Nuevo Lead: {lead.nombre} - {lead.empresa}",
+        html_content=email_html
+    )
     try:
-        html_content = get_user_confirmation_template(user_name)
-        result = await email_service.send_email(
-            to=user_email,
-            subject=f"✅ {user_name}, hemos recibido tu solicitud - Destaca en Línea",
-            html_content=html_content
+        await email_service.send_email(
+            to=lead.email,
+            subject=f"👋 Bienvenido/a a Destaca en Línea, {lead.nombre}",
+            html_content=get_lead_welcome_template(lead.nombre),
         )
-        if result["success"]:
-            logging.info(f"Confirmation email sent to: {user_email}")
-        return result
+        subject, html = get_lead_pricing_email(lead.nombre, lead.interes_principal)
+        await email_service.send_email(to=lead.email, subject=subject, html_content=html)
+        logging.info(f"Welcome + pricing emails sent to: {lead.email}")
     except Exception as e:
-        logging.error(f"Failed to send confirmation: {str(e)}")
-        return None
+        logging.error(f"Failed to send client lead emails: {str(e)}")
 
 
 @router.post("/leads", response_model=Lead)
-async def create_lead(input: LeadFormInput):
+async def create_lead(input: LeadFormInput, background_tasks: BackgroundTasks):
     """Create a new lead from contact form"""
     try:
         lead_dict = input.model_dump()
@@ -62,22 +74,7 @@ async def create_lead(input: LeadFormInput):
         await db.leads.insert_one(doc)
         logging.info(f"New lead: {lead_obj.nombre} - {lead_obj.empresa}")
 
-        # Branded internal notification to info@destacaenlinea.com
-        email_html = get_lead_notification_template({
-            "nombre": lead_obj.nombre,
-            "empresa": lead_obj.empresa,
-            "email": lead_obj.email,
-            "telefono": lead_obj.telefono,
-            "interes_principal": lead_obj.interes_principal,
-            "presupuesto_mensual": getattr(lead_obj, "presupuesto_mensual", "N/A"),
-            "mensaje": lead_obj.mensaje,
-        })
-        await send_notification_email(
-            subject=f"🎯 Nuevo Lead: {lead_obj.nombre} - {lead_obj.empresa}",
-            html_content=email_html
-        )
-
-        await send_confirmation_to_user(lead_obj.email, lead_obj.nombre)
+        background_tasks.add_task(send_lead_emails, lead_obj)
 
         return lead_obj
     except Exception as e:

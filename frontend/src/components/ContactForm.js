@@ -51,7 +51,7 @@ const ContactForm = () => {
     try {
       const response = await axios.post(`${API}/leads`, formData);
       
-      toast.success('¡Solicitud enviada! Te contactaremos en menos de 24h');
+      toast.success('¡Solicitud enviada! Revisa tu correo: te hemos enviado la bienvenida y los precios de tu consulta');
       
       setFormData({
         nombre: '',
