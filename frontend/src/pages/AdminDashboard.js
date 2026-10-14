@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   LayoutDashboard, Megaphone, FileText, Briefcase, Image as ImageIcon,
-  Users, ShieldCheck, LogOut, Menu, X, Globe, FolderKanban, Contact,
+  Users, ShieldCheck, LogOut, Menu, X, Globe, FolderKanban, Contact, Images,
 } from 'lucide-react';
 import { API_URL, api } from '@/components/admin/adminApi';
 import OverviewModule from '@/components/admin/OverviewModule';
@@ -15,14 +15,16 @@ import LeadsModule from '@/components/admin/LeadsModule';
 import UsersModule from '@/components/admin/UsersModule';
 import ProjectsModule from '@/components/admin/ProjectsModule';
 import ClientsModule from '@/components/admin/ClientsModule';
+import SiteModule from '@/components/admin/SiteModule';
 
 const MODULES = [
   { id: 'overview', label: 'Panel Principal', icon: LayoutDashboard },
-  { id: 'clients', label: 'Clientes B2B', icon: Contact },
+  { id: 'clients', label: 'Clientes', icon: Contact },
   { id: 'projects', label: 'Proyectos B2B', icon: FolderKanban },
   { id: 'promotions', label: 'Promociones', icon: Megaphone },
   { id: 'blogs', label: 'Blog y Contenido', icon: FileText },
   { id: 'portfolio', label: 'Servicios y Portafolio', icon: Briefcase },
+  { id: 'site', label: 'Imágenes del Hero', icon: Images },
   { id: 'media', label: 'Biblioteca de Medios', icon: ImageIcon },
   { id: 'leads', label: 'Leads (CRM)', icon: Users },
   { id: 'users', label: 'Usuarios y Roles', icon: ShieldCheck, adminOnly: true },
@@ -223,6 +225,7 @@ const AdminDashboard = () => {
           {activeModule === 'promotions' && <PromotionsModule />}
           {activeModule === 'blogs' && <BlogsModule />}
           {activeModule === 'portfolio' && <PortfolioModule />}
+          {activeModule === 'site' && <SiteModule />}
           {activeModule === 'media' && <MediaModule />}
           {activeModule === 'leads' && <LeadsModule />}
           {activeModule === 'users' && user.role === 'admin' && <UsersModule currentUser={user} />}

@@ -44,11 +44,49 @@ def _serialize(doc: dict) -> dict:
 async def admin_list_clients(authorization: str = Header(None)):
     verify_admin_token(authorization)
     clients = await db.clients.find({}, {"_id": 0, "password_hash": 0}).sort("created_at", -1).to_list(1000)
-    # attach project count
     for c in clients:
         c["project_count"] = await db.projects.count_documents({"client_id": c["id"]})
         c.setdefault("account_type", "business")
+        c.setdefault("maintenance_status", "none")
+        paid = await db.payment_transactions.find(
+            {"client_id": c["id"], "payment_status": "paid"}, {"_id": 0, "amount": 1, "currency": 1, "type": 1}
+        ).to_list(500)
+        c["payments_count"] = len(paid)
+        c["total_paid"] = round(sum(float(p.get("amount") or 0) for p in paid), 2)
+        c["currency"] = (paid[0].get("currency") if paid else "eur") or "eur"
     return clients
+
+
+@admin_router.get("/clients/{client_id}/payments")
+async def admin_client_payments(client_id: str, authorization: str = Header(None)):
+    """Payment/invoice history for a specific client (admin view)."""
+    verify_admin_token(authorization)
+    client = await db.clients.find_one({"id": client_id})
+    if not client:
+        raise HTTPException(status_code=404, detail="Cliente no encontrado")
+    txns = await db.payment_transactions.find(
+        {"client_id": client_id, "payment_status": "paid"}, {"_id": 0}
+    ).sort("updated_at", -1).to_list(500)
+    proj_cache = {}
+    result = []
+    for t in txns:
+        pid = t.get("project_id")
+        if pid and pid not in proj_cache:
+            p = await db.projects.find_one({"id": pid}, {"_id": 0, "name": 1})
+            proj_cache[pid] = p.get("name") if p else "Proyecto"
+        result.append({
+            "session_id": t.get("session_id"),
+            "type": t.get("type"),
+            "project_name": proj_cache.get(pid) if pid else "Mantenimiento y Soporte",
+            "amount": t.get("amount"),
+            "currency": t.get("currency", "eur"),
+            "percentage": t.get("percentage"),
+            "date": t.get("updated_at") or t.get("created_at"),
+            "invoice_pdf": t.get("invoice_pdf"),
+            "hosted_invoice_url": t.get("hosted_invoice_url"),
+            "receipt_url": t.get("receipt_url"),
+        })
+    return result
 
 
 class ClientAdminUpdate(BaseModel):

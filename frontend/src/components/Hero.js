@@ -1,11 +1,31 @@
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight, Sparkles } from 'lucide-react';
-import { useRef } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+
+const DEFAULT_HERO_IMAGES = [
+  'https://assets.zyrosite.com/YyvDQR7w2xsGZbE9/1-YBgjQr64eJFLqWok.png',
+  'https://assets.zyrosite.com/YyvDQR7w2xsGZbE9/2-Yle4avJyLpsVp7rG.png',
+  'https://assets.zyrosite.com/YyvDQR7w2xsGZbE9/3-A85Mvwx420UDKzD9.png',
+];
+const HERO_ALTS = ['Mockup de proyecto 1', 'Mockup de proyecto 2', 'Mockup de proyecto 3'];
+const HERO_ROTATIONS = [-8, 0, 8];
+const HERO_Z = [1, 2, 1];
 
 const Hero = () => {
   const containerRef = useRef(null);
   const { t } = useTranslation();
+  const [heroImages, setHeroImages] = useState(DEFAULT_HERO_IMAGES);
+
+  useEffect(() => {
+    fetch(`${process.env.REACT_APP_BACKEND_URL}/api/site-settings`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.hero_images?.length) setHeroImages(data.hero_images);
+      })
+      .catch(() => {});
+  }, []);
+
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ['start start', 'end start'],
@@ -91,53 +111,25 @@ const Hero = () => {
             data-testid="hero-mockup-container"
           >
             <div className="flex gap-6 items-center justify-center">
-              <motion.figure
-                initial={{ rotate: -8 }}
-                whileHover={{ scale: 1.06, rotate: -8, y: -4, filter: 'saturate(1.05)' }}
-                transition={{ duration: 0.24 }}
-                className="relative w-[203px] h-[424px] rounded-2xl overflow-hidden cursor-pointer shadow-2xl"
-                style={{ transformOrigin: 'center', zIndex: 1 }}
-              >
-                <img
-                  src="https://assets.zyrosite.com/YyvDQR7w2xsGZbE9/1-YBgjQr64eJFLqWok.png"
-                  alt="Bebida roja en vaso con tapa"
-                  className="w-full h-full object-cover"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </motion.figure>
-
-              <motion.figure
-                initial={{ rotate: 0 }}
-                whileHover={{ scale: 1.06, rotate: 0, y: -4, filter: 'saturate(1.05)' }}
-                transition={{ duration: 0.24 }}
-                className="relative w-[203px] h-[424px] rounded-2xl overflow-hidden cursor-pointer shadow-2xl"
-                style={{ transformOrigin: 'center', zIndex: 2 }}
-              >
-                <img
-                  src="https://assets.zyrosite.com/YyvDQR7w2xsGZbE9/2-Yle4avJyLpsVp7rG.png"
-                  alt="Persona mostrando bebida"
-                  className="w-full h-full object-cover"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </motion.figure>
-
-              <motion.figure
-                initial={{ rotate: 8 }}
-                whileHover={{ scale: 1.06, rotate: 8, y: -4, filter: 'saturate(1.05)' }}
-                transition={{ duration: 0.24 }}
-                className="relative w-[203px] h-[424px] rounded-2xl overflow-hidden cursor-pointer shadow-2xl"
-                style={{ transformOrigin: 'center', zIndex: 1 }}
-              >
-                <img
-                  src="https://assets.zyrosite.com/YyvDQR7w2xsGZbE9/3-A85Mvwx420UDKzD9.png"
-                  alt="Preparación de smoothie en cocina"
-                  className="w-full h-full object-cover"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </motion.figure>
+              {heroImages.map((src, i) => (
+                <motion.figure
+                  key={i}
+                  initial={{ rotate: HERO_ROTATIONS[i] }}
+                  whileHover={{ scale: 1.06, rotate: HERO_ROTATIONS[i], y: -4, filter: 'saturate(1.05)' }}
+                  transition={{ duration: 0.24 }}
+                  className="relative w-[203px] h-[424px] rounded-2xl overflow-hidden cursor-pointer shadow-2xl"
+                  style={{ transformOrigin: 'center', zIndex: HERO_Z[i] }}
+                  data-testid={`hero-image-${i}`}
+                >
+                  <img
+                    src={src}
+                    alt={HERO_ALTS[i]}
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </motion.figure>
+              ))}
             </div>
           </motion.div>
         </div>

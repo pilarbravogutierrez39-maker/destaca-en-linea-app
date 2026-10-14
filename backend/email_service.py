@@ -29,6 +29,9 @@ SMTP_USER = os.environ.get('SMTP_USER', '')
 SMTP_PASS = os.environ.get('SMTP_PASS', '')
 RESEND_API_KEY = os.environ.get('RESEND_API_KEY', '')
 EMAIL_SENDER = os.environ.get('EMAIL_SENDER', 'info@destacaenlinea.com')
+# Resend requires sending from a verified domain (notificaciones.destacaenlinea.com).
+# SMTP (Hostinger) still sends from the real mailbox (EMAIL_SENDER).
+RESEND_FROM_EMAIL = os.environ.get('RESEND_FROM_EMAIL', EMAIL_SENDER)
 NOTIFICATION_EMAIL = os.environ.get('NOTIFICATION_EMAIL', 'info@destacaenlinea.com')
 
 logging.basicConfig(level=logging.INFO)
@@ -44,10 +47,11 @@ class EmailService:
     def __init__(self):
         self.from_name = "Destaca en Línea"
         self.from_email = EMAIL_SENDER
+        self.resend_from = RESEND_FROM_EMAIL
 
     def _resend_send(self, to: str, subject: str, html_content: str) -> dict:
         params = {
-            "from": f"{self.from_name} <{self.from_email}>",
+            "from": f"{self.from_name} <{self.resend_from}>",
             "to": [to],
             "subject": subject,
             "html": html_content,
