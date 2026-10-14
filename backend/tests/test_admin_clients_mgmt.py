@@ -11,8 +11,8 @@ from dotenv import dotenv_values
 _env = dotenv_values(Path(__file__).parent.parent.parent / "frontend" / ".env")
 BASE_URL = (_env.get("REACT_APP_BACKEND_URL") or os.environ.get("REACT_APP_BACKEND_URL", "")).rstrip("/")
 
-ADMIN_EMAIL = "admin@destacaenlinea.com"
-ADMIN_PASSWORD = "Destaca131131*%"
+ADMIN_EMAIL = os.environ["ADMIN_EMAIL"]
+ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
 
 
 def _rand():
@@ -40,7 +40,7 @@ def _register_business():
         "address": {"street": "Calle 1", "city": "Madrid", "postal_code": "28001", "country": "ES"},
         "contact_name": "Test Contact",
         "email": email,
-        "password": "secret123",
+        "password": os.environ["TEST_USER_PASSWORD"],
     }
     r = requests.post(f"{BASE_URL}/api/portal/register", json=payload, timeout=15)
     assert r.status_code in (200, 201), r.text
@@ -50,7 +50,7 @@ def _register_business():
 
 def _register_individual():
     email = f"TEST_ind_{_rand()}@example.com"
-    payload = {"full_name": "Test Ind", "email": email, "password": "secret123"}
+    payload = {"full_name": "Test Ind", "email": email, "password": os.environ["TEST_USER_PASSWORD"]}
     r = requests.post(f"{BASE_URL}/api/portal/register/individual", json=payload, timeout=15)
     assert r.status_code in (200, 201), r.text
     body = r.json()
@@ -133,7 +133,7 @@ class TestAdminDeleteClient:
 
         # Verify login fails
         lr = requests.post(f"{BASE_URL}/api/portal/login",
-                           json={"email": email, "password": "secret123"}, timeout=15)
+                           json={"email": email, "password": os.environ["TEST_USER_PASSWORD"]}, timeout=15)
         assert lr.status_code == 401
 
         # Verify project no longer in admin projects list

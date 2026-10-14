@@ -26,7 +26,7 @@
     "/app/backend/tests/test_admin_clients_mgmt.py (new)"
   ],
   "success_rate": {"backend": "100% (11/11)", "frontend": "100% (all critical flows)"},
-  "test_credentials": "Admin admin@destacaenlinea.com / Destaca131131*% ; fresh business + individual clients created per test with unique emails.",
+  "test_credentials": "Admin admin@destacaenlinea.com / <ADMIN_PASSWORD> ; fresh business + individual clients created per test with unique emails.",
   "seed_data_creation": "Registered multiple TEST_biz_* and TEST_ind_* clients + admin projects; deleted-test cleanup happens via the DELETE endpoint under test. Remaining TEST_* clients are safe to leave for future testing agents to prune.",
   "retest_needed": false,
   "should_main_agent_self_test": true,

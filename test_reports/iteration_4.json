@@ -24,7 +24,7 @@
   ],
   "updated_files": [],
   "success_rate": {"backend": "93% (13/14)", "frontend": "100% (all flows verified)"},
-  "test_credentials": "Admin: admin@destacaenlinea.com / Destaca131131*% ; fresh B2B client created per-run (testco+<hex>@example.com / secret123).",
+  "test_credentials": "Admin: admin@destacaenlinea.com / <ADMIN_PASSWORD> ; fresh B2B client created per-run (testco+<hex>@example.com / secret123).",
   "seed_data_creation": "Each registration auto-seeds 2 demo projects; test creates one new client per pytest module run and inserts one deposit + one subscription payment_transactions row. TEST_ prefixed razon_social used to make cleanup easier.",
   "retest_needed": true,
   "main_agent_can_self_test": true,

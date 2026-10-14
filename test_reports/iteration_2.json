@@ -48,14 +48,14 @@
     "No token expiration logic - tokens never expire. Add TTL or JWT exp claim.",
     "chat_sessions also kept in-memory only.",
     "/app/backend/server.py is ~850 lines - consider splitting into routers/services for maintainability.",
-    "ADMIN_PASSWORD default is hardcoded in code as fallback ('Destaca131131*%'). Even though .env is the source of truth, removing fallback would fail-fast.",
+    "ADMIN_PASSWORD default is hardcoded in code as fallback ('<ADMIN_PASSWORD>'). Even though .env is the source of truth, removing fallback would fail-fast.",
     "AdminDashboard.js handleCaseSubmit silently swallows non-OK responses; show user-facing error toast on failure."
   ],
   "updated_files": [
     "/app/backend/tests/test_admin_and_cases.py (created)"
   ],
   "success_rate": {"backend": "100% (15/15)", "frontend": "100% on tested flows"},
-  "test_credentials": "admin@destacaenlinea.com / Destaca131131*% (matches request; no /app/memory/test_credentials.md file present)",
+  "test_credentials": "admin@destacaenlinea.com / <ADMIN_PASSWORD> (matches request; no /app/memory/test_credentials.md file present)",
   "seed_data_creation": "Test creates a TEST_UI_Case_<timestamp> success case via UI then deletes it. Backend pytest also creates+deletes a TEST_Case_Pytest. No leftover test data.",
   "retest_needed": false,
   "should_main_agent_self_test": true,

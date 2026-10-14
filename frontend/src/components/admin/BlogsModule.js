@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Plus, Edit2, Trash2, Save, ExternalLink, Eye, EyeOff, Bold, Italic, List, Link as LinkIcon, Quote, Code, ImagePlus } from 'lucide-react';
 import { toast } from 'sonner';
+import DOMPurify from 'dompurify';
 import { api, formatDate } from './adminApi';
 import { Modal, Field, inputCls, btnPrimary, EmptyState, ImageInput } from './AdminUI';
 
@@ -266,7 +267,7 @@ const BlogsModule = () => {
                 </>
               ) : (
                 <div className="w-full min-h-[300px] px-4 py-4 bg-white border border-slate-700 rounded-xl text-slate-900 overflow-auto prose prose-sm max-w-none" data-testid="blog-preview-panel">
-                  {form.content ? <div dangerouslySetInnerHTML={{ __html: form.content }} /> : <p className="text-slate-400 italic">El contenido aparecerá aquí...</p>}
+                  {form.content ? <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(form.content) }} /> : <p className="text-slate-400 italic">El contenido aparecerá aquí...</p>}
                 </div>
               )}
             </div>

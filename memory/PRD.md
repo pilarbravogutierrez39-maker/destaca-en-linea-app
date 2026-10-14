@@ -34,7 +34,7 @@ Español (default), English, 中文, Français, Italiano, Svenska
 - Blogs public pages fetch from API with translations
 
 ## Admin Credentials
-- URL: /admin | admin@destacaenlinea.com / Destaca131131*%
+- URL: /admin | credentials: see `/app/memory/test_credentials.md` (env: ADMIN_EMAIL / ADMIN_PASSWORD)
 
 ## API Endpoints
 ### Public
@@ -90,3 +90,9 @@ users, promotions, services, testimonials, media, pageviews, settings, leads, ch
 - `POST /api/leads` now sends in a background task, in order: (1) internal notification (interest shown with price), (2) client WELCOME email (`get_lead_welcome_template`), (3) client PRICING email (`get_lead_pricing_email`, map `LEAD_PRICING` in email_service.py): Email Marketing 90€/mes, Google Ads 500€/mes, Desarrollo web con IA 700€, Tienda Online 1600€, Automatización 90€/mes, Escalamiento y Captación 120€/mes; "otros"/unknown → invitation to call/WhatsApp. All pricing emails include WhatsApp + "Llamar ahora" buttons (+34 611 436 663). No VAT mention (user choice).
 - Fixed: `send_email` ignored `attachments` → chatbot "Guía Maestra" PDF was sent WITHOUT the PDF. Now supported for Resend (base64) and SMTP (MIMEApplication). Resend RateLimitError → one retry before SMTP fallback. Chatbot notification now HTML-escapes the user message.
 - Verified: all 7 pricing variants sent via Resend; E2E lead to info@ → all 3 emails landed in the real INBOX (IMAP check); web form E2E (otros) → 200 + new toast + welcome & "Hablemos de tu proyecto" sent. Test leads deleted.
+
+### Update (Oct 2026) — Code review remediation ✅
+- **XSS**: blog HTML now sanitized with DOMPurify (`dompurify` added) in `BlogDetailPage.js` (public) and the admin preview in `BlogsModule.js`. Verified with a malicious blog (img onerror / script / javascript: link) → all neutralized, safe HTML still renders. Test blog deleted.
+- **Test secrets**: removed the hardcoded admin password from all 7 test files; new `backend/tests/conftest.py` loads backend/frontend `.env` into `os.environ`; tests read `ADMIN_EMAIL`/`ADMIN_PASSWORD`; throwaway accounts use a random `TEST_USER_PASSWORD` per run; demo-login test skips unless `DEMO_CLIENT_PASSWORD` set. Password also scrubbed from PRD.md and test_reports. Stale `test_root` now hits `/api/health`. Verified: 66 tests passed (admin_and_cases, admin_clients_mgmt, portal_b2b).
+- **Reviewed as false positives (no change)**: "undefined" `session`/`payload` (always assigned or raise first); `is` vs `==` (all are `is None`); exhaustive-deps (eslint react-hooks reports 0 warnings across src); index keys (only static/append-only/fixed-length lists).
+- **Deferred (user choice)**: httpOnly-cookie token migration; large component/function refactors.

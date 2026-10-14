@@ -24,7 +24,7 @@
   ],
   "updated_files": ["/app/backend/tests/test_portal_b2b.py"],
   "success_rate": {"backend": "100% (26/26)", "frontend": "100% (all target flows verified)"},
-  "test_credentials": "Admin: admin@destacaenlinea.com / Destaca131131*% ; Demo client: demo.cliente@example.com / secret123 (2 pre-existing projects). Test also registers fresh testco+<hex>@example.com/secret123 clients per module run.",
+  "test_credentials": "Admin: admin@destacaenlinea.com / <ADMIN_PASSWORD> ; Demo client: demo.cliente@example.com / secret123 (2 pre-existing projects). Test also registers fresh testco+<hex>@example.com/secret123 clients per module run.",
   "seed_data_creation": "Each pytest run creates one fresh TEST_ client + one admin-created project + one fully-paid throwaway project (both deleted at end of module). Frontend UI test also creates+deletes one 'TEST_UI_Project'. Demo project payment_status reset to 'pending' at end of frontend test.",
   "retest_needed": false,
   "main_agent_can_self_test": true,

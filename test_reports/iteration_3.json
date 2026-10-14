@@ -50,7 +50,7 @@
     "/app/test_reports/iteration_3.json (created)"
   ],
   "success_rate": {"backend": "100% (41/41)", "frontend": "100% on tested flows"},
-  "test_credentials": "admin@destacaenlinea.com / Destaca131131*% (from /app/memory/test_credentials.md)",
+  "test_credentials": "admin@destacaenlinea.com / <ADMIN_PASSWORD> (from /app/memory/test_credentials.md)",
   "seed_data_creation": "All temporary data (TEST_ prefixed promos, blogs, testimonials, users, and the test PNG media file) is created and deleted within the tests. Test lead created via public /api/leads is deleted at end of TestLeads. UI test also API-cleans TEST_UI_* records and resets GA4 integration to empty. No leftover test data.",
   "retest_needed": false,
   "main_agent_can_self_test": true,

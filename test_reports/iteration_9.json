@@ -39,7 +39,7 @@
     "/app/backend/tests/test_contact_form_leads.py (new)"
   ],
   "success_rate": {"backend": "80% (4/5 tests; the 1 failure is a pre-existing bug unrelated to the fix)", "frontend": "100% (2/2 flows)"},
-  "test_credentials": "Admin: admin@destacaenlinea.com / Destaca131131*% ; Submitter used for QA: qa.destaca.lead@gmail.com",
+  "test_credentials": "Admin: admin@destacaenlinea.com / <ADMIN_PASSWORD> ; Submitter used for QA: qa.destaca.lead@gmail.com",
   "seed_data_creation": "Created 1 lead via POST /api/leads with nombre='QA Destaca Lead', email='qa.destaca.lead@gmail.com' (persisted and visible in admin CRM). Plus 1 lead via UI ('QA NoConsent').",
   "retest_needed": false,
   "main_agent_can_self_test": true,

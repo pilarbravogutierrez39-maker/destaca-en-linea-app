@@ -16,8 +16,8 @@ if not BASE_URL:
     except Exception:
         pass
 
-ADMIN_EMAIL = "admin@destacaenlinea.com"
-ADMIN_PASSWORD = "Destaca131131*%"
+ADMIN_EMAIL = os.environ["ADMIN_EMAIL"]
+ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
 SUBMITTER_EMAIL = "qa.cont2.destaca@gmail.com"
 
 BACKEND_LOG = "/var/log/supervisor/backend.err.log"

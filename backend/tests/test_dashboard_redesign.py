@@ -24,8 +24,8 @@ import requests
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL').rstrip('/')
 API = f"{BASE_URL}/api"
 
-ADMIN_EMAIL = "admin@destacaenlinea.com"
-ADMIN_PASSWORD = "Destaca131131*%"
+ADMIN_EMAIL = os.environ["ADMIN_EMAIL"]
+ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
 
 
 # ---------------- Fixtures ----------------
@@ -276,7 +276,7 @@ class TestServices:
 class TestUsers:
     editor_id = None
     editor_email = f"test_editor_{uuid.uuid4().hex[:8]}@destacaenlinea.com"
-    editor_password = "EditorPass1234"
+    editor_password = os.environ["TEST_USER_PASSWORD"]
 
     def test_list_users(self, H):
         r = requests.get(f"{API}/admin/users", headers=H, timeout=15)

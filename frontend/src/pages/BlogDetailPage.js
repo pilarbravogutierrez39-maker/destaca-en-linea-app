@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { Clock, ArrowLeft, User, Tag, Calendar } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import DOMPurify from 'dompurify';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import ChatBot from '@/components/ChatBot';
@@ -196,7 +197,7 @@ const BlogDetailPage = () => {
                 prose-code:text-violet-400 prose-code:bg-slate-800 prose-code:px-2 prose-code:py-1 prose-code:rounded
                 prose-pre:bg-slate-900 prose-pre:border prose-pre:border-white/10
                 prose-img:rounded-xl prose-img:my-8"
-              dangerouslySetInnerHTML={{ __html: blog.content }}
+              dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(blog.content || '') }}
             />
 
             {/* Tags */}

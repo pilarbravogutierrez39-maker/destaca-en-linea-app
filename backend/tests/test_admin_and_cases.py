@@ -7,8 +7,8 @@ import requests
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://lead-convert-13.preview.emergentagent.com').rstrip('/')
 API = f"{BASE_URL}/api"
 
-ADMIN_EMAIL = "admin@destacaenlinea.com"
-ADMIN_PASSWORD = "Destaca131131*%"
+ADMIN_EMAIL = os.environ["ADMIN_EMAIL"]
+ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
 
 
 @pytest.fixture(scope="module")
@@ -29,9 +29,9 @@ def auth_headers(admin_token):
 # ---------- API root health ----------
 class TestHealth:
     def test_root(self):
-        r = requests.get(f"{API}/", timeout=15)
+        r = requests.get(f"{API}/health", timeout=15)
         assert r.status_code == 200
-        assert "Destaca" in r.json().get("message", "")
+        assert r.json().get("status") == "healthy"
 
 
 # ---------- Admin auth ----------

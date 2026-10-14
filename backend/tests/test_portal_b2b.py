@@ -6,8 +6,8 @@ import pytest
 import requests
 
 BASE_URL = (os.environ.get("REACT_APP_BACKEND_URL") or "https://lead-convert-13.preview.emergentagent.com").rstrip("/")
-ADMIN_EMAIL = "admin@destacaenlinea.com"
-ADMIN_PASSWORD = "Destaca131131*%"
+ADMIN_EMAIL = os.environ["ADMIN_EMAIL"]
+ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
 TIMEOUT = 30
 
 
@@ -26,7 +26,7 @@ def register_payload(unique_email):
         "address": {"street": "Calle Mayor 1", "city": "Madrid", "postal_code": "28001", "country": "ES"},
         "contact_name": "TEST QA",
         "email": unique_email,
-        "password": "secret123",
+        "password": os.environ["TEST_USER_PASSWORD"],
     }
 
 

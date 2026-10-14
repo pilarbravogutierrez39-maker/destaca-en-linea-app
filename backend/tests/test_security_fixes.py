@@ -8,8 +8,8 @@ import pytest
 import requests
 
 BASE_URL = os.environ.get("REACT_APP_BACKEND_URL", "https://lead-convert-13.preview.emergentagent.com").rstrip("/")
-ADMIN_EMAIL = "admin@destacaenlinea.com"
-ADMIN_PASSWORD = "Destaca131131*%"
+ADMIN_EMAIL = os.environ["ADMIN_EMAIL"]
+ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
 
 
 @pytest.fixture(scope="module")
@@ -33,7 +33,7 @@ def fresh_client(session):
     """Register a fresh B2B client for login/portal tests (BEFORE any brute-force test)."""
     unique = uuid.uuid4().hex[:10]
     email = f"qa.sec.{unique}@gmail.com"
-    password = "SecretPwd123!"
+    password = os.environ["TEST_USER_PASSWORD"]
     payload = {
         "razon_social": f"QA Sec {unique} SL",
         "tax_id": f"B{unique[:8]}",
@@ -177,7 +177,7 @@ class TestZPortalBruteForce:
         # Register a fresh user specifically for lockout
         unique = uuid.uuid4().hex[:10]
         email = f"qa.sec.bf.{unique}@gmail.com"
-        password = "RealPwd12345!"
+        password = os.environ["TEST_USER_PASSWORD"]
         reg_payload = {
             "razon_social": f"QA BF {unique} SL",
             "tax_id": f"B{unique[:8]}",

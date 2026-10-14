@@ -20,7 +20,7 @@
   ],
   "updated_files": [],
   "success_rate": {"backend": "N/A (frontend-only requested)", "frontend": "100% (6/6 flows)"},
-  "test_credentials": "Admin admin@destacaenlinea.com / Destaca131131*%; Demo demo.cliente@example.com / secret123; Registered fresh preview.fix+3ceyf7@example.com / secret123",
+  "test_credentials": "Admin admin@destacaenlinea.com / <ADMIN_PASSWORD>; Demo demo.cliente@example.com / secret123; Registered fresh preview.fix+3ceyf7@example.com / secret123",
   "seed_data_creation": "Registered fresh B2B client 'Preview Fix S.L.' (preview.fix+3ceyf7@example.com) during test.",
   "retest_needed": false,
   "main_agent_can_self_test": true,

@@ -31,7 +31,7 @@
     "/app/backend/tests/test_individual_maintenance.py (new)"
   ],
   "success_rate": {"backend": "100% (11/11)", "frontend": "100% (all critical flows)"},
-  "test_credentials": "Admin admin@destacaenlinea.com / Destaca131131*%; Demo business demo.cliente@example.com / secret123; Fresh individual created during test (ind.<random>@example.com / secret123).",
+  "test_credentials": "Admin admin@destacaenlinea.com / <ADMIN_PASSWORD>; Demo business demo.cliente@example.com / secret123; Fresh individual created during test (ind.<random>@example.com / secret123).",
   "seed_data_creation": "Registered fresh individual client via UI + a fresh business client via API for regression. No real Stripe payments completed (LIVE mode).",
   "retest_needed": false,
   "should_main_agent_self_test": true,

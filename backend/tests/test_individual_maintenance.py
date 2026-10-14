@@ -9,10 +9,10 @@ from dotenv import dotenv_values
 _fe_env = dotenv_values(Path(__file__).resolve().parents[2] / "frontend" / ".env")
 BASE_URL = (os.environ.get("REACT_APP_BACKEND_URL") or _fe_env.get("REACT_APP_BACKEND_URL") or "").rstrip("/")
 assert BASE_URL, "REACT_APP_BACKEND_URL not set"
-ADMIN_EMAIL = "admin@destacaenlinea.com"
-ADMIN_PASSWORD = "Destaca131131*%"
+ADMIN_EMAIL = os.environ["ADMIN_EMAIL"]
+ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
 DEMO_EMAIL = "demo.cliente@example.com"
-DEMO_PASSWORD = "secret123"
+DEMO_PASSWORD = os.environ.get("DEMO_CLIENT_PASSWORD")
 TIMEOUT = 30
 
 
@@ -29,7 +29,7 @@ def ind_email():
 @pytest.fixture(scope="module")
 def ind_payload(ind_email):
     return {"full_name": "TEST Individual", "email": ind_email,
-            "password": "secret123", "phone": "+34600111222"}
+            "password": os.environ["TEST_USER_PASSWORD"], "phone": "+34600111222"}
 
 
 @pytest.fixture(scope="module")
@@ -102,6 +102,8 @@ def test_maintenance_checkout_creates_session(ind_token):
 
 # ---------- Business regression ----------
 def test_business_demo_login_and_projects():
+    if not DEMO_PASSWORD:
+        pytest.skip("DEMO_CLIENT_PASSWORD not set")
     r = requests.post(f"{BASE_URL}/api/portal/login",
                       json={"email": DEMO_EMAIL, "password": DEMO_PASSWORD}, timeout=TIMEOUT)
     assert r.status_code == 200, r.text
@@ -119,7 +121,7 @@ def test_business_register_and_deposit_flow(admin_token):
     reg = requests.post(f"{BASE_URL}/api/portal/register", json={
         "razon_social": "TEST_BizSL", "tax_id": "B99999999",
         "address": {"street": "s", "city": "c", "postal_code": "1", "country": "ES"},
-        "contact_name": "TEST", "email": email, "password": "secret123",
+        "contact_name": "TEST", "email": email, "password": os.environ["TEST_USER_PASSWORD"],
     }, timeout=TIMEOUT)
     assert reg.status_code == 200, reg.text
     tok = reg.json()["token"]

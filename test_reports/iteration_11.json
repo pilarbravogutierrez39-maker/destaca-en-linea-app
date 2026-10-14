@@ -21,7 +21,7 @@
   ],
   "updated_files": ["/app/backend/tests/test_security_fixes.py (NEW)"],
   "success_rate": {"backend": "100% (17/17)", "frontend": "n/a"},
-  "test_credentials": "Admin: admin@destacaenlinea.com / Destaca131131*%. Fresh clients registered per-run with uuid gmail-style emails (qa.sec.<uuid>@gmail.com and qa.sec.bf.<uuid>@gmail.com).",
+  "test_credentials": "Admin: admin@destacaenlinea.com / <ADMIN_PASSWORD>. Fresh clients registered per-run with uuid gmail-style emails (qa.sec.<uuid>@gmail.com and qa.sec.bf.<uuid>@gmail.com).",
   "seed_data_creation": "Created 1 contact lead (qa.sec.lead@gmail.com) and 2 B2B clients per run during fixture setup. Clients remain in DB; cleanup not performed to keep tests simple.",
   "retest_needed": false,
   "main_agent_can_self_test": true,
