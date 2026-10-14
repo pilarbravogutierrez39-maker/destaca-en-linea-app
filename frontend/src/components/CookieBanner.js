@@ -92,22 +92,8 @@ const CookieBanner = () => {
       return () => clearTimeout(timer);
     } else {
       setPreferences(savedConsent);
-      // Apply saved preferences
-      applyPreferences(savedConsent);
     }
   }, [isAdminPage]);
-
-  const applyPreferences = (prefs) => {
-    // Here you would initialize analytics/marketing scripts based on consent
-    if (prefs.analytics) {
-      // Initialize Google Analytics or similar
-      console.log('Analytics cookies enabled');
-    }
-    if (prefs.marketing) {
-      // Initialize marketing pixels
-      console.log('Marketing cookies enabled');
-    }
-  };
 
   const handleAcceptAll = () => {
     const allAccepted = {
@@ -118,7 +104,6 @@ const CookieBanner = () => {
     };
     CookieUtils.set('cookie_consent', allAccepted);
     setPreferences(allAccepted);
-    applyPreferences(allAccepted);
     setIsVisible(false);
   };
 
@@ -140,7 +125,6 @@ const CookieBanner = () => {
       timestamp: new Date().toISOString()
     };
     CookieUtils.set('cookie_consent', savedPrefs);
-    applyPreferences(savedPrefs);
     setIsVisible(false);
   };
 

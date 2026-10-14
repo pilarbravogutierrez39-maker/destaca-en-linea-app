@@ -30,7 +30,6 @@ const BlogsPage = () => {
         const data = await response.json();
         setBlogs(data);
       } catch (err) {
-        console.error('Error fetching blogs:', err);
         setError(err.message);
       } finally {
         setLoading(false);

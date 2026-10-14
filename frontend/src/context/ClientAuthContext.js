@@ -76,16 +76,18 @@ export const ClientAuthProvider = ({ children }) => {
     return data.client;
   };
 
+  const logout = () => {
+    localStorage.removeItem(TOKEN_KEY);
+    setClient(null);
+  };
+
   const refresh = async () => {
     try {
       const { data } = await portalApi.get('/me');
       setClient(data);
-    } catch (e) { /* ignore */ }
-  };
-
-  const logout = () => {
-    localStorage.removeItem(TOKEN_KEY);
-    setClient(null);
+    } catch (e) {
+      if ([401, 403].includes(e.response?.status)) logout();
+    }
   };
 
   return (

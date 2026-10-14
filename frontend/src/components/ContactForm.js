@@ -62,8 +62,7 @@ const ContactForm = () => {
         mensaje: '',
         acepto_tratamiento: false,
       });
-    } catch (error) {
-      console.error('Error enviando formulario:', error);
+    } catch {
       toast.error('Error al enviar. Inténtalo de nuevo o contáctanos por WhatsApp');
     } finally {
       setIsSubmitting(false);

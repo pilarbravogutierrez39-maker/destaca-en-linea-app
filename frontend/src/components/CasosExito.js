@@ -18,8 +18,8 @@ const CasosExito = () => {
           const data = await response.json();
           setCasos(data);
         }
-      } catch (error) {
-        console.error('Error fetching success cases:', error);
+      } catch {
+        setCasos([]);
       } finally {
         setLoading(false);
       }

@@ -36,7 +36,6 @@ const BlogDetailPage = () => {
         setBlog(data);
         document.title = `${data.title} | Destaca en Línea`;
       } catch (err) {
-        console.error('Error fetching blog:', err);
         setError(err.message);
       } finally {
         setLoading(false);

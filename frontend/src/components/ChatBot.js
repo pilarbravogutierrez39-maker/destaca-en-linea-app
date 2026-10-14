@@ -99,8 +99,7 @@ const ChatBot = () => {
         };
         setMessages(prev => [...prev, botResponse]);
       }
-    } catch (error) {
-      console.error('Error al enviar mensaje:', error);
+    } catch {
       const errorResponse = {
         role: 'bot',
         content: 'Lo siento, ha ocurrido un error. Por favor, intenta de nuevo o contáctanos directamente al +34 611 436 663.',
