@@ -25,6 +25,9 @@ from routers.client_auth import router as client_auth_router
 from routers.portal import router as portal_router, webhook_router as stripe_webhook_router
 from routers.projects_mgmt import admin_router as projects_admin_router
 from routers.site_settings import router as site_settings_router, admin_router as site_settings_admin_router
+from routers.marketing import router as marketing_router, admin_router as marketing_admin_router
+from routers.seo import router as seo_router
+from marketing_service import init_marketing
 
 # Logging configuration
 logging.basicConfig(
@@ -98,6 +101,9 @@ app.include_router(stripe_webhook_router)
 app.include_router(projects_admin_router)
 app.include_router(site_settings_router)
 app.include_router(site_settings_admin_router)
+app.include_router(marketing_router)
+app.include_router(marketing_admin_router)
+app.include_router(seo_router)
 
 # Mount static files for uploaded images
 app.mount("/api/uploads", StaticFiles(directory=str(UPLOADS_DIR)), name="uploads")
@@ -111,6 +117,7 @@ async def startup_event():
     await seed_blogs()
     await seed_admin_user()
     await seed_services()
+    await init_marketing()
     logger.info("Database seeding complete")
 
 

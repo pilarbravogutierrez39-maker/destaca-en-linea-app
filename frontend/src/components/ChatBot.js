@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MessageCircle, X, Send, Gift, CheckCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { isPrerender } from '@/lib/seo';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
 
@@ -13,7 +14,7 @@ const ChatBot = () => {
   const [isTyping, setIsTyping] = useState(false);
   const [sessionId] = useState(() => `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`);
   const [emailCaptured, setEmailCaptured] = useState(false);
-  const messagesEndRef = useRef(null);
+  const messagesRef = useRef(null);
   const [initialized, setInitialized] = useState(false);
 
   // Initialize welcome message with translation
@@ -28,13 +29,10 @@ const ChatBot = () => {
     }
   }, [t, initialized]);
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
-
   useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
+    const box = messagesRef.current;
+    if (box) box.scrollTop = box.scrollHeight;
+  }, [messages, isTyping]);
 
   // Auto-open chat on first visit
   useEffect(() => {
@@ -118,8 +116,10 @@ const ChatBot = () => {
     }
   };
 
+  if (isPrerender()) return null;
+
   return (
-    <div className="fixed bottom-4 right-4 z-[9999]">
+    <div className="fixed bottom-4 right-4 z-[9999] flex flex-col items-end">
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -127,7 +127,8 @@ const ChatBot = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             transition={{ duration: 0.2 }}
-            className="mb-4 w-96 h-[550px] bg-slate-900 rounded-2xl shadow-2xl border border-white/10 flex flex-col overflow-hidden"
+            className="mb-3 w-[calc(100vw-2rem)] sm:w-96 h-[min(550px,calc(100dvh-6.5rem))] bg-slate-900 rounded-2xl shadow-2xl border border-white/10 flex flex-col overflow-hidden"
+            data-testid="chatbot-panel"
           >
             <div className="bg-gradient-to-r from-violet-600 to-fuchsia-600 p-4 flex items-center justify-between">
               <div className="flex items-center space-x-3">
@@ -142,12 +143,13 @@ const ChatBot = () => {
               <button
                 onClick={() => setIsOpen(false)}
                 className="text-white hover:bg-white/20 rounded-full p-1 transition-colors"
+                data-testid="chatbot-close-btn"
               >
                 <X size={20} />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            <div ref={messagesRef} className="flex-1 overflow-y-auto overscroll-contain p-4 space-y-4" data-testid="chatbot-messages">
               {messages.map((message, index) => (
                 <div
                   key={index}
@@ -184,7 +186,6 @@ const ChatBot = () => {
                   </div>
                 </div>
               )}
-              <div ref={messagesEndRef} />
             </div>
 
             <div className="p-4 border-t border-white/10">
@@ -195,7 +196,8 @@ const ChatBot = () => {
                   onChange={(e) => setInput(e.target.value)}
                   onKeyPress={handleKeyPress}
                   placeholder={t('chatbot.placeholder')}
-                  className="flex-1 bg-slate-800 text-white rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  className="flex-1 min-w-0 bg-slate-800 text-white rounded-full px-4 py-2 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  data-testid="chatbot-input"
                 />
                 <button
                   onClick={handleSend}
@@ -215,7 +217,7 @@ const ChatBot = () => {
         whileHover={{ scale: 1.03 }}
         whileTap={{ scale: 0.98 }}
         onClick={() => setIsOpen(!isOpen)}
-        className="bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white rounded-full px-6 py-3 flex items-center gap-3 shadow-lg hover:shadow-xl transition-all min-w-[180px] justify-center"
+        className="ml-auto bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white rounded-full px-5 sm:px-6 py-3 flex items-center gap-2 sm:gap-3 shadow-lg hover:shadow-xl transition-[box-shadow,background-color] justify-center"
         data-testid="chatbot-toggle-btn"
       >
         {isOpen ? (

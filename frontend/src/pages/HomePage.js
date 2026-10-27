@@ -11,9 +11,15 @@ import ContactForm from '@/components/ContactForm';
 import ElfsightReviews from '@/components/ElfsightReviews';
 import Footer from '@/components/Footer';
 import ChatBot from '@/components/ChatBot';
+import { useSeo } from '@/lib/seo';
 
 const HomePage = () => {
   const location = useLocation();
+  useSeo({
+    title: 'Agencia de Marketing Digital en Madrid | Destaca en Línea',
+    description: 'Agencia de marketing digital en Madrid. Expertos en SEO, Google Ads, Email Marketing y Desarrollo Web. Aumenta tus ventas con estrategias probadas. ¡Auditoría gratis!',
+    path: '/',
+  });
 
   useEffect(() => {
     // Handle hash navigation (e.g., /#contacto)

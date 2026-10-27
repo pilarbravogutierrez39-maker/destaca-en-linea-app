@@ -30,6 +30,17 @@ export const formatDate = (dateStr) =>
 
 export const resolveImg = (url) => (url && url.startsWith('/') ? `${API_URL}${url}` : url);
 
+export async function downloadFile(path, filename) {
+  const res = await fetch(`${API_URL}${path}`, { headers: authHeaders() });
+  if (!res.ok) throw new Error('No se pudo descargar el archivo');
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 export const LEAD_STATUSES = [
   { value: 'nuevo', label: 'Nuevo', cls: 'bg-violet-500/20 text-violet-300' },
   { value: 'en_proceso', label: 'En proceso', cls: 'bg-amber-500/20 text-amber-300' },

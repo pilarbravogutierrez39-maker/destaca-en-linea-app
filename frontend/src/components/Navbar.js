@@ -59,7 +59,7 @@ const Navbar = () => {
             </motion.div>
           </Link>
 
-          <div className="hidden md:flex items-center space-x-8">
+          <div className="hidden xl:flex items-center space-x-6 2xl:space-x-8">
             <button
               onClick={() => scrollToSection('servicios')}
               className="text-white hover:text-violet-400 transition-colors duration-300 font-medium"
@@ -114,7 +114,7 @@ const Navbar = () => {
 
           <button
             onClick={() => setIsOpen(!isOpen)}
-            className="md:hidden p-2 rounded-lg hover:bg-white/5 transition-colors text-white"
+            className="xl:hidden p-2 rounded-lg hover:bg-white/5 transition-colors text-white"
             data-testid="mobile-menu-toggle"
           >
             {isOpen ? <X size={24} /> : <Menu size={24} />}
@@ -126,7 +126,7 @@ const Navbar = () => {
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="md:hidden bg-slate-950/95 backdrop-blur-xl border-t border-white/10"
+          className="xl:hidden bg-slate-950/95 backdrop-blur-xl border-t border-white/10 max-h-[calc(100dvh-6rem)] overflow-y-auto"
           data-testid="mobile-menu"
         >
           <div className="px-6 py-4 space-y-3">

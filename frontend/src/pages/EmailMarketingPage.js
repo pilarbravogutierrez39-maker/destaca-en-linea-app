@@ -5,8 +5,15 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import ChatBot from '@/components/ChatBot';
 import { EmailMarketingGuide } from '@/components/ServiceGuides';
+import { useSeo, breadcrumbLd } from '@/lib/seo';
 
 const EmailMarketingPage = () => {
+  useSeo({
+    title: 'Email Marketing Profesional Madrid | Destaca en Línea',
+    description: 'Agencia de email marketing en Madrid. Campañas automatizadas, copywriting persuasivo y análisis de ROI. Aumenta conversiones hasta 400%. ¡Consulta gratis!',
+    path: '/servicios/email-marketing',
+    jsonLd: breadcrumbLd([['Inicio', '/'], ['Email Marketing', '/servicios/email-marketing']]),
+  });
   const scrollToContact = () => {
     window.location.href = '/#contacto';
   };

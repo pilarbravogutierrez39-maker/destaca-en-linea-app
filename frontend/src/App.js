@@ -1,4 +1,5 @@
 import '@/App.css';
+import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { Toaster } from '@/components/ui/sonner';
 import ScrollToTop from '@/components/ScrollToTop';
@@ -19,10 +20,15 @@ import ClientLoginPage from '@/pages/portal/ClientLoginPage';
 import ClientRegisterPage from '@/pages/portal/ClientRegisterPage';
 import ClientDashboardPage from '@/pages/portal/ClientDashboardPage';
 import PaymentResultPage from '@/pages/portal/PaymentResultPage';
+import { isPrerender } from '@/lib/seo';
 
 const PublicOverlays = () => {
   const location = useLocation();
-  if (location.pathname.startsWith('/admin') || location.pathname.startsWith('/portal')) return null;
+  const isPrivate = location.pathname.startsWith('/admin') || location.pathname.startsWith('/portal');
+  useEffect(() => {
+    if (isPrivate) document.querySelector('meta[name="robots"]')?.setAttribute('content', 'noindex, nofollow');
+  }, [isPrivate]);
+  if (isPrivate || isPrerender()) return null;
   return (
     <>
       <CookieBanner />

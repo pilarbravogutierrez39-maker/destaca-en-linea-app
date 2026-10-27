@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   LayoutDashboard, Megaphone, FileText, Briefcase, Image as ImageIcon,
-  Users, ShieldCheck, LogOut, Menu, X, Globe, FolderKanban, Contact, Images,
+  Users, ShieldCheck, LogOut, Menu, X, Globe, FolderKanban, Contact, Images, MailPlus,
 } from 'lucide-react';
 import { API_URL, api } from '@/components/admin/adminApi';
 import OverviewModule from '@/components/admin/OverviewModule';
@@ -16,6 +16,7 @@ import UsersModule from '@/components/admin/UsersModule';
 import ProjectsModule from '@/components/admin/ProjectsModule';
 import ClientsModule from '@/components/admin/ClientsModule';
 import SiteModule from '@/components/admin/SiteModule';
+import MarketingModule from '@/components/admin/marketing/MarketingModule';
 
 const MODULES = [
   { id: 'overview', label: 'Panel Principal', icon: LayoutDashboard },
@@ -27,6 +28,7 @@ const MODULES = [
   { id: 'site', label: 'Imágenes del Hero', icon: Images },
   { id: 'media', label: 'Biblioteca de Medios', icon: ImageIcon },
   { id: 'leads', label: 'Leads (CRM)', icon: Users },
+  { id: 'marketing', label: 'Marketing (Email)', icon: MailPlus, adminOnly: true },
   { id: 'users', label: 'Usuarios y Roles', icon: ShieldCheck, adminOnly: true },
 ];
 
@@ -228,6 +230,7 @@ const AdminDashboard = () => {
           {activeModule === 'site' && <SiteModule />}
           {activeModule === 'media' && <MediaModule />}
           {activeModule === 'leads' && <LeadsModule />}
+          {activeModule === 'marketing' && user.role === 'admin' && <MarketingModule />}
           {activeModule === 'users' && user.role === 'admin' && <UsersModule currentUser={user} />}
         </main>
       </div>

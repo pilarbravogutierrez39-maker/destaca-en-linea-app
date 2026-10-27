@@ -12,6 +12,7 @@ import jwt
 
 from config import db
 from email_service import email_service, get_client_welcome_template, get_individual_welcome_template
+from marketing_service import safe_upsert_contact
 from routers.auth import check_brute_force, record_failed_attempt, clear_failed_attempts, login_attempts
 
 logger = logging.getLogger(__name__)
@@ -145,6 +146,7 @@ async def register_client(input: ClientRegisterInput):
     }
     await db.clients.insert_one(doc)
     logger.info(f"New B2B client registered: {input.razon_social} ({email})")
+    await safe_upsert_contact(email, doc["contact_name"], doc["razon_social"], "", ["cliente", "b2b"], source="cliente")
 
     # Welcome email (non-blocking / best effort)
     try:
@@ -185,6 +187,7 @@ async def register_individual(input: IndividualRegisterInput):
     }
     await db.clients.insert_one(doc)
     logger.info(f"New individual client registered: {name} ({email})")
+    await safe_upsert_contact(email, name, "", doc["phone"], ["cliente", "particular"], source="cliente")
 
     try:
         await email_service.send_email(

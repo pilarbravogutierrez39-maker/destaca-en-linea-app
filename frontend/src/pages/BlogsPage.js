@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import ChatBot from '@/components/ChatBot';
+import { useSeo, breadcrumbLd } from '@/lib/seo';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
 
@@ -15,9 +16,12 @@ const BlogsPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    document.title = `${t('nav.blog')} | Destaca en Línea`;
-  }, [t]);
+  useSeo({
+    title: 'Blog de Marketing Digital | Destaca en Línea',
+    description: 'Guías y consejos de marketing digital, SEO, Google Ads, email marketing y desarrollo web para hacer crecer tu negocio en internet.',
+    path: '/blog',
+    jsonLd: breadcrumbLd([['Inicio', '/'], ['Blog', '/blog']]),
+  });
 
   useEffect(() => {
     const fetchBlogs = async () => {

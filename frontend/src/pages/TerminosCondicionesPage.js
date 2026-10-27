@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { useEffect } from 'react';
+import { useSeo } from '@/lib/seo';
 import { ArrowLeft, FileText } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
@@ -7,9 +7,11 @@ import Footer from '@/components/Footer';
 import ChatBot from '@/components/ChatBot';
 
 const TerminosCondicionesPage = () => {
-  useEffect(() => {
-    document.title = 'Términos y Condiciones | Destaca en Línea';
-  }, []);
+  useSeo({
+    title: 'Términos y Condiciones | Destaca en Línea',
+    description: 'Términos y condiciones de uso de los servicios de marketing digital y desarrollo web de DESTACA EN LINEA LLC.',
+    path: '/terminos-condiciones',
+  });
 
   return (
     <div className="min-h-screen bg-background">

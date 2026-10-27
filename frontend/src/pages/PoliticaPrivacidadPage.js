@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { useEffect } from 'react';
+import { useSeo } from '@/lib/seo';
 import { ArrowLeft, Shield } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
@@ -7,9 +7,11 @@ import Footer from '@/components/Footer';
 import ChatBot from '@/components/ChatBot';
 
 const PoliticaPrivacidadPage = () => {
-  useEffect(() => {
-    document.title = 'Política de Privacidad | Destaca en Línea';
-  }, []);
+  useSeo({
+    title: 'Política de Privacidad | Destaca en Línea',
+    description: 'Política de privacidad y protección de datos de DESTACA EN LINEA LLC conforme al RGPD y la LOPDGDD.',
+    path: '/politica-privacidad',
+  });
 
   return (
     <div className="min-h-screen bg-background">

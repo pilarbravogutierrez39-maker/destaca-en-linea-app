@@ -13,7 +13,7 @@ import {
   AutomationGuide, 
   ScalingGuide 
 } from '@/components/ServiceGuides';
-import { useEffect } from 'react';
+import { useSeo, breadcrumbLd } from '@/lib/seo';
 
 const servicesData = {
   'email-marketing': {
@@ -172,14 +172,27 @@ const ServiceDetailPage = () => {
   const seoTitle = service?.seo?.title || (service?.title ? `${service.title} | Destaca en Línea` : 'Servicio no encontrado | Destaca en Línea');
   const seoDescription = service?.seo?.description || service?.description || '';
 
-  // Update document title
-  useEffect(() => {
-    document.title = seoTitle;
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc && seoDescription) {
-      metaDesc.setAttribute('content', seoDescription);
-    }
-  }, [seoTitle, seoDescription]);
+  useSeo({
+    title: seoTitle,
+    description: seoDescription,
+    path: `/servicios/${slug}`,
+    noindex: !service,
+    jsonLd: service && {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'Service',
+          name: service.title,
+          description: seoDescription,
+          serviceType: service.title,
+          areaServed: { '@type': 'Country', name: 'España' },
+          provider: { '@id': 'https://destacaenlinea.com/#organization' },
+          url: `https://destacaenlinea.com/servicios/${slug}`,
+        },
+        breadcrumbLd([['Inicio', '/'], [service.title, `/servicios/${slug}`]]),
+      ],
+    },
+  });
 
   if (!service) {
     return (

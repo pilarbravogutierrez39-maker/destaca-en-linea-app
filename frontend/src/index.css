@@ -182,3 +182,20 @@ code {
 .animate-gradient-x {
   animation: gradient-x 3s ease infinite;
 }
+/* Mobile: avoid iOS auto-zoom on focus (inputs < 16px) and stray horizontal scroll */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+html,
+body {
+  overflow-x: clip;
+}
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea,
+  [contenteditable='true'] {
+    font-size: 16px !important;
+  }
+}

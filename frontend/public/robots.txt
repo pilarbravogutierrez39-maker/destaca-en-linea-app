@@ -3,12 +3,10 @@
 
 User-agent: *
 Allow: /
-
-# Sitemap
-Sitemap: https://destacaenlinea.com/sitemap.xml
-
-# Bloquear recursos innecesarios
+Allow: /api/sitemap.xml
 Disallow: /api/
+Disallow: /admin
+Disallow: /portal
 Disallow: /*.json$
 
 # Permitir crawlers de redes sociales
@@ -20,3 +18,7 @@ Allow: /
 
 User-agent: LinkedInBot
 Allow: /
+
+# Sitemaps (el dinámico incluye todos los artículos del blog)
+Sitemap: https://destacaenlinea.com/sitemap.xml
+Sitemap: https://destacaenlinea.com/api/sitemap.xml

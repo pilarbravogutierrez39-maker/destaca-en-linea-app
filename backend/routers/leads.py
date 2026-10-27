@@ -7,6 +7,7 @@ import logging
 from config import db, NOTIFICATION_EMAIL
 from models import Lead, LeadFormInput, ChatLead, LeadStatusUpdate
 from routers.auth import verify_admin_token
+from marketing_service import safe_upsert_contact
 from email_service import (
     email_service,
     get_lead_welcome_template,
@@ -73,6 +74,8 @@ async def create_lead(input: LeadFormInput, background_tasks: BackgroundTasks):
         
         await db.leads.insert_one(doc)
         logging.info(f"New lead: {lead_obj.nombre} - {lead_obj.empresa}")
+        tags = ["lead"] + ([f"interes-{lead_obj.interes_principal}"] if lead_obj.interes_principal else [])
+        await safe_upsert_contact(lead_obj.email, lead_obj.nombre, lead_obj.empresa, lead_obj.telefono, tags, source="lead")
 
         background_tasks.add_task(send_lead_emails, lead_obj)
 

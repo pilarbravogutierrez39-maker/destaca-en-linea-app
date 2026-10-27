@@ -7,6 +7,7 @@ import DOMPurify from 'dompurify';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import ChatBot from '@/components/ChatBot';
+import { useSeo, breadcrumbLd, DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
 
@@ -17,6 +18,31 @@ const BlogDetailPage = () => {
   const [blog, setBlog] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const seoDescription = blog?.meta_description || blog?.excerpt || '';
+  useSeo({
+    title: blog ? `${blog.meta_title || blog.title} | Destaca en Línea` : '',
+    description: seoDescription,
+    path: `/blog/${slug}`,
+    image: blog?.cover_image || DEFAULT_OG_IMAGE,
+    type: 'article',
+    jsonLd: blog && {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'BlogPosting',
+          headline: blog.title,
+          description: seoDescription,
+          image: blog.cover_image || DEFAULT_OG_IMAGE,
+          datePublished: blog.created_at,
+          dateModified: blog.updated_at || blog.created_at,
+          author: { '@type': 'Organization', name: blog.author || 'Destaca en Línea' },
+          publisher: { '@id': 'https://destacaenlinea.com/#organization' },
+          mainEntityOfPage: `https://destacaenlinea.com/blog/${slug}`,
+        },
+        breadcrumbLd([['Inicio', '/'], ['Blog', '/blog'], [blog.title, `/blog/${slug}`]]),
+      ],
+    },
+  });
 
   useEffect(() => {
     const fetchBlog = async () => {
@@ -34,7 +60,6 @@ const BlogDetailPage = () => {
         }
         const data = await response.json();
         setBlog(data);
-        document.title = `${data.title} | Destaca en Línea`;
       } catch (err) {
         setError(err.message);
       } finally {

@@ -19,6 +19,7 @@ from emergentintegrations.llm.chat import LlmChat, UserMessage
 from config import db, NOTIFICATION_EMAIL
 from models import ChatMessageInput, ChatMessageResponse
 from email_service import email_service, get_guide_email_template
+from marketing_service import safe_upsert_contact
 
 router = APIRouter(prefix="/api", tags=["chat"])
 
@@ -193,6 +194,7 @@ async def chat_with_bot(input: ChatMessageInput):
                     "status": "nuevo"
                 }
                 await db.chat_leads.insert_one(chat_lead)
+                await safe_upsert_contact(captured_email, tags=["chatbot"], source="chatbot")
                 logging.info(f"Lead captured: {captured_email}")
                 
                 # Send notification

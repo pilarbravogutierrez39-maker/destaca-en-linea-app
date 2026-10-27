@@ -13,8 +13,8 @@ const Footer = () => {
   return (
     <footer className="bg-slate-950 border-t border-white/5" data-testid="footer">
       <div className="max-w-7xl mx-auto px-6 md:px-12 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
-          <div className="col-span-1 md:col-span-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12 mb-12">
+          <div className="col-span-1 sm:col-span-2">
             <img
               src="https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/q28vbdrh_logo_blanco_2000x800.png"
               alt="Destaca en Línea"
@@ -103,7 +103,7 @@ const Footer = () => {
               </li>
               <li className="flex items-center space-x-2 hover:text-white transition-colors">
                 <Mail size={16} />
-                <a href="mailto:info@destacaenlinea.com" data-testid="footer-email-link">
+                <a href="mailto:info@destacaenlinea.com" className="min-w-0 break-all" data-testid="footer-email-link">
                   info@destacaenlinea.com
                 </a>
               </li>
