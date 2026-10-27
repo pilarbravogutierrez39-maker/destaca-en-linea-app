@@ -8,7 +8,7 @@ import ContactFormModal from './ContactFormModal';
 import ImportModal from './ImportModal';
 
 const LIMIT = 50;
-const EMPTY = { items: [], total: 0, tags: [], summary: { total: 0, subscribed: 0, unsubscribed: 0 } };
+const EMPTY = { items: [], total: 0, tags: [], summary: { total: '…', subscribed: '…', unsubscribed: '…' } };
 
 const ContactRow = ({ c, onEdit, onDelete }) => (
   <div className="p-4 flex flex-col md:flex-row md:items-center gap-3 hover:bg-white/5 transition-colors" data-testid={`contact-row-${c.id}`}>

@@ -33,12 +33,14 @@ i18n
   .init({
     resources,
     fallbackLng: 'es',
+    supportedLngs: languages.map((l) => l.code),
+    load: 'languageOnly',
     debug: false,
     interpolation: {
       escapeValue: false
     },
     detection: {
-      order: ['localStorage', 'navigator'],
+      order: ['localStorage'],
       caches: ['localStorage']
     }
   });

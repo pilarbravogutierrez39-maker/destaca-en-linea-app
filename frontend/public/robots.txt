@@ -3,11 +3,13 @@
 
 User-agent: *
 Allow: /
-Allow: /api/sitemap.xml
-Disallow: /api/
 Disallow: /admin
 Disallow: /portal
-Disallow: /*.json$
+Disallow: /api/admin/
+Disallow: /api/portal/
+Disallow: /api/marketing/
+Disallow: /api/chat
+Disallow: /api/track
 
 # Permitir crawlers de redes sociales
 User-agent: facebookexternalhit

@@ -5,6 +5,7 @@ import io
 import re
 import unicodedata
 import uuid
+from html import escape
 from typing import List, Optional
 
 from fastapi import APIRouter, BackgroundTasks, File, Form, Header, HTTPException, UploadFile
@@ -17,7 +18,7 @@ from config import db
 from routers.auth import require_admin
 from email_service import email_service, RESEND_API_KEY
 from marketing_service import (
-    now_iso, norm_tags, valid_email, upsert_contact, audience_query, render_campaign,
+    now_iso, norm_tags, valid_email, upsert_contact, audience_query, render_campaign, clean_html,
     extract_links, unsubscribe_url, run_campaign,
 )
 
@@ -324,7 +325,7 @@ async def preview_campaign(body: CampaignInput, base_url: str = "", authorizatio
 @admin_router.post("/campaigns")
 async def create_campaign(body: CampaignInput, authorization: Optional[str] = Header(None)):
     admin = require_admin(authorization)
-    doc = {**body.model_dump(), "audience_tags": norm_tags(body.audience_tags), "id": str(uuid.uuid4()),
+    doc = {**body.model_dump(), "body_html": clean_html(body.body_html), "audience_tags": norm_tags(body.audience_tags), "id": str(uuid.uuid4()),
            "status": "draft", "links": [], "base_url": "", "last_error": None, "created_by": admin.get("email", ""),
            "created_at": now_iso(), "updated_at": now_iso(), "started_at": None, "finished_at": None}
     await db.marketing_campaigns.insert_one(doc)
@@ -352,7 +353,7 @@ async def update_campaign(cid: str, body: CampaignInput, authorization: Optional
     c = await _get_campaign(cid)
     if c["status"] != "draft":
         raise HTTPException(status_code=409, detail="Solo se pueden editar campañas en borrador")
-    update = {**body.model_dump(), "audience_tags": norm_tags(body.audience_tags), "updated_at": now_iso()}
+    update = {**body.model_dump(), "body_html": clean_html(body.body_html), "audience_tags": norm_tags(body.audience_tags), "updated_at": now_iso()}
     await db.marketing_campaigns.update_one({"id": cid}, {"$set": update})
     return await _get_campaign(cid)
 
@@ -489,20 +490,26 @@ def _page(title: str, message: str, form: str = "") -> HTMLResponse:
 <a href="https://destacaenlinea.com" style="color:#a78bfa;font-size:14px;">Ir a destacaenlinea.com</a></div></body></html>""")
 
 
+def _clean_id(value: str) -> str:
+    return re.sub(r"[^a-f0-9]", "", (value or "").lower())[:64]
+
+
 @router.get("/unsubscribe", response_class=HTMLResponse)
 async def unsubscribe_page(t: str = "", s: str = ""):
+    t, s = _clean_id(t), _clean_id(s)
     contact = await db.marketing_contacts.find_one({"unsub_token": t}, {"_id": 0, "email": 1, "subscribed": 1}) if t else None
     if not contact:
         return _page("Enlace no válido", "Este enlace de baja no es válido o ha caducado.")
     if not contact.get("subscribed"):
-        return _page("Ya estás dado de baja", f"{contact['email']} no recibirá más comunicaciones comerciales.")
+        return _page("Ya estás dado de baja", f"{escape(contact['email'])} no recibirá más comunicaciones comerciales.")
     form = (f'<form method="post" action="/api/marketing/unsubscribe?t={t}&s={s}" style="margin:0 0 20px;">'
             '<button type="submit" style="background:#7c3aed;color:#fff;border:0;border-radius:999px;padding:12px 28px;font-size:15px;font-weight:bold;cursor:pointer;">Confirmar baja</button></form>')
-    return _page("¿Darte de baja?", f"Dejarás de recibir nuestros correos informativos en {contact['email']}.", form)
+    return _page("¿Darte de baja?", f"Dejarás de recibir nuestros correos informativos en {escape(contact['email'])}.", form)
 
 
 @router.post("/unsubscribe", response_class=HTMLResponse)
 async def unsubscribe(t: str = "", s: str = ""):
+    t, s = _clean_id(t), _clean_id(s)
     if not t:
         return _page("Enlace no válido", "Este enlace de baja no es válido o ha caducado.")
     res = await db.marketing_contacts.update_one({"unsub_token": t, "subscribed": True},

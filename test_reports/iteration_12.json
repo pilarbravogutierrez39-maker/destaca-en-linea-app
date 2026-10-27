@@ -1,0 +1,39 @@
+{
+  "summary": "Iteration 12 tested the Marketing (Email) module, SEO and responsive/chatbot work, on both backend and frontend. Backend: 17 of 17 pytest cases passed (tests/test_marketing.py). They cover the auth guard (401 without token, 403 for editor), the xlsx template, contact CRUD with 409 on duplicates, xlsx import with Spanish header aliases plus extra tags, CSV import with ';', 400 for .xls and for a missing email column, list filters, pagination, summary and export, and automatic contact creation from a lead and from a new portal client. Campaign tests cover preview with María and the unsubscribe link, audience-count, create/update/duplicate, a [PRUEBA] test send, a real Resend batch send to 3 @resend.dev contacts (draft->sent, sent=3, second send 409, edit after send 409), open pixel, click redirect (bad idx goes to destacaenlinea.com), recipients filter, unsubscribe GET/POST with stats and audience update, no re-subscribe on a new lead, pause 409 and delete, and /api/sitemap.xml (10 static pages + 2 blog posts). Sync ran on its own and worked (15 created, running it again only updated); the contacts it created were deleted afterwards. Frontend: the admin Contacts tab worked end to end (add, search, edit to unsubscribed, status and tag filters, CSV import with result and row error, template and export downloads, delete). The Campaigns editor worked: all fields, rich editor bold, Insert name gives {{nombre}}, the live preview iframe updated (title, body, María, unsubscribe link), audience tag qa-test showed 2, send test showed a toast, save draft, and send with confirm opened the report (Enviada, 2/2 sent, link clicks, recipients tabs). Responsive: no horizontal scroll at 360/390/768/1024/1280 on all public pages, the portal dashboard and all 11 admin modules including the marketing editor, contacts and report. Hamburger shows below 1280px only. The contact form's 16px overflow on mobile is only the scroll-reveal animation before the form comes into view, and the page can't scroll sideways. Chatbot at 375x700: the panel is 343x550 inside the viewport, input is 16px, the AI replied twice, the messages box scrolled inside the panel and the page stayed at scrollY 0. All visible inputs are 16px or more on mobile. SEO: title, description, canonical, og tags and #page-jsonld are correct on every public page, also after in-app navigation, with exactly one canonical and one description tag. noindex, nofollow is set on /admin and /portal. robots.txt is correct.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/marketing/unsubscribe", "issue": "Reflected XSS: the query params t and s are put into the confirm form's action attribute without escaping (routers/marketing.py line ~499). With a valid token, s='\"><script>alert(1)</script>' is reflected as-is (verified). Fix: html.escape(urllib.parse.quote(...)) both params, or drop s and keep only a validated send id."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Navbar language selector", "issue": "When the browser locale is en-US, i18next detects 'en-US'. The whole site shows in English, but the selector still says '🇪🇸 Español', so the label doesn't match the content.", "selector": "navbar language dropdown", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Admin Marketing > Contactos", "issues": ["The contacts-total, subscribed and unsubscribed counters show 0 for about 1s before the data loads (no loading skeleton)."]},
+      {"screen": "Campaign report header", "issues": ["The subject is shown with the raw '{{nombre}}' placeholder (e.g. 'Hola {{nombre}} QA'). This is cosmetic."]},
+      {"screen": "Home hero 1280px", "issues": ["The third phone mockup is cut off at the right edge of the viewport."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_marketing.py", "/app/backend/tests/qa_sync_check.py", "/app/backend/tests/qa_cleanup.py", "/app/test_reports/pytest/pytest_marketing.xml"],
+  "action_items": [
+    "Escape or URL-encode t and s in the unsubscribe confirm form (routers/marketing.py _page form string).",
+    "SEO: robots.txt has 'Disallow: /api/', so Googlebot can't fetch API data when it renders pages that weren't prerendered (e.g. blog posts published after the last build). Either allow GET /api/blogs*, /api/site*, /api/portfolio* in robots.txt, or rebuild/prerender whenever a blog post is published.",
+    "SEO: i18n detection order is ['localStorage','navigator'], so when Googlebot renders a page that wasn't prerendered it gets English (en-US) content on Spanish canonical URLs. Consider defaulting to 'es' unless the user picks another language.",
+    "Make the language selector match i18n.language when it is a regional code (en-US -> en)."
+  ],
+  "critical_code_review_comments": [
+    "routers/marketing.py: send_campaign queues recipients inside the request (async loop that inserts in chunks of 1000). This is fine for about 3k contacts, but large lists will make the request slow. Consider moving queueing into the background task.",
+    "marketing_service._process_batch: per-index errors are only read when the Resend response is a dict. If the SDK returns an object, permissive-mode errors are ignored and the zip(ok_rows, data) mapping may shift. Worth normalising.",
+    "Campaign preview renders the raw body_html (DOMPurify runs only on save). The iframe has sandbox='' so this is safe, but the server should also sanitise body_html on save, in case the API is called without the UI.",
+    "/contacts/import reads up to 10MB into memory and upserts row by row with about 2 DB round trips per row. This is slow for big files; consider bulk_write."
+  ],
+  "updated_files": ["/app/backend/tests/test_marketing.py", "/app/backend/tests/qa_sync_check.py", "/app/backend/tests/qa_cleanup.py"],
+  "success_rate": {"backend": "100% (17/17 + sync check)", "frontend": "100% of tested flows (minor issues listed)"},
+  "seed_data_creation": "None kept. All test data was removed by the pytest teardown and qa_cleanup.py: test contacts, campaigns 'QA xxxx' and 'QA UI campaign', the portal client delivered+resp*, the editor user and the contacts imported by sync. Remaining marketing contacts are the 3 original qa-test contacts (delivered@, delivered+qasecond@ and delivered+qacsv@resend.dev, the last one unsubscribed).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run pytest /app/backend/tests/test_marketing.py. It only sends to delivered+...@resend.dev, using its own unique tag qa-pytest-<run>, and cleans up after itself. It reads unsub_token straight from Mongo. In Playwright, set localStorage chatbot_opened=true before loading the page, otherwise the chatbot opens on its own after 2s and your toggle click closes it. Admin mobile sidebar: click mobile-menu-btn, then use .last on nav-<id>, because the desktop and mobile sidebars both render nav-* buttons. The site language follows the browser locale (en-US = English)."
+}

@@ -68,6 +68,14 @@ async def safe_upsert_contact(*args, **kwargs):
         logger.error(f"Marketing contact upsert failed: {e}")
 
 
+def clean_html(html: str) -> str:
+    """Strip active content from admin-authored email HTML."""
+    html = re.sub(r"(?is)<(script|style|iframe|object|embed|form)[^>]*>.*?</\1>", "", html or "")
+    html = re.sub(r"(?is)<(script|iframe|object|embed|form|input|meta|link)[^>]*/?>", "", html)
+    html = re.sub(r"(?i)\s+on[a-z]+\s*=\s*(\"[^\"]*\"|'[^']*'|[^\s>]+)", "", html)
+    return re.sub(r"(?i)(href|src)\s*=\s*([\"'])\s*javascript:[^\"']*\2", r'\1="#"', html)
+
+
 def audience_query(tags: list) -> dict:
     q = {"subscribed": True}
     if tags:
@@ -205,8 +213,8 @@ async def _process_batch(c: dict, rows: list) -> bool:
     except Exception as e:
         await _pause(c["id"], f"Resend rechazó el envío: {e}")
         return False
-    data = res.get("data", []) if isinstance(res, dict) else getattr(res, "data", []) or []
-    errors = res.get("errors", []) if isinstance(res, dict) else []
+    res = res if isinstance(res, dict) else {"data": getattr(res, "data", []), "errors": getattr(res, "errors", [])}
+    data, errors = res.get("data") or [], res.get("errors") or []
     failed = {e.get("index"): e.get("message", "") for e in errors or []}
     ok_rows = [r for i, r in enumerate(active) if i not in failed]
     for i, r in enumerate(active):

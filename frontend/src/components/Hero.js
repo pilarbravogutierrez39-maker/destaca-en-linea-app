@@ -110,14 +110,14 @@ const Hero = () => {
             className="relative hidden lg:flex justify-center items-center"
             data-testid="hero-mockup-container"
           >
-            <div className="flex gap-6 items-center justify-center">
+            <div className="flex gap-3 xl:gap-5 items-center justify-center">
               {heroImages.map((src, i) => (
                 <motion.figure
                   key={i}
                   initial={{ rotate: HERO_ROTATIONS[i] }}
                   whileHover={{ scale: 1.06, rotate: HERO_ROTATIONS[i], y: -4, filter: 'saturate(1.05)' }}
                   transition={{ duration: 0.24 }}
-                  className="relative w-[203px] h-[424px] rounded-2xl overflow-hidden cursor-pointer shadow-2xl"
+                  className="relative w-[130px] h-[272px] xl:w-[170px] xl:h-[355px] rounded-2xl overflow-hidden cursor-pointer shadow-2xl"
                   style={{ transformOrigin: 'center', zIndex: HERO_Z[i] }}
                   data-testid={`hero-image-${i}`}
                 >

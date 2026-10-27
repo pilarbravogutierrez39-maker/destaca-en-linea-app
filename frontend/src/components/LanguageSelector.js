@@ -9,7 +9,8 @@ const LanguageSelector = ({ className = '' }) => {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
 
-  const currentLanguage = languages.find(l => l.code === i18n.language) || languages[0];
+  const currentCode = (i18n.resolvedLanguage || i18n.language || 'es').split('-')[0];
+  const currentLanguage = languages.find(l => l.code === currentCode) || languages[0];
 
   useEffect(() => {
     const handleClickOutside = (event) => {
