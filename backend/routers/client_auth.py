@@ -29,10 +29,10 @@ TOKEN_EXPIRY_HOURS = 72
 # ============================================
 
 class FiscalAddress(BaseModel):
-    street: str
-    city: str
-    postal_code: str
-    country: str
+    street: str = Field(min_length=1)
+    city: str = Field(min_length=1)
+    postal_code: str = Field(min_length=1)
+    country: str = Field(min_length=1)
 
 
 class ClientRegisterInput(BaseModel):

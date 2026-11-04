@@ -1,0 +1,39 @@
+{
+  "summary": "Tested the Emergent Google sign-in for the client portal end to end. Backend: 11/11 pytest pass, covering session exchange, signup completion for individual and business accounts, 409/401/422 error cases, password login on a Google-only account, and regression of password registration and login. Frontend: the Google button redirects to the correct URL on /portal/login and /portal/registro. Email/password login works. Simulated callbacks work: logged_in, needs_signup (individual and business, ending on the dashboard through the real /google/complete) and the error case (toast, then /portal/login). Normal business and individual registration works. At 360px there is no page-level horizontal overflow. Only minor UI polish issues found.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/portal/google/complete (business)", "issue": "The phone field is accepted but dropped: business_client_doc never stores phone. The Google business form has no phone input either, so there is no user impact today."},
+      {"endpoint": "/api/portal/register*, /google/complete", "issue": "The request mentions creating demo projects, but create_client has no demo-project seeding, and the pre-refactor code had none either, so nothing regressed. test_credentials.md still says 'registration auto-seeds 2 demo projects', which is out of date. New clients see 'Todavía no tienes proyectos asignados'."},
+      {"endpoint": "FiscalAddress", "issue": "street/city/postal_code/country have no min_length, so empty strings pass through the API (the frontend 'required' attribute is the only guard)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "ClientRegisterPage google-signup-note", "issue": "At 360px a long email (e.g. delivered+...@resend.dev) does not wrap and spills past the card's right edge. The page does not scroll because the parent has overflow-hidden, but the text is clipped. Add break-all or break-words to the <strong>.", "selector": "[data-testid='google-signup-note'] strong", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/portal/login and /portal/registro at 360px", "issues": ["The Google button is full width (246px, same as the inputs), but its label wraps onto 2 lines ('Continuar con / Google', 'Registrarme con / Google'). Consider less card padding (p-6 on mobile) or smaller button px/text on mobile."]},
+      {"screen": "/portal/registro Google mode (business)", "issues": ["The section heading still reads 'Persona de contacto y acceso' even though there are no email/password fields in Google mode. Consider 'Persona de contacto'."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_portal_google_auth.py", "/app/backend/tests/qa_google_fe_prep.py", "/app/test_reports/pytest/pytest_google_auth.xml"],
+  "action_items": [
+    "(Low) Add break-all to the email in google-signup-note so it wraps on mobile",
+    "(Low) Keep the Google button label on one line at 360px (reduce card or button padding on mobile)",
+    "(Low) Optionally store phone for Google business signups and add min_length=1 to the FiscalAddress fields",
+    "(Low) Update test_credentials.md: demo projects are no longer auto-seeded"
+  ],
+  "critical_code_review_comments": [
+    "google_session links any existing client by email, including password-registered accounts, and logs them in. This is acceptable because Google verifies the email, but it is worth documenting.",
+    "Good: verify_password handles a None hash, so password login on a Google-only account returns 401 (verified). The signup token (scope google_signup) is rejected by /api/portal/me (verified 401/403). The redirect URL is built from window.location.origin.",
+    "Callback: if /google/session hangs, the spinner shows forever because there is no timeout. Low risk."
+  ],
+  "updated_files": ["/app/backend/tests/test_portal_google_auth.py", "/app/backend/tests/qa_google_fe_prep.py"],
+  "success_rate": {"backend": "100% (11/11)", "frontend": "100% of functional flows; 2 minor mobile polish issues"},
+  "seed_data_creation": "Created only delivered+gt*@resend.dev clients. All were deleted by id, along with their projects and marketing contacts; the final count is 0. Welcome emails were confirmed sent through Resend in the backend logs.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run pytest tests/test_portal_google_auth.py -p no:xdist; it cleans up after itself. For the frontend, `python tests/qa_google_fe_prep.py > /tmp/gprep.json` creates a logged-in test client and forged signup tokens; afterwards run `python tests/qa_google_fe_prep.py cleanup <emails>`. In Playwright route handlers, use a closure factory, not a default arg: the handler receives (route, request), and the request overwrites a default arg."
+}

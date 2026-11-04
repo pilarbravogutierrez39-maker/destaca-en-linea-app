@@ -82,14 +82,14 @@ export default function ClientRegisterPage() {
           <img src={LOGO} alt="Destaca en Línea" className="h-16 w-auto" />
         </Link>
 
-        <div className="bg-slate-900/70 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-2xl">
+        <div className="bg-slate-900/70 backdrop-blur-xl border border-white/10 rounded-3xl p-5 sm:p-8 shadow-2xl">
           <div className="flex items-center gap-2 mb-1">
             <ShieldCheck className="w-5 h-5 text-violet-400" />
             <h1 className="text-2xl font-bold text-white" data-testid="register-title">{google ? 'Completa tu registro' : 'Crear cuenta'}</h1>
           </div>
           {google ? (
             <p className="text-slate-400 text-sm mb-6" data-testid="google-signup-note">
-              Has entrado con Google como <strong className="text-white">{google.email}</strong>. Elige el tipo de cuenta y completa tus datos.
+              Has entrado con Google como <strong className="text-white break-all">{google.email}</strong>. Elige el tipo de cuenta y completa tus datos.
             </p>
           ) : (
             <>
@@ -178,7 +178,7 @@ export default function ClientRegisterPage() {
                 </div>
 
                 <div>
-                  <p className="text-xs uppercase tracking-wider text-violet-400 font-semibold mb-3">Persona de contacto y acceso</p>
+                  <p className="text-xs uppercase tracking-wider text-violet-400 font-semibold mb-3">{google ? 'Persona de contacto' : 'Persona de contacto y acceso'}</p>
                   <div className="grid md:grid-cols-2 gap-4">
                     <div className="md:col-span-2">
                       <Label className="text-slate-300 mb-2 block text-sm">Nombre y apellidos</Label>

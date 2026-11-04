@@ -24,7 +24,12 @@
 - Email: qa.b2b@example.com
 - Password: secret123
 - Razón Social: Acme Global SL / NIF: B12345678
-- Note: registration auto-seeds 2 demo projects (pending) per new client.
+- Note: new clients start with no projects (admin assigns them).
+
+## Client Portal — Google sign-in (Emergent managed)
+- No app password: any Google account can sign in at /portal/login → "Continuar con Google".
+- Existing client email → logged in directly; new email → completes signup (Empresa/Particular) at /portal/registro (Google mode).
+- Google-created clients have password_hash = null (password login returns 401). Testing without Google: see /app/auth_testing.md (forged signup token with JWT_SECRET + route mocking).
 
 ## Notes
 - Admin users: MongoDB `users` collection (bcrypt). Roles: admin/editor.

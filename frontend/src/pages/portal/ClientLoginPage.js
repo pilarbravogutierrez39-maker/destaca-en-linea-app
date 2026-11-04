@@ -47,7 +47,7 @@ export default function ClientLoginPage() {
           <img src={LOGO} alt="Destaca en Línea" className="h-16 w-auto" />
         </Link>
 
-        <div className="bg-slate-900/70 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-2xl">
+        <div className="bg-slate-900/70 backdrop-blur-xl border border-white/10 rounded-3xl p-5 sm:p-8 shadow-2xl">
           <h1 className="text-2xl font-bold text-white mb-1" data-testid="login-title">
             Área de Clientes
           </h1>
