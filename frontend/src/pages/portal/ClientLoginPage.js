@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useClientAuth, formatApiErrorDetail } from '@/context/ClientAuthContext';
+import { GoogleSignInButton, OrDivider } from '@/components/portal/GoogleSignInButton';
 
 const LOGO = 'https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/q28vbdrh_logo_blanco_2000x800.png';
 
@@ -53,6 +54,9 @@ export default function ClientLoginPage() {
           <p className="text-slate-400 text-sm mb-8">
             Accede a tu panel para gestionar tus proyectos y pagos.
           </p>
+
+          <GoogleSignInButton />
+          <OrDivider />
 
           <form onSubmit={handleSubmit} className="space-y-5" data-testid="login-form">
             <div>
@@ -105,7 +109,9 @@ export default function ClientLoginPage() {
             </Button>
           </form>
 
-          <p className="text-slate-400 text-sm text-center mt-6">
+          <p className="text-slate-500 text-xs text-center mt-4">¿Te registraste con Google? Usa «Continuar con Google».</p>
+
+          <p className="text-slate-400 text-sm text-center mt-4">
             ¿Aún no tienes cuenta?{' '}
             <Link to="/portal/registro" className="text-violet-400 hover:text-violet-300 font-medium" data-testid="go-to-register-link">
               Regístrate aquí

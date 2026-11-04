@@ -1,31 +1,47 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Building2, FileText, MapPin, User, Mail, Lock, Loader2, ShieldCheck, Phone, UserRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useClientAuth, formatApiErrorDetail } from '@/context/ClientAuthContext';
+import { GoogleSignInButton, OrDivider } from '@/components/portal/GoogleSignInButton';
 
 const LOGO = 'https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/q28vbdrh_logo_blanco_2000x800.png';
 
 export default function ClientRegisterPage() {
-  const { register, registerIndividual } = useClientAuth();
+  const { register, registerIndividual, googleComplete } = useClientAuth();
   const navigate = useNavigate();
+  const google = useLocation().state?.googleSignup;
   const [accountType, setAccountType] = useState('business');
   const [form, setForm] = useState({
     razon_social: '', tax_id: '', street: '', city: '', postal_code: '', country: 'España',
-    contact_name: '', full_name: '', phone: '', email: '', password: '',
+    contact_name: google?.name || '', full_name: google?.name || '', phone: '', email: '', password: '',
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  const completeGoogle = () => googleComplete({
+    signup_token: google.token,
+    account_type: accountType,
+    full_name: accountType === 'business' ? form.contact_name : form.full_name,
+    phone: form.phone,
+    ...(accountType === 'business' && {
+      razon_social: form.razon_social,
+      tax_id: form.tax_id,
+      address: { street: form.street, city: form.city, postal_code: form.postal_code, country: form.country },
+    }),
+  });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setLoading(true);
     try {
-      if (accountType === 'business') {
+      if (google) {
+        await completeGoogle();
+      } else if (accountType === 'business') {
         await register({
           razon_social: form.razon_social,
           tax_id: form.tax_id,
@@ -69,9 +85,19 @@ export default function ClientRegisterPage() {
         <div className="bg-slate-900/70 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-2xl">
           <div className="flex items-center gap-2 mb-1">
             <ShieldCheck className="w-5 h-5 text-violet-400" />
-            <h1 className="text-2xl font-bold text-white" data-testid="register-title">Crear cuenta</h1>
+            <h1 className="text-2xl font-bold text-white" data-testid="register-title">{google ? 'Completa tu registro' : 'Crear cuenta'}</h1>
           </div>
-          <p className="text-slate-400 text-sm mb-6">Elige el tipo de cuenta que quieres crear.</p>
+          {google ? (
+            <p className="text-slate-400 text-sm mb-6" data-testid="google-signup-note">
+              Has entrado con Google como <strong className="text-white">{google.email}</strong>. Elige el tipo de cuenta y completa tus datos.
+            </p>
+          ) : (
+            <>
+              <p className="text-slate-400 text-sm mb-6">Elige el tipo de cuenta que quieres crear.</p>
+              <GoogleSignInButton label="Registrarme con Google" testId="google-signup-button" />
+              <OrDivider />
+            </>
+          )}
 
           {/* Account type selector */}
           <div className="grid grid-cols-2 gap-3 mb-8">
@@ -161,6 +187,7 @@ export default function ClientRegisterPage() {
                         <Input required value={form.contact_name} onChange={(e) => setForm((f) => ({ ...f, contact_name: e.target.value }))} placeholder="Nombre del responsable" className="pl-10 bg-slate-800/60 border-white/10 text-white placeholder:text-slate-500" data-testid="reg-contact-name" />
                       </div>
                     </div>
+                    {!google && (<>
                     <div>
                       <Label className="text-slate-300 mb-2 block text-sm">Correo corporativo</Label>
                       <div className="relative">
@@ -175,6 +202,7 @@ export default function ClientRegisterPage() {
                         <Input required type="password" minLength={6} value={form.password} onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))} placeholder="Mínimo 6 caracteres" className="pl-10 bg-slate-800/60 border-white/10 text-white placeholder:text-slate-500" data-testid="reg-password" />
                       </div>
                     </div>
+                    </>)}
                   </div>
                 </div>
               </>
@@ -189,6 +217,7 @@ export default function ClientRegisterPage() {
                       <Input required value={form.full_name} onChange={(e) => setForm((f) => ({ ...f, full_name: e.target.value }))} placeholder="Tu nombre y apellidos" className="pl-10 bg-slate-800/60 border-white/10 text-white placeholder:text-slate-500" data-testid="ind-full-name" />
                     </div>
                   </div>
+                  {!google && (
                   <div>
                     <Label className="text-slate-300 mb-2 block text-sm">Correo electrónico</Label>
                     <div className="relative">
@@ -196,13 +225,15 @@ export default function ClientRegisterPage() {
                       <Input required type="email" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} placeholder="tucorreo@dominio.com" className="pl-10 bg-slate-800/60 border-white/10 text-white placeholder:text-slate-500" data-testid="ind-email" />
                     </div>
                   </div>
-                  <div>
+                  )}
+                  <div className={google ? 'md:col-span-2' : ''}>
                     <Label className="text-slate-300 mb-2 block text-sm">Teléfono (opcional)</Label>
                     <div className="relative">
                       <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                       <Input value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} placeholder="600 000 000" className="pl-10 bg-slate-800/60 border-white/10 text-white placeholder:text-slate-500" data-testid="ind-phone" />
                     </div>
                   </div>
+                  {!google && (
                   <div className="md:col-span-2">
                     <Label className="text-slate-300 mb-2 block text-sm">Contraseña</Label>
                     <div className="relative">
@@ -210,6 +241,7 @@ export default function ClientRegisterPage() {
                       <Input required type="password" minLength={6} value={form.password} onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))} placeholder="Mínimo 6 caracteres" className="pl-10 bg-slate-800/60 border-white/10 text-white placeholder:text-slate-500" data-testid="ind-password" />
                     </div>
                   </div>
+                  )}
                 </div>
               </div>
             )}
@@ -226,7 +258,7 @@ export default function ClientRegisterPage() {
               className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-500 hover:to-pink-500 text-white font-semibold rounded-full py-6"
               data-testid="register-submit-button"
             >
-              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : (isBiz ? 'Crear cuenta de empresa' : 'Crear cuenta')}
+              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : (google ? 'Finalizar registro' : isBiz ? 'Crear cuenta de empresa' : 'Crear cuenta')}
             </Button>
           </form>
 

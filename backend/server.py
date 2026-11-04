@@ -27,6 +27,7 @@ from routers.projects_mgmt import admin_router as projects_admin_router
 from routers.site_settings import router as site_settings_router, admin_router as site_settings_admin_router
 from routers.marketing import router as marketing_router, admin_router as marketing_admin_router
 from routers.seo import router as seo_router
+from routers.client_google_auth import router as client_google_router
 from marketing_service import init_marketing
 
 # Logging configuration
@@ -104,6 +105,7 @@ app.include_router(site_settings_admin_router)
 app.include_router(marketing_router)
 app.include_router(marketing_admin_router)
 app.include_router(seo_router)
+app.include_router(client_google_router)
 
 # Mount static files for uploaded images
 app.mount("/api/uploads", StaticFiles(directory=str(UPLOADS_DIR)), name="uploads")

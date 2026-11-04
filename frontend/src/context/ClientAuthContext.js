@@ -34,6 +34,11 @@ export const ClientAuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   const fetchMe = useCallback(async () => {
+    // Returning from Google auth: GoogleAuthCallback exchanges the session_id first.
+    if (window.location.hash?.includes('session_id=')) {
+      setLoading(false);
+      return;
+    }
     const token = getPortalToken();
     if (!token) {
       setClient(null);
@@ -76,6 +81,22 @@ export const ClientAuthProvider = ({ children }) => {
     return data.client;
   };
 
+  const googleSession = useCallback(async (sessionId) => {
+    const { data } = await portalApi.post('/google/session', { session_id: sessionId });
+    if (data.status === 'logged_in') {
+      localStorage.setItem(TOKEN_KEY, data.token);
+      setClient(data.client);
+    }
+    return data;
+  }, []);
+
+  const googleComplete = async (payload) => {
+    const { data } = await portalApi.post('/google/complete', payload);
+    localStorage.setItem(TOKEN_KEY, data.token);
+    setClient(data.client);
+    return data.client;
+  };
+
   const logout = () => {
     localStorage.removeItem(TOKEN_KEY);
     setClient(null);
@@ -91,7 +112,7 @@ export const ClientAuthProvider = ({ children }) => {
   };
 
   return (
-    <ClientAuthContext.Provider value={{ client, loading, login, register, registerIndividual, refresh, logout }}>
+    <ClientAuthContext.Provider value={{ client, loading, login, register, registerIndividual, googleSession, googleComplete, refresh, logout }}>
       {children}
     </ClientAuthContext.Provider>
   );

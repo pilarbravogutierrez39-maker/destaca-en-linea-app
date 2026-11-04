@@ -20,6 +20,7 @@ import ClientLoginPage from '@/pages/portal/ClientLoginPage';
 import ClientRegisterPage from '@/pages/portal/ClientRegisterPage';
 import ClientDashboardPage from '@/pages/portal/ClientDashboardPage';
 import PaymentResultPage from '@/pages/portal/PaymentResultPage';
+import GoogleAuthCallback from '@/components/portal/GoogleAuthCallback';
 import { isPrerender } from '@/lib/seo';
 
 const PublicOverlays = () => {
@@ -38,13 +39,11 @@ const PublicOverlays = () => {
   );
 };
 
-function App() {
+function AppRoutes() {
+  const location = useLocation();
+  // Google sign-in return ({redirect}#session_id=...) must be handled before any protected route runs
+  if (location.hash?.includes('session_id=')) return <GoogleAuthCallback />;
   return (
-    <BrowserRouter>
-      <ClientAuthProvider>
-        <ScrollToTop />
-        <PageTracker />
-        <div className="App min-h-screen bg-background text-foreground">
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/servicios/email-marketing" element={<EmailMarketingPage />} />
@@ -74,6 +73,17 @@ function App() {
             />
             <Route path="/portal/pago/cancelado" element={<PaymentResultPage status="cancel" />} />
           </Routes>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <ClientAuthProvider>
+        <ScrollToTop />
+        <PageTracker />
+        <div className="App min-h-screen bg-background text-foreground">
+          <AppRoutes />
           <Toaster richColors />
           <PublicOverlays />
         </div>

@@ -70,7 +70,9 @@ def hash_password(password: str) -> str:
     return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
 
 
-def verify_password(plain: str, hashed: str) -> bool:
+def verify_password(plain: str, hashed: Optional[str]) -> bool:
+    if not hashed:
+        return False
     try:
         return bcrypt.checkpw(plain.encode("utf-8"), hashed.encode("utf-8"))
     except (ValueError, TypeError):
@@ -125,81 +127,75 @@ def _client_public(doc: dict) -> dict:
 # ENDPOINTS
 # ============================================
 
-@router.post("/register", response_model=ClientTokenResponse)
-async def register_client(input: ClientRegisterInput):
-    email = input.email.strip().lower()
-    existing = await db.clients.find_one({"email": email})
-    if existing:
-        raise HTTPException(status_code=409, detail="Ya existe una cuenta con este correo corporativo.")
-
-    client_id = str(uuid.uuid4())
-    doc = {
-        "id": client_id,
+def business_client_doc(email: str, razon_social: str, tax_id: str, address: dict, contact_name: str,
+                        password_hash: Optional[str], **extra) -> dict:
+    return {
+        "id": str(uuid.uuid4()),
         "account_type": "business",
-        "razon_social": input.razon_social.strip(),
-        "tax_id": input.tax_id.strip(),
-        "address": input.address.model_dump(),
-        "contact_name": input.contact_name.strip(),
+        "razon_social": razon_social.strip(),
+        "tax_id": tax_id.strip(),
+        "address": address,
+        "contact_name": contact_name.strip(),
         "email": email,
-        "password_hash": hash_password(input.password),
+        "password_hash": password_hash,
         "created_at": datetime.now(timezone.utc).isoformat(),
+        **extra,
     }
-    await db.clients.insert_one(doc)
-    logger.info(f"New B2B client registered: {input.razon_social} ({email})")
-    await safe_upsert_contact(email, doc["contact_name"], doc["razon_social"], "", ["cliente", "b2b"], source="cliente")
-
-    # Welcome email (non-blocking / best effort)
-    try:
-        await email_service.send_email(
-            to=email,
-            subject=f"Bienvenido a Destaca en Línea, {input.razon_social}",
-            html_content=get_client_welcome_template(input.contact_name, input.razon_social),
-        )
-    except Exception as e:
-        logger.error(f"Welcome email failed: {e}")
-
-    token = generate_client_token(client_id, email, doc["razon_social"])
-    return ClientTokenResponse(success=True, token=token, client=_client_public(doc))
 
 
-@router.post("/register/individual", response_model=ClientTokenResponse)
-async def register_individual(input: IndividualRegisterInput):
-    email = input.email.strip().lower()
-    existing = await db.clients.find_one({"email": email})
-    if existing:
-        raise HTTPException(status_code=409, detail="Ya existe una cuenta con este correo.")
-
-    client_id = str(uuid.uuid4())
-    name = input.full_name.strip()
-    doc = {
-        "id": client_id,
+def individual_client_doc(email: str, name: str, phone: Optional[str], password_hash: Optional[str], **extra) -> dict:
+    name = name.strip()
+    return {
+        "id": str(uuid.uuid4()),
         "account_type": "individual",
         "name": name,
         "contact_name": name,
         "razon_social": "",
         "tax_id": "",
         "address": None,
-        "phone": (input.phone or "").strip(),
+        "phone": (phone or "").strip(),
         "email": email,
-        "password_hash": hash_password(input.password),
+        "password_hash": password_hash,
         "maintenance_status": "none",
         "created_at": datetime.now(timezone.utc).isoformat(),
+        **extra,
     }
-    await db.clients.insert_one(doc)
-    logger.info(f"New individual client registered: {name} ({email})")
-    await safe_upsert_contact(email, name, "", doc["phone"], ["cliente", "particular"], source="cliente")
 
+
+async def create_client(doc: dict) -> ClientTokenResponse:
+    """Insert a new portal client, add it to marketing contacts, send the welcome email and issue a JWT."""
+    await db.clients.insert_one(doc)
+    is_biz = doc["account_type"] == "business"
+    display = doc["razon_social"] if is_biz else doc["name"]
+    logger.info(f"New {'B2B' if is_biz else 'individual'} client registered: {display} ({doc['email']})")
+    await safe_upsert_contact(doc["email"], doc["contact_name"], doc["razon_social"], doc.get("phone", ""),
+                              ["cliente", "b2b" if is_biz else "particular"], source="cliente")
     try:
-        await email_service.send_email(
-            to=email,
-            subject=f"Bienvenido a Destaca en Línea, {name}",
-            html_content=get_individual_welcome_template(name),
-        )
+        html = get_client_welcome_template(doc["contact_name"], display) if is_biz else get_individual_welcome_template(display)
+        await email_service.send_email(to=doc["email"], subject=f"Bienvenido a Destaca en Línea, {display}", html_content=html)
     except Exception as e:
         logger.error(f"Welcome email failed: {e}")
-
-    token = generate_client_token(client_id, email, name)
+    token = generate_client_token(doc["id"], doc["email"], display)
     return ClientTokenResponse(success=True, token=token, client=_client_public(doc))
+
+
+@router.post("/register", response_model=ClientTokenResponse)
+async def register_client(input: ClientRegisterInput):
+    email = input.email.strip().lower()
+    if await db.clients.find_one({"email": email}):
+        raise HTTPException(status_code=409, detail="Ya existe una cuenta con este correo corporativo.")
+    doc = business_client_doc(email, input.razon_social, input.tax_id, input.address.model_dump(),
+                              input.contact_name, hash_password(input.password))
+    return await create_client(doc)
+
+
+@router.post("/register/individual", response_model=ClientTokenResponse)
+async def register_individual(input: IndividualRegisterInput):
+    email = input.email.strip().lower()
+    if await db.clients.find_one({"email": email}):
+        raise HTTPException(status_code=409, detail="Ya existe una cuenta con este correo.")
+    doc = individual_client_doc(email, input.full_name, input.phone, hash_password(input.password))
+    return await create_client(doc)
 
 
 @router.post("/login", response_model=ClientTokenResponse)
