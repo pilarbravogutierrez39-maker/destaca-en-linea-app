@@ -12,6 +12,7 @@ import resend
 from config import db
 from email_service import (
     email_service, RESEND_API_KEY, LOGO_URL, BRAND_DARK, BRAND_VIOLET, BRAND_PINK, get_email_signature,
+    FALLBACK_RESEND_FROM, resend_with_sender_fallback,
 )
 
 logger = logging.getLogger(__name__)
@@ -174,10 +175,17 @@ def _build_payload(c: dict, send: dict, contact: dict) -> dict:
     }
 
 
+def _batch_send(payload: list, key: str):
+    def send(p):
+        k = f"{key}-fb" if FALLBACK_RESEND_FROM in p[0]["from"] else key
+        return resend.Batch.send(p, {"idempotency_key": k, "batch_validation": "permissive"})
+    return resend_with_sender_fallback(send, payload)
+
+
 async def _send_batch(payload: list, key: str):
     for attempt in range(5):
         try:
-            return await asyncio.to_thread(resend.Batch.send, payload, {"idempotency_key": key, "batch_validation": "permissive"})
+            return await asyncio.to_thread(_batch_send, payload, key)
         except resend.exceptions.RateLimitError:
             if attempt == 4:
                 raise

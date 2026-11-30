@@ -32,9 +32,9 @@ SMTP_USER = os.environ.get('SMTP_USER', '')
 SMTP_PASS = os.environ.get('SMTP_PASS', '')
 RESEND_API_KEY = os.environ.get('RESEND_API_KEY', '')
 EMAIL_SENDER = os.environ.get('EMAIL_SENDER', 'info@destacaenlinea.com')
-# Resend requires sending from a verified domain (notificaciones.destacaenlinea.com).
-# SMTP (Hostinger) still sends from the real mailbox (EMAIL_SENDER).
-RESEND_FROM_EMAIL = os.environ.get('RESEND_FROM_EMAIL', 'notificaciones@notificaciones.destacaenlinea.com')
+# Resend requires sending from a verified domain; SMTP (Hostinger) sends from EMAIL_SENDER.
+FALLBACK_RESEND_FROM = 'notificaciones@notificaciones.destacaenlinea.com'
+RESEND_FROM_EMAIL = os.environ.get('RESEND_FROM_EMAIL', FALLBACK_RESEND_FROM)
 NOTIFICATION_EMAIL = os.environ.get('NOTIFICATION_EMAIL', 'info@destacaenlinea.com')
 
 logging.basicConfig(level=logging.INFO)
@@ -42,6 +42,19 @@ logger = logging.getLogger(__name__)
 
 if RESEND_API_KEY:
     resend.api_key = RESEND_API_KEY
+
+
+def resend_with_sender_fallback(send, payload):
+    """Retry with the legacy verified sender if Resend rejects the configured one (403)."""
+    try:
+        return send(payload)
+    except resend.exceptions.ResendError as e:
+        if str(getattr(e, "code", "")) != "403" or RESEND_FROM_EMAIL == FALLBACK_RESEND_FROM:
+            raise
+        logger.warning(f"Resend rechazó el remitente {RESEND_FROM_EMAIL} ({e}); usando {FALLBACK_RESEND_FROM}")
+        for p in payload if isinstance(payload, list) else [payload]:
+            p["from"] = p["from"].replace(RESEND_FROM_EMAIL, FALLBACK_RESEND_FROM)
+        return send(payload)
 
 
 class EmailService:
@@ -65,7 +78,7 @@ class EmailService:
                 {"filename": a["filename"], "content": base64.b64encode(a["content"]).decode()}
                 for a in attachments
             ]
-        result = resend.Emails.send(params)
+        result = resend_with_sender_fallback(resend.Emails.send, params)
         return {"success": True, "message": f"Email enviado a {to}", "id": result.get("id") if isinstance(result, dict) else str(result)}
 
     def _smtp_message(self, to: str, subject: str, html_content: str, attachments: Optional[list] = None) -> MIMEMultipart:
