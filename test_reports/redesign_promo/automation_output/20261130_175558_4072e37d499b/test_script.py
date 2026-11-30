@@ -1,0 +1,28 @@
+async def run_test(page, output_dir, page_url):
+    import json
+    try:
+     base=page.url.rstrip('/')
+     await page.add_init_script("localStorage.setItem('chatbot_opened','true');document.cookie='cookie_consent='+JSON.stringify({necessary:true,analytics:false,marketing:false})+';path=/'")
+     async def promo_fixture(route):
+      await route.fulfill(status=200,content_type='application/json',body=json.dumps({'promotion':{'id':'TEST_SIMULATED_PROMO','title':'TEST_Visual promotion','description':'TEST_Browser fixture only','image_url':base+'/favicon-32.png','badge_text':'TEST_Offer','coupon_code':'TEST_VISUAL','discount_text':'TEST_Discount','cta_text':'TEST_Contact','cta_link':'#contacto','show_countdown':False}}))
+     await page.route('**/api/promotions/active',promo_fixture)
+     await page.reload()
+     await page.set_viewport_size({'width':390,'height':844})
+     await page.get_by_test_id('promo-popup').wait_for(timeout=10000)
+     await page.wait_for_timeout(700)
+     print('PASS SIMULATED promo image',await page.get_by_test_id('promo-popup').locator('img').evaluate('(e)=>e.complete&&e.naturalWidth>0'))
+     await page.get_by_test_id('promo-coupon-btn').click(force=True)
+     await page.wait_for_timeout(400)
+     print('SIMULATED coupon toast',await page.locator('[data-sonner-toast]').all_text_contents())
+     await page.screenshot(path='/app/test_reports/redesign_promo/automation_output/20261130_175558_4072e37d499b/promo.jpeg', type="jpeg", quality=40, full_page=False)
+     await page.get_by_test_id('promo-cta-btn').click(force=True)
+     await page.wait_for_timeout(900)
+     print('SIMULATED CTA popup closed',not await page.get_by_test_id('promo-popup').is_visible(),'scrollY',await page.evaluate('scrollY'))
+     await page.evaluate("sessionStorage.removeItem('promo_seen_TEST_SIMULATED_PROMO')")
+     await page.reload()
+     await page.get_by_test_id('promo-popup').wait_for(timeout=10000)
+     await page.wait_for_timeout(600)
+     await page.get_by_test_id('promo-close-btn').click(force=True)
+     await page.wait_for_timeout(400)
+     print('PASS SIMULATED promo close',not await page.get_by_test_id('promo-popup').is_visible())
+    except Exception as e: print('FAIL simulated promo',repr(e))

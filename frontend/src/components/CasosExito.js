@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { ExternalLink, Award } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
@@ -35,9 +35,8 @@ const CasosExito = () => {
       <section id="casos-exito" className="relative py-24 md:py-32 bg-slate-950/30" data-testid="casos-exito-section">
         <div className="max-w-7xl mx-auto px-6 md:px-12">
           <div className="text-center mb-16">
-            <div className="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-violet-950/50 border border-violet-500/20 mb-6">
-              <Award size={16} className="text-violet-400" />
-              <span className="text-sm text-violet-300">{t('cases.badge')}</span>
+            <div className="brand-eyebrow">
+              <span>{t('cases.badge')}</span>
             </div>
             <h2 className="font-outfit font-bold text-4xl md:text-5xl tracking-tight mb-6">
               <span className="bg-clip-text text-transparent bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-400">
@@ -58,18 +57,17 @@ const CasosExito = () => {
   }
 
   return (
-    <section id="casos-exito" className="relative py-24 md:py-32 bg-slate-950/30 overflow-hidden" data-testid="casos-exito-section">
+    <section id="casos-exito" className="brand-section relative overflow-hidden" data-testid="casos-exito-section">
       <div className="max-w-7xl mx-auto px-6 md:px-12">
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-100px' }}
           transition={{ duration: 0.6 }}
-          className="text-center mb-16"
+          className="brand-section-heading"
         >
-          <div className="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-violet-950/50 border border-violet-500/20 mb-6">
-            <Award size={16} className="text-violet-400" />
-            <span className="text-sm text-violet-300">{t('cases.badge')}</span>
+          <div className="brand-eyebrow">
+            <span>{t('cases.badge')}</span>
           </div>
           <h2 className="font-outfit font-bold text-4xl md:text-5xl tracking-tight mb-6" data-testid="casos-title">
             <span className="bg-clip-text text-transparent bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-400">
@@ -85,14 +83,12 @@ const CasosExito = () => {
       {/* Continuous Carousel */}
       <div className="relative">
         {/* Gradient overlays */}
-        <div className="absolute left-0 top-0 bottom-0 w-[10%] bg-gradient-to-r from-slate-950/90 via-slate-950/50 to-transparent z-10 pointer-events-none" />
-        <div className="absolute right-0 top-0 bottom-0 w-[10%] bg-gradient-to-l from-slate-950/90 via-slate-950/50 to-transparent z-10 pointer-events-none" />
         
         <div className="flex overflow-hidden">
           <motion.div
             className="flex gap-8 py-4"
             animate={{
-              x: [0, `-${casos.length * 420}px`],
+              x: [0, '-50%'],
             }}
             transition={{
               x: {
@@ -106,20 +102,19 @@ const CasosExito = () => {
             {duplicatedCasos.map((caso, index) => (
               <div
                 key={`${caso.id}-${index}`}
-                className="flex-shrink-0 w-[400px] group relative rounded-2xl overflow-hidden bg-slate-900/50 border border-white/5 hover:border-violet-500/30 transition-all duration-500"
+                className="flex-shrink-0 w-[400px] group relative overflow-hidden"
                 data-testid={`caso-card-${index}`}
               >
-                <div className="relative h-56 overflow-hidden bg-slate-800">
+                <div className="relative aspect-video overflow-hidden bg-slate-800 rounded-lg">
                   <img
                     src={caso.image_url}
                     alt={caso.title}
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                    className="w-full h-full object-contain"
                     loading="lazy"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/50 to-transparent" />
                 </div>
 
-                <div className="p-6">
+                <div className="py-6 px-2">
                   <div className="flex items-center justify-between mb-3">
                     <span className="text-xs font-medium text-violet-400 uppercase tracking-wider">
                       {caso.category}

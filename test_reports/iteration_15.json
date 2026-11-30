@@ -1,0 +1,72 @@
+{
+  "summary": "Scoped retest only: 14/14 safe readonly pytest cases pass; yarn build compiled and prerendered 12/12 pages (40.48s); git diff --check 504b13f -- frontend design_guidelines.json clean and backend diff empty. Mobile Escape/focus/listener cleanup, cookie/chat visibility, chatbot subtitle, Ecommerce reflow, Automation cool panels and selected deposit borders verified. Clipboard rejection/unavailability/success assertions all passed before an unrelated toast-covered navbar click timed out. ResizeObserver blocking preview overlay reproduced in both requested sequences, with observer construction stacks pointing to Elfsight Google Reviews. Web guide switching remains incompletely verified. No app, environment, integration or dependency edits.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "Development preview ResizeObserver overlay",
+        "issue": "Reproduced in 2/2 browser-instrumented sequences: six language selections, five desktop anchors, viewport 1920 to 768. CRA fullscreen runtime overlay blocks the page: ResizeObserver loop completed with undelivered notifications. Window error filename is the homepage, line 0, error.stack absent. Captured observer construction stacks originate in Elfsight googleReviews.js stable v3.59.1; observed targets include BODY, widget background/header/carousel, text shorteners and ancestor containers. This identifies the observer source, not the exact offending callback or underlying layout feedback. No filtering/suppression/fix applied.",
+        "selector": "iframe#webpack-dev-server-client-overlay",
+        "priority": "HIGH"
+      },
+      {
+        "component": "Promo toast / narrow navbar overlap",
+        "issue": "At 390px, coupon feedback toast occupies the top-right navbar/toggle area. After closing the popup, an immediate forced toggle click did not open the menu in each of the three clipboard modes. Screenshot shows the toast covering the navbar; no runtime overlay or unhandled exception occurred. Transient toast overlap is distinct from the fixed full-page clipboard crash. Test stopped rather than repeatedly retrying this selector; duration/unhover behavior was not isolated.",
+        "selector": "[data-sonner-toast], [data-testid='mobile-menu-toggle']",
+        "priority": "LOW"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/tests/test_redesign_readonly.py",
+    "/app/test_reports/pytest/iteration15_readonly.xml",
+    "/tmp/redesign-iteration15-build.log",
+    "/app/test_reports/iteration15_menu_cookies/automation_output/20261130_180826_11be5c066c25/test_script.py",
+    "/app/test_reports/iteration15_clipboard/automation_output/20261130_180859_e939517db7d6/test_script.py",
+    "/app/test_reports/iteration15_visuals/automation_output/20261130_181107_9716a5bdb38c/test_script.py",
+    "/app/test_reports/iteration15_web_portal/automation_output/20261130_181148_bc35ac29d51d/test_script.py",
+    "/app/test_reports/iteration15_final_ui/automation_output/20261130_181259_0fa121dc0a6e/test_script.py"
+  ],
+  "action_items": [
+    "HIGH: Investigate Elfsight widget resize feedback with the captured observer source and sequence; use current ResizeObserver documentation/vendor guidance. Preserve visibility of genuine errors and do not modify craco/env/integrations under this scope. Source identification is not a completed root-cause fix.",
+    "Manually verify WebDevGuide feature switching, selected aria-pressed state and detail text at 320/360/390/768/960. Three automated attempts were stopped per retry limit: first two used the wrong ancestor because preview instrumentation inserts wrappers; the final corrected ancestor passed SEO selection/detail but Analytics remained aria-pressed=false after a forced click at 320. Whether that last click hit an overlay/moving element was not isolated; do not claim all four features or widths passed.",
+    "If desired, review narrow-screen toast placement so coupon feedback does not temporarily obscure navbar controls. Clipboard handling itself passed denied/unavailable/granted assertions without unhandled errors."
+  ],
+  "critical_code_review_comments": [
+    "Navbar.js adds keydown only while open and removes the same handler on close. Browser instrumentation confirmed listener count +1 on open and return to baseline after Escape at 320/390/768; focus returns to toggle. Repeated toggle close, FAQ anchor close and Blog route close also passed. Chat draft and welcome message remained unchanged across menu hide/show.",
+    "PromoPopup.js async try/catch handles both rejected writeText and undefined navigator.clipboard. BROWSER SIMULATED/MOCKED active promotion only: rejected writeText with NotAllowedError and clipboard unavailable both showed the explanatory toast; code had user-select:text and actual DOM selection matched TEST_CUPON15. Granted browser clipboard permissions copied the real text and showed success toast. Popup close worked in all modes; no pageerror or webpack runtime overlay was present before the subsequent toast-covered navbar test timed out. No promotion saved.",
+    "Chat subtitle measured rgb(255,255,255) on rgb(7,24,39). At 320/390/768 the open mobile menu hides the chat with visibility:hidden and pointer-events:none; closing restores the same open chat/input draft. Cookie banner similarly hides chat; rejection restores usability. Accept-all and custom analytics-only choices saved correct consent values and chat was usable after dismissal; necessary remains disabled. No chat messages were sent. The accept/custom script force-clicked the hidden chat toggle, so it does not independently prove preserved pre-banner session state; rejection and mobile-menu cases do prove unchanged mounted chat/draft/message.",
+    "Ecommerce platforms, feature cards, and recovery header fit internal HTML content at 320/360/390/768 and 960x540 (1920 at 200%-equivalent CSS reflow), not merely document width. Mobile features are one column; recovery toggles both ways at all five widths. Full guide with recovery active also has no internal overflow at 320. Corrected ecommerce320 screenshot saved.",
+    "Automation four workflow rows and final panel all compute rgb(234,240,245), the actual --brand-surface-subtle token. BROWSER SIMULATED/MOCKED portal: selected deposit 30/50/100 each has 2px rgb(0,109,168) border, exactly one selected class, and correct displayed amounts 300/500/1000 EUR for the fixture. Pending status retains semantic amber rgb(146,64,14) over rgba(245,158,11,0.15). Initial assertions guessed different cool/amber values and failed; actual measurements match source tokens and are not product defects. No checkout clicked.",
+    "Web guide at 320 was observed with one grid column and internal feature-grid bounds initially passed, but complete outer-guide reflow and all-width switching were not established. Existing ServiceGuides.js remains oversized (894 lines); no refactor attempted.",
+    "Existing preview console warnings persist: visual-editor data-ve-dynamic span under option; Framer non-static scroll container. No new backend failure identified. Production build succeeded; ResizeObserver blocking overlay observation is specific to the development preview, not a proven production crash.",
+    "Existing readonly suite uses MOCKED email transport to verify unchanged original sender/logo/template payloads without delivery. Backend and email code diff remains empty. No real authentication attempt, mail, payment, promotion creation or chat submission was performed."
+  ],
+  "updated_files": [
+    "/app/test_reports/iteration_15.json",
+    "/app/test_reports/pytest/iteration15_readonly.xml",
+    "/app/test_reports/iteration15_initial/",
+    "/app/test_reports/iteration15_menu_cookies/",
+    "/app/test_reports/iteration15_clipboard/",
+    "/app/test_reports/iteration15_visuals/",
+    "/app/test_reports/iteration15_web_portal/",
+    "/app/test_reports/iteration15_final_ui/"
+  ],
+  "success_rate": {
+    "backend": "100% (14/14 safe pytest cases)",
+    "frontend": "Partial acceptance: scoped fixes largely verified; ResizeObserver reproduction fails 2/2; Web guide coverage incomplete. No misleading aggregate percentage."
+  },
+  "test_credentials": "Memory credentials read; no real login attempted. Historical invalid portal example not retried. Portal visual data and auth were browser-only intercepted fixtures using a clearly non-JWT marker; all portal endpoints intercepted and unexpected requests aborted.",
+  "seed_data_creation": "None. No app database writes intentionally submitted; ordinary page analytics may occur. TEST_ promotion/project/client exist only in browser routes. Cookie/localStorage and actual browser clipboard changed only in isolated test browser.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Do not rerun the extensive iteration14 suite or live chat/auth/payment/email flows. No application edits allowed in this retest. Browser tool saved exact executed scripts under listed automation_output directories. Three failed mobile-menu checks after coupon feedback were stopped, as were three Web guide attempts. Do not resume selector guessing: manually inspect hit testing, preview wrappers and sticky/floating overlap first. Deposit selected screenshot is the automatically saved final image under iteration15_web_portal. Menu and Ecommerce corrected screenshots are in their respective iteration15 directories. ResizeObserver screenshot under iteration15_final_ui shows blocking overlay. Build log confirms 12/12 prerender. Existing report14 issues unrelated to scoped changes were not broadly retested.",
+  "rca of the issue": {
+    "resize_observer": "Observed error event has no native callback stack. Instrumentation wrapped constructor only, forwarding callbacks synchronously without scheduling/filtering, recording observer creation/targets. Captured construction stacks identify https://universe-static.elfsightcdn.com/app-releases/google-reviews/stable/v3.59.1/9036df13622f2ca18e4dcd107f4732b84be08eed/widget/googleReviews.js at 169:67887, 3:88162, 25:177628, 51:83328, 55:28415 and 65:13250/15724 among others. Header/BODY/background deliveries occurred around the resize. Underlying feedback loop and exact offending observer remain unresolved; do not assert the brand CSS or a particular observer is proven responsible. Repro: desktop home -> six languages -> services/cases/process/FAQ/contact anchors -> 768px viewport. Both fresh cycles produced overlay. References researched: https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver and https://sentry.io/answers/react-resizeobserver-loop-completed-with-undelivered-notifications/ . Stable converging layout/equality guards or callback writes scheduled by the owning widget are relevant approaches, requiring authorized vendor/integration investigation; no change made."
+  }
+}

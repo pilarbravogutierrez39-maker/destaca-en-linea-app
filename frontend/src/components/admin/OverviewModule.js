@@ -86,20 +86,20 @@ const OverviewModule = () => {
               <AreaChart data={chartData}>
                 <defs>
                   <linearGradient id="gPv" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#8b5cf6" stopOpacity={0.5} />
-                    <stop offset="100%" stopColor="#8b5cf6" stopOpacity={0} />
+                    <stop offset="0%" stopColor="var(--brand-action)" stopOpacity={0.25} />
+                    <stop offset="100%" stopColor="var(--brand-action)" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="gVi" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#06b6d4" stopOpacity={0.5} />
-                    <stop offset="100%" stopColor="#06b6d4" stopOpacity={0} />
+                    <stop offset="0%" stopColor="var(--brand-accent)" stopOpacity={0.25} />
+                    <stop offset="100%" stopColor="var(--brand-accent)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--brand-border)" />
                 <XAxis dataKey="day" tick={{ fill: '#64748b', fontSize: 11 }} />
                 <YAxis tick={{ fill: '#64748b', fontSize: 11 }} allowDecimals={false} />
-                <Tooltip contentStyle={{ background: '#0f172a', border: '1px solid #334155', borderRadius: 12, fontSize: 12 }} />
-                <Area type="monotone" dataKey="pageviews" name="Páginas vistas" stroke="#8b5cf6" fill="url(#gPv)" strokeWidth={2} />
-                <Area type="monotone" dataKey="visitors" name="Visitantes" stroke="#06b6d4" fill="url(#gVi)" strokeWidth={2} />
+                <Tooltip contentStyle={{ background: 'var(--brand-surface)', color: 'var(--brand-ink)', border: '1px solid var(--brand-border)', borderRadius: 8, fontSize: 12 }} />
+                <Area type="monotone" dataKey="pageviews" name="Páginas vistas" stroke="var(--brand-action)" fill="url(#gPv)" strokeWidth={2} />
+                <Area type="monotone" dataKey="visitors" name="Visitantes" stroke="#007f88" fill="url(#gVi)" strokeWidth={2} strokeDasharray="5 3" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -110,11 +110,11 @@ const OverviewModule = () => {
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--brand-border)" />
                 <XAxis dataKey="day" tick={{ fill: '#64748b', fontSize: 10 }} />
                 <YAxis tick={{ fill: '#64748b', fontSize: 11 }} allowDecimals={false} />
-                <Tooltip contentStyle={{ background: '#0f172a', border: '1px solid #334155', borderRadius: 12, fontSize: 12 }} />
-                <Bar dataKey="leads" name="Leads" fill="#d946ef" radius={[4, 4, 0, 0]} />
+                <Tooltip contentStyle={{ background: 'var(--brand-surface)', color: 'var(--brand-ink)', border: '1px solid var(--brand-border)', borderRadius: 8, fontSize: 12 }} />
+                <Bar dataKey="leads" name="Leads" fill="var(--brand-action)" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

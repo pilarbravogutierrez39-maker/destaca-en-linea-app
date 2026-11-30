@@ -1,5 +1,4 @@
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { ArrowRight, Sparkles } from 'lucide-react';
 import { useRef, useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -42,18 +41,11 @@ const Hero = () => {
   return (
     <section
       ref={containerRef}
-      className="relative min-h-screen flex items-center justify-center overflow-hidden pt-24"
+      className="brand-hero relative flex items-center justify-center overflow-hidden"
       data-testid="hero-section"
     >
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-violet-900/20 via-background to-background" />
-      
-      <div className="absolute inset-0">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-violet-600/30 rounded-full blur-[120px] animate-pulse" />
-        <div className="absolute bottom-20 right-10 w-96 h-96 bg-cyan-500/20 rounded-full blur-[120px] animate-pulse" style={{ animationDelay: '1s' }} />
-      </div>
-
-      <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-12 py-24 md:py-32">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      <div className="brand-hero-inner relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
           <motion.div
             style={{ opacity }}
             initial={{ opacity: 0, y: 40 }}
@@ -64,37 +56,34 @@ const Hero = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
-              className="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-violet-950/50 border border-violet-500/20 mb-6"
+              className="brand-eyebrow"
               data-testid="hero-badge"
             >
-              <Sparkles size={16} className="text-violet-400" />
-              <span className="text-sm text-violet-300">{t('hero.badge')}</span>
+              <span>{t('hero.badge')}</span>
             </motion.div>
 
-            <h1 className="font-outfit font-bold text-5xl md:text-7xl tracking-tight leading-none mb-6" data-testid="hero-title">
-              <span className="bg-clip-text text-transparent bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-400">
-                {t('hero.title1')} {t('hero.title2')} {t('hero.title3')}
-              </span>
+            <h1 className="brand-hero-title" data-testid="hero-title">
+              {t('hero.title1')} {t('hero.title2')}{' '}
+              <span className="brand-result">{t('hero.title3')}</span>
             </h1>
 
-            <p className="text-lg md:text-xl leading-relaxed text-slate-300 mb-8 max-w-xl" data-testid="hero-subtitle">
+            <p className="brand-hero-subtitle" data-testid="hero-subtitle">
               {t('hero.subtitle')}
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-4">
+            <div className="flex flex-col sm:flex-row flex-wrap gap-3">
               <button
                 onClick={scrollToContact}
-                className="group h-14 px-8 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white font-medium transition-all duration-300 shadow-[0_0_30px_-5px_rgba(124,58,237,0.6)] hover:shadow-[0_0_40px_-5px_rgba(124,58,237,0.8)] hover:-translate-y-1 flex items-center justify-center space-x-2"
+                className="brand-button"
                 data-testid="hero-cta-primary"
               >
                 <span>{t('hero.cta1')}</span>
-                <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
               </button>
               <a
                 href="https://wa.me/34611436663?text=Hola,%20me%20gustaría%20saber%20más%20sobre%20sus%20servicios"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="h-14 px-8 rounded-full bg-slate-800/50 hover:bg-slate-800 text-white border border-white/10 hover:border-violet-500/50 transition-all duration-300 backdrop-blur-sm flex items-center justify-center"
+                className="brand-secondary"
                 data-testid="hero-cta-whatsapp"
               >
                 WhatsApp
@@ -107,7 +96,7 @@ const Hero = () => {
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.3 }}
-            className="relative hidden lg:flex justify-center items-center"
+            className="brand-hero-phones relative"
             data-testid="hero-mockup-container"
           >
             <div className="flex gap-3 xl:gap-5 items-center justify-center">
@@ -115,16 +104,16 @@ const Hero = () => {
                 <motion.figure
                   key={i}
                   initial={{ rotate: HERO_ROTATIONS[i] }}
-                  whileHover={{ scale: 1.06, rotate: HERO_ROTATIONS[i], y: -4, filter: 'saturate(1.05)' }}
+                  whileHover={{ rotate: HERO_ROTATIONS[i], y: -4 }}
                   transition={{ duration: 0.24 }}
-                  className="relative w-[130px] h-[272px] xl:w-[170px] xl:h-[355px] rounded-2xl overflow-hidden cursor-pointer shadow-2xl"
+                  className="brand-phone relative"
                   style={{ transformOrigin: 'center', zIndex: HERO_Z[i] }}
                   data-testid={`hero-image-${i}`}
                 >
                   <img
                     src={src}
                     alt={HERO_ALTS[i]}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-contain"
                     loading="lazy"
                     decoding="async"
                   />

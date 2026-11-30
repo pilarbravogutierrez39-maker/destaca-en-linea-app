@@ -19,12 +19,12 @@ const EmailMarketingPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="brand-view min-h-screen" data-testid="email-marketing-page">
       <Navbar />
       
-      <div className="pt-32 pb-24">
+      <div className="brand-page-heading pb-24">
         <div className="max-w-4xl mx-auto px-6 md:px-12">
-          <Link to="/" className="inline-flex items-center space-x-2 text-violet-400 hover:text-violet-300 mb-8">
+          <Link to="/" className="inline-flex items-center space-x-2 text-violet-400 hover:text-violet-300 mb-8" data-testid="email-marketing-back-link">
             <ArrowLeft size={20} />
             <span>Volver al inicio</span>
           </Link>
@@ -37,7 +37,7 @@ const EmailMarketingPage = () => {
             <div className="w-16 h-16 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 flex items-center justify-center mb-6">
               <Mail size={32} className="text-white" />
             </div>
-            <h1 className="font-outfit font-bold text-5xl md:text-6xl text-white mb-6">
+            <h1 className="brand-detail-title font-outfit font-bold text-5xl md:text-6xl text-white mb-6" data-testid="email-marketing-title">
               Email Marketing Profesional
             </h1>
             <p className="text-xl text-slate-300 leading-relaxed">
@@ -140,7 +140,8 @@ const EmailMarketingPage = () => {
             <div className="text-center py-12">
               <button
                 onClick={scrollToContact}
-                className="h-14 px-10 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white font-medium transition-all duration-300 shadow-[0_0_30px_-5px_rgba(124,58,237,0.6)] hover:shadow-[0_0_40px_-5px_rgba(124,58,237,0.8)] hover:-translate-y-1"
+                className="brand-button"
+                data-testid="email-marketing-contact-button"
               >
                 Solicitar Consultoría Gratuita
               </button>

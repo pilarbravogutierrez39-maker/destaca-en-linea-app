@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Clock, Sparkles, Zap, Ticket } from 'lucide-react';
+import { X, Clock, Ticket } from 'lucide-react';
 import { toast } from 'sonner';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
@@ -80,8 +80,13 @@ const PromoPopup = () => {
     }
   };
 
-  const copyCoupon = () => {
-    navigator.clipboard.writeText(promo.coupon_code).then(() => toast.success('Cupón copiado'));
+  const copyCoupon = async () => {
+    try {
+      await navigator.clipboard.writeText(promo.coupon_code);
+      toast.success('Cupón copiado');
+    } catch {
+      toast.error('No se pudo copiar el cupón. Puedes seleccionar y copiar el código manualmente.');
+    }
   };
 
   if (!promo) return null;
@@ -93,7 +98,7 @@ const PromoPopup = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[10000] flex items-center justify-center p-3 sm:p-4"
+          className="brand-view fixed inset-0 z-[10000] flex items-center justify-center p-3 sm:p-4 bg-transparent"
           onClick={close}
           data-testid="promo-popup"
         >
@@ -106,32 +111,29 @@ const PromoPopup = () => {
             onClick={(e) => e.stopPropagation()}
             className="relative w-full max-w-[340px] sm:max-w-md md:max-w-lg lg:max-w-xl"
           >
-            <div className="hidden lg:block absolute -inset-3 bg-gradient-to-r from-violet-600 via-fuchsia-500 to-cyan-400 rounded-2xl blur-xl opacity-30" />
-            <div className="relative bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-xl sm:rounded-2xl border border-violet-500/30 overflow-hidden">
+            <div className="brand-surface relative rounded-xl border border-violet-500/30 overflow-y-auto max-h-[90dvh]">
               <button
                 onClick={close}
-                className="absolute top-2 right-2 sm:top-3 sm:right-3 z-10 w-7 h-7 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-colors"
+                className="absolute top-2 right-2 sm:top-3 sm:right-3 z-10 w-11 h-11 bg-white rounded-lg flex items-center justify-center transition-colors border"
+                aria-label="Cerrar promoción"
                 data-testid="promo-close-btn"
               >
                 <X size={14} className="text-white" />
               </button>
 
               {promo.image_url && (
-                <div className="w-full h-36 sm:h-44 overflow-hidden">
-                  <img src={resolveImg(promo.image_url)} alt={promo.title} className="w-full h-full object-cover" />
+                <div className="w-full aspect-[16/7] overflow-hidden">
+                  <img src={resolveImg(promo.image_url)} alt={promo.title} className="w-full h-full object-contain" />
                 </div>
               )}
 
               <div className="px-4 sm:px-6 lg:px-8 py-4 sm:py-5 text-center">
                 {promo.badge_text && (
                   <motion.div
-                    animate={{ scale: [1, 1.02, 1] }}
-                    transition={{ duration: 2, repeat: Infinity }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-amber-500 to-orange-500 rounded-full text-[10px] sm:text-xs font-bold text-white mb-3"
+                    className="brand-eyebrow"
+                    data-testid="promo-badge"
                   >
-                    <Sparkles size={10} />
                     {promo.badge_text}
-                    <Sparkles size={10} />
                   </motion.div>
                 )}
 
@@ -157,7 +159,7 @@ const PromoPopup = () => {
                     data-testid="promo-coupon-btn"
                   >
                     <Ticket size={14} />
-                    {promo.coupon_code}
+                    <span className="select-text" data-testid="promo-coupon-code">{promo.coupon_code}</span>
                   </button>
                 )}
 
@@ -178,15 +180,13 @@ const PromoPopup = () => {
 
                 <motion.button
                   onClick={handleCta}
-                  whileHover={{ scale: 1.02 }}
+                  whileHover={{ scale: 1 }}
                   whileTap={{ scale: 0.98 }}
-                  className="w-full py-2.5 sm:py-3 bg-gradient-to-r from-violet-600 via-fuchsia-600 to-violet-600 bg-[length:200%_100%] animate-gradient-x rounded-lg sm:rounded-xl font-bold text-white text-sm sm:text-base shadow-xl shadow-violet-500/30 transition-all"
+                  className="brand-button w-full"
                   data-testid="promo-cta-btn"
                 >
                   <span className="flex items-center justify-center gap-1.5">
-                    <Zap size={14} />
                     {promo.cta_text || 'Ver oferta'}
-                    <Zap size={14} />
                   </span>
                 </motion.button>
               </div>

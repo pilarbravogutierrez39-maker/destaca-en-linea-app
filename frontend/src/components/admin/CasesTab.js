@@ -83,7 +83,7 @@ const CasesTab = () => {
                 <p className="text-xs text-violet-400 mb-1">{caso.category} · {caso.location}</p>
                 <p className="text-xs text-slate-400 line-clamp-2 mb-2">{caso.description}</p>
                 {caso.url && (
-                  <a href={caso.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-violet-400 hover:text-violet-300">
+                  <a href={caso.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-violet-400 hover:text-violet-300" data-testid={`preview-case-${caso.id}`}>
                     <ExternalLink size={11} /> Ver proyecto
                   </a>
                 )}

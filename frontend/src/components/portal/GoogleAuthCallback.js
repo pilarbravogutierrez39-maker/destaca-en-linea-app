@@ -32,7 +32,7 @@ export default function GoogleAuthCallback() {
   }, [location.hash, navigate, googleSession]);
 
   return (
-    <div className="min-h-screen bg-slate-950 flex items-center justify-center" data-testid="google-auth-callback">
+    <div className="brand-view min-h-screen flex items-center justify-center" data-testid="google-auth-callback">
       <Loader2 className="w-6 h-6 text-violet-400 animate-spin" />
     </div>
   );

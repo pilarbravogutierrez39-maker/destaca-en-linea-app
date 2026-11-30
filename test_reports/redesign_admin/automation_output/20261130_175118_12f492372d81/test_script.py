@@ -1,0 +1,20 @@
+async def run_test(page, output_dir, page_url):
+    try:
+     await page.set_viewport_size({'width':1920,'height':1080})
+     await page.get_by_test_id('admin-email-input').fill('admin@destacaenlinea.com')
+     await page.get_by_test_id('admin-password-input').fill('Destaca131131*%')
+     await page.get_by_test_id('admin-login-button').click(force=True)
+     await page.get_by_test_id('admin-dashboard').wait_for(timeout=15000)
+     await page.wait_for_timeout(1500)
+     print('PASS real authorized admin login')
+     await page.screenshot(path='/app/test_reports/redesign_admin/automation_output/20261130_175118_12f492372d81/dashboard.jpeg', type="jpeg", quality=40, full_page=False)
+     for module in ['overview','clients','projects','promotions','blogs','portfolio','site','media','leads','marketing','users']:
+      await page.get_by_test_id('nav-'+module).first.click(force=True)
+      await page.wait_for_timeout(1000)
+      print('ADMIN',module,'MAIN', (await page.locator('main').inner_text())[:140], 'overflow',await page.evaluate('document.documentElement.scrollWidth>innerWidth'))
+      print('CONTROLS',module,await page.locator('main [data-testid]').evaluate_all('(es)=>es.map(e=>e.dataset.testid).slice(0,35)'))
+     await page.get_by_test_id('nav-marketing').first.click(force=True)
+     await page.wait_for_timeout(900)
+     await page.screenshot(path='/app/test_reports/redesign_admin/automation_output/20261130_175118_12f492372d81/marketing.jpeg', type="jpeg", quality=40, full_page=False)
+     print('PASS eleven admin modules loaded read-only')
+    except Exception as e: print('FAIL admin',repr(e))

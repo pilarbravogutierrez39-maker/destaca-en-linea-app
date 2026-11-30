@@ -4,35 +4,16 @@
   "description": "Agencia de marketing digital en Madrid. Expertos en SEO, Google Ads, Email Marketing y Desarrollo Web.",
   "icons": [
     {
-      "src": "favicon.ico",
-      "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/x-icon"
-    },
-    {
-      "src": "favicon-16.png",
+      "src": "https://customer-assets-v7afamib.emergentagent.net/job_lead-convert-13/artifacts/68ffe9945c2d3818_destaca-en-linea-simbolo.png",
       "type": "image/png",
-      "sizes": "16x16"
-    },
-    {
-      "src": "favicon-32.png",
-      "type": "image/png",
-      "sizes": "32x32"
-    },
-    {
-      "src": "apple-touch-icon.png",
-      "type": "image/png",
-      "sizes": "180x180"
-    },
-    {
-      "src": "favicon.png",
-      "type": "image/png",
-      "sizes": "512x512"
+      "sizes": "434x351",
+      "purpose": "any"
     }
   ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#7C3AED",
-  "background_color": "#0f172a",
+  "theme_color": "#071827",
+  "background_color": "#F5F7FA",
   "lang": "es",
   "categories": ["business", "marketing"]
 }

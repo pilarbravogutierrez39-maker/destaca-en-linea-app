@@ -1,12 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import LanguageSelector from './LanguageSelector';
+import { BRAND_LOGO } from '@/lib/brand';
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const menuToggle = useRef(null);
   const { scrollY } = useScroll();
   const navigate = useNavigate();
   const location = useLocation();
@@ -14,9 +16,21 @@ const Navbar = () => {
   const backgroundColor = useTransform(
     scrollY,
     [0, 100],
-    ['rgba(2, 6, 23, 0)', 'rgba(2, 6, 23, 0.95)']
+    ['#071827', '#071827']
   );
-  const backdropBlur = useTransform(scrollY, [0, 100], ['blur(0px)', 'blur(12px)']);
+  const backdropBlur = useTransform(scrollY, [0, 100], ['none', 'none']);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+        menuToggle.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', closeOnEscape);
+    return () => document.removeEventListener('keydown', closeOnEscape);
+  }, [isOpen]);
 
   const scrollToSection = (sectionId) => {
     if (location.pathname !== '/') {
@@ -39,27 +53,28 @@ const Navbar = () => {
   return (
     <motion.nav
       style={{ backgroundColor, backdropFilter: backdropBlur }}
-      className="fixed top-0 left-0 right-0 z-50 border-b border-white/5"
+      className="brand-nav brand-dark"
       data-testid="navbar"
     >
-      <div className="max-w-7xl mx-auto px-6 md:px-12">
-        <div className="flex items-center justify-between h-24">
-          <Link to="/" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="flex items-center">
+      <div className="brand-nav-inner">
+        <div className="brand-nav-row">
+          <Link to="/" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="flex items-center shrink-0" data-testid="nav-home-link">
             <motion.div
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               className="flex items-center space-x-2"
             >
               <img
-                src="https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/q28vbdrh_logo_blanco_2000x800.png"
+                src={BRAND_LOGO}
                 alt="Destaca en Línea"
-                className="h-20 w-auto"
+                className="brand-logo"
+                width="154" height="60"
                 data-testid="logo"
               />
             </motion.div>
           </Link>
 
-          <div className="hidden xl:flex items-center space-x-6 2xl:space-x-8">
+          <div className="hidden xl:flex items-center gap-5">
             <button
               onClick={() => scrollToSection('servicios')}
               className="text-white hover:text-violet-400 transition-colors duration-300 font-medium"
@@ -105,7 +120,7 @@ const Navbar = () => {
             <LanguageSelector />
             <button
               onClick={() => navigate('/portal/login')}
-              className="h-12 px-8 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white font-medium transition-all duration-300 shadow-[0_0_20px_-5px_rgba(124,58,237,0.5)] hover:shadow-[0_0_30px_-5px_rgba(124,58,237,0.6)] hover:-translate-y-1"
+              className="brand-button"
               data-testid="nav-portal-btn"
             >
               {t('nav.clientArea', 'Área de Clientes')}
@@ -113,8 +128,12 @@ const Navbar = () => {
           </div>
 
           <button
+            ref={menuToggle}
             onClick={() => setIsOpen(!isOpen)}
-            className="xl:hidden p-2 rounded-lg hover:bg-white/5 transition-colors text-white"
+            className="xl:hidden p-3 rounded-lg hover:bg-white/5 transition-colors text-white"
+            aria-label={isOpen ? 'Cerrar menú' : 'Abrir menú'}
+            aria-expanded={isOpen}
+            aria-controls="main-mobile-menu"
             data-testid="mobile-menu-toggle"
           >
             {isOpen ? <X size={24} /> : <Menu size={24} />}
@@ -126,7 +145,8 @@ const Navbar = () => {
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="xl:hidden bg-slate-950/95 backdrop-blur-xl border-t border-white/10 max-h-[calc(100dvh-6rem)] overflow-y-auto"
+          className="brand-mobile-menu xl:hidden brand-dark"
+          id="main-mobile-menu"
           data-testid="mobile-menu"
         >
           <div className="px-6 py-4 space-y-3">
@@ -178,7 +198,7 @@ const Navbar = () => {
             </div>
             <button
               onClick={() => { setIsOpen(false); navigate('/portal/login'); }}
-              className="block w-full px-4 py-3 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white font-medium text-center"
+              className="brand-button w-full"
               data-testid="mobile-nav-portal-btn"
             >
               {t('nav.clientArea', 'Área de Clientes')}

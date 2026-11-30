@@ -34,10 +34,12 @@ const LanguageSelector = ({ className = '' }) => {
         onClick={() => setIsOpen(!isOpen)}
         className="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-800/50 border border-white/10 hover:border-violet-500/30 transition-all text-sm"
         data-testid="language-selector"
+        aria-label="Seleccionar idioma"
+        aria-expanded={isOpen}
       >
         <Globe size={16} className="text-violet-400" />
         <span className="hidden sm:inline">{currentLanguage.flag}</span>
-        <span className="hidden md:inline text-slate-300">{currentLanguage.name}</span>
+        <span className="text-slate-300">{currentLanguage.name}</span>
         <ChevronDown 
           size={14} 
           className={`text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} 

@@ -1,0 +1,36 @@
+async def run_test(page, output_dir, page_url):
+    import json
+    try:
+     await page.evaluate("localStorage.setItem('chatbot_opened','true')")
+     if await page.get_by_test_id('chatbot-close-btn').is_visible(): await page.get_by_test_id('chatbot-close-btn').click(force=True)
+     if await page.get_by_test_id('cookie-reject-button').is_visible(): await page.get_by_test_id('cookie-reject-button').click(force=True)
+     for w in [320,360,390,768,1024,1440,1920]:
+      await page.set_viewport_size({'width':w,'height':844 if w<768 else 1080})
+      await page.evaluate('window.scrollTo(0,0)')
+      await page.wait_for_timeout(400)
+      for testid in ['hero-section','services-section','casos-exito-section','proceso-section','faq-section','contacto-section','footer']:
+       await page.get_by_test_id(testid).scroll_into_view_if_needed()
+       await page.wait_for_timeout(700)
+      print('WIDTH',w,await page.evaluate('({viewport:innerWidth,scroll:document.documentElement.scrollWidth,body:document.body.scrollWidth})'))
+      print('OFFSCREEN',w,await page.locator('body *').evaluate_all('(els)=>els.filter(e=>{let r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&(r.right>innerWidth+2||r.left < -2)&&s.position!=="fixed"&&["INPUT","BUTTON","SELECT","H1","H2","H3"].includes(e.tagName)}).slice(0,12).map(e=>({tag:e.tagName,id:e.dataset.testid,text:e.textContent.slice(0,50),rect:e.getBoundingClientRect().toJSON()}))'))
+      if w in [390,768]:
+       await page.evaluate('window.scrollTo(0,0)')
+       await page.screenshot(path=f"/app/test_reports/redesign_responsive/automation_output/20261130_174755_5f48fdd9b481/home-{w}.jpeg", type="jpeg", quality=40, full_page=False)
+     await page.set_viewport_size({'width':390,'height':844})
+     await page.evaluate('window.scrollTo(0,0)')
+     await page.get_by_test_id('mobile-menu-toggle').click(force=True)
+     await page.wait_for_timeout(300)
+     assert await page.get_by_test_id('mobile-menu').is_visible()
+     await page.keyboard.press('Escape')
+     print('MENU ESC CLOSED',not await page.get_by_test_id('mobile-menu').is_visible())
+     if await page.get_by_test_id('mobile-menu').is_visible(): await page.get_by_test_id('mobile-nav-faq-btn').click(force=True)
+     await page.get_by_test_id('faq-trigger-0').scroll_into_view_if_needed()
+     await page.get_by_test_id('faq-trigger-0').focus()
+     await page.keyboard.press('Enter')
+     await page.wait_for_timeout(300)
+     print('FAQ ENTER',await page.get_by_test_id('faq-trigger-0').get_attribute('aria-expanded'))
+     await page.keyboard.press('Space')
+     print('FAQ SPACE',await page.get_by_test_id('faq-trigger-0').get_attribute('aria-expanded'))
+     print('WHATSAPP',await page.get_by_test_id('hero-cta-whatsapp').get_attribute('href'))
+     print('PASS responsive scan and keyboard checks completed')
+    except Exception as e: print('FAIL responsive',str(e))

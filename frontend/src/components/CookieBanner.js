@@ -145,10 +145,11 @@ const CookieBanner = () => {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 100 }}
         transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-        className="fixed bottom-0 left-0 right-0 z-[9999] p-4 md:p-6"
+        className="brand-view brand-cookie fixed bottom-0 left-0 right-0 p-4 md:p-6 bg-transparent"
+        data-testid="cookie-banner"
       >
         <div className="max-w-4xl mx-auto">
-          <div className="bg-slate-900/95 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl shadow-violet-500/10 overflow-hidden">
+          <div className="brand-cookie-panel">
             {/* Header */}
             <div className="p-5 md:p-6 border-b border-white/5">
               <div className="flex items-start gap-4">
@@ -156,7 +157,7 @@ const CookieBanner = () => {
                   <Cookie size={24} className="text-white" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="text-lg font-semibold text-white mb-1">
+                  <h3 className="text-lg font-semibold text-white mb-1" data-testid="cookie-banner-title">
                     {t('cookies.title')}
                   </h3>
                   <p className="text-slate-400 text-sm leading-relaxed">
@@ -205,6 +206,9 @@ const CookieBanner = () => {
                           
                           {/* Toggle Switch */}
                           <button
+                            data-testid={`cookie-toggle-${category.id}`}
+                            aria-label={category.name}
+                            aria-pressed={preferences[category.id]}
                             onClick={() => toggleCategory(category.id)}
                             disabled={category.required}
                             className={`relative w-11 h-6 rounded-full transition-all ${
@@ -232,11 +236,10 @@ const CookieBanner = () => {
                     
                     {/* Legal Links */}
                     <div className="flex flex-wrap gap-3 pt-2">
-                      <a href="/politica-privacidad" className="text-xs text-violet-400 hover:text-violet-300 transition-colors">
+                      <a href="/politica-privacidad" className="text-xs text-violet-400 hover:text-violet-300 transition-colors" data-testid="cookie-privacy-link">
                         {t('footer.privacy')}
                       </a>
-                      <span className="text-slate-600">•</span>
-                      <a href="/terminos-condiciones" className="text-xs text-violet-400 hover:text-violet-300 transition-colors">
+                      <a href="/terminos-condiciones" className="text-xs text-violet-400 hover:text-violet-300 transition-colors" data-testid="cookie-terms-link">
                         {t('footer.terms')}
                       </a>
                     </div>
@@ -250,6 +253,7 @@ const CookieBanner = () => {
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                 {/* Configure Button */}
                 <button
+                  data-testid="cookie-configure-button"
                   onClick={() => setShowDetails(!showDetails)}
                   className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-300 hover:bg-white/10 hover:text-white transition-all text-sm font-medium"
                 >
@@ -264,22 +268,25 @@ const CookieBanner = () => {
                 <div className="flex gap-3 w-full sm:w-auto">
                   {showDetails ? (
                     <button
+                      data-testid="cookie-save-button"
                       onClick={handleSavePreferences}
-                      className="flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white font-medium transition-all text-sm"
+                      className="brand-button flex-1 sm:flex-none"
                     >
                       {t('cookies.acceptSelected')}
                     </button>
                   ) : (
                     <>
                       <button
+                        data-testid="cookie-reject-button"
                         onClick={handleRejectAll}
-                        className="flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-medium transition-all text-sm border border-slate-600"
+                        className="brand-cookie-choice flex-1 sm:flex-none px-6 py-2.5 font-medium transition-colors text-sm"
                       >
                         {t('cookies.reject')}
                       </button>
                       <button
+                        data-testid="cookie-accept-button"
                         onClick={handleAcceptAll}
-                        className="flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-medium transition-all text-sm border border-slate-600"
+                        className="brand-cookie-choice flex-1 sm:flex-none px-6 py-2.5 font-medium transition-colors text-sm"
                       >
                         {t('cookies.acceptAll')}
                       </button>
@@ -313,8 +320,9 @@ export const CookieSettingsButton = () => {
   return (
     <button
       onClick={openSettings}
-      className="fixed bottom-4 left-4 z-[9998] w-10 h-10 rounded-full bg-slate-800/80 backdrop-blur border border-white/10 flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-700 transition-all shadow-lg"
+      className="brand-dark fixed bottom-4 left-4 z-40 w-11 h-11 rounded-lg border border-white/10 flex items-center justify-center transition-colors"
       title="Configurar cookies"
+      data-testid="cookie-settings-button"
     >
       <Cookie size={18} />
     </button>

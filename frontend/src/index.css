@@ -73,8 +73,8 @@ html {
 body {
   margin: 0;
   padding: 0;
-  background-color: #020617;
-  color: #F8FAFC;
+  background-color: var(--brand-bg);
+  color: var(--brand-ink);
   font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
     'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
     sans-serif;
@@ -125,12 +125,12 @@ code {
 }
 
 .blog-preview-content a {
-  color: #7c3aed;
+  color: var(--brand-action);
   text-decoration: underline;
 }
 
 .blog-preview-content blockquote {
-  border-left: 4px solid #7c3aed;
+  border-left: 4px solid var(--brand-action);
   padding-left: 1rem;
   margin: 1rem 0;
   font-style: italic;

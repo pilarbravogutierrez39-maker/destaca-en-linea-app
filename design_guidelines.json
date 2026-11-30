@@ -1,148 +1,187 @@
 {
-  "project_name": "Destaca en Línea",
-  "design_philosophy": {
-    "theme": "dark",
-    "mood": "Futuristic, High-Performance, Premium, Trustworthy",
-    "core_concept": "The Digital Accelerator",
-    "emotional_archetype": "Electric & Neon",
-    "description": "A dark-mode first experience that uses vibrant violet and cyan neon accents to convey technological superiority and marketing precision. The design must feel 'alive' through subtle motion and glowing interactions."
-  },
-  "typography": {
-    "font_family": {
-      "heading": "Outfit",
-      "body": "DM Sans",
-      "mono": "JetBrains Mono"
-    },
-    "scale": {
-      "h1": "text-5xl md:text-7xl font-bold tracking-tight leading-none",
-      "h2": "text-4xl md:text-5xl font-bold tracking-tight",
-      "h3": "text-2xl md:text-3xl font-semibold tracking-tight",
-      "body_lg": "text-lg md:text-xl leading-relaxed text-slate-300",
-      "body_base": "text-base leading-relaxed text-slate-400",
-      "caption": "text-sm font-medium tracking-wide uppercase text-slate-500"
-    },
-    "usage_rules": [
-      "Use 'Outfit' for all headings (h1-h6).",
-      "Use 'DM Sans' for all body text, buttons, and inputs.",
-      "Headings > 32px must use 'tracking-tight'.",
-      "Gradients on text are reserved for H1 and key emphasis words only."
+  "project_name": "Destaca en Línea - Corporate Redesign 60-30-10",
+  "version": "2.0.0",
+  "app_type": "hybrid_fullstack corporate marketing website + admin CRM/CMS + client billing portal",
+  "target_audience": "B2B SMEs, entrepreneurs and growing companies looking for web development, software and performance digital marketing",
+  "aesthetic_archetype": "ARCHETYPE 4 / ARCHETYPE 5 Hybrid - Swiss Tech Precision meets High-End Corporate Authority",
+  "core_philosophy": "60-30-10 chromatic balance, architectural floating navy header, engineering rigor, zero AI fluff, zero sparkles, zero purple/fuchsia/cream.",
+
+  "brand_assets": {
+    "logo_transparent": "https://customer-assets-v7afamib.emergentagent.net/job_lead-convert-13/artifacts/f10c3c825efc819f_destaca-en-linea-logo-transparente.png",
+    "symbol_icon": "https://customer-assets-v7afamib.emergentagent.net/job_lead-convert-13/artifacts/68ffe9945c2d3818_destaca-en-linea-simbolo.png",
+    "favicon_asset": "https://customer-assets-v7afamib.emergentagent.net/job_lead-convert-13/artifacts/68ffe9945c2d3818_destaca-en-linea-simbolo.png",
+    "google_partner_badge": "https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/bshdujrn_Dise%C3%B1o%20sin%20t%C3%ADtulo%20%2839%29.png",
+    "hero_mobile_mockups": [
+      "https://assets.zyrosite.com/YyvDQR7w2xsGZbE9/1-YBgjQr64eJFLqWok.png",
+      "https://assets.zyrosite.com/YyvDQR7w2xsGZbE9/2-Yle4avJyLpsVp7rG.png",
+      "https://assets.zyrosite.com/YyvDQR7w2xsGZbE9/3-A85Mvwx420UDKzD9.png"
     ]
   },
+
   "colors": {
-    "palette": {
-      "background": "#020617",
-      "surface": "#0F172A",
-      "surface_highlight": "#1E293B",
-      "primary": "#7C3AED",
-      "primary_hover": "#6D28D9",
-      "secondary": "#2DD4BF",
-      "accent_pink": "#E879F9",
-      "text_primary": "#F8FAFC",
-      "text_secondary": "#94A3B8",
-      "border": "#1E293B",
-      "border_highlight": "#334155"
-    },
-    "gradients": {
-      "brand_main": "bg-gradient-to-r from-violet-600 via-fuchsia-500 to-cyan-400",
-      "brand_text": "bg-clip-text text-transparent bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-400",
-      "glass_surface": "bg-slate-950/70 backdrop-blur-xl border border-white/10",
-      "glow_violet": "shadow-[0_0_40px_-10px_rgba(124,58,237,0.5)]",
-      "glow_cyan": "shadow-[0_0_40px_-10px_rgba(45,212,191,0.5)]"
-    }
-  },
-  "layout_system": {
-    "grid_strategy": "Bento Grid (Mode A)",
-    "spacing": {
-      "section_y": "py-24 md:py-32",
-      "container_padding": "px-6 md:px-12",
-      "element_gap": "gap-6 md:gap-10"
-    },
-    "container_max_width": "max-w-7xl mx-auto",
-    "z_index": {
-      "nav": "z-50",
-      "modal": "z-50",
-      "dropdown": "z-40",
-      "sticky_elements": "z-30",
-      "background_effects": "z-0"
-    }
-  },
-  "components": {
-    "buttons": {
-      "primary": "h-12 px-8 rounded-full bg-violet-600 hover:bg-violet-700 text-white font-medium transition-all duration-300 shadow-[0_0_20px_-5px_rgba(124,58,237,0.5)] hover:shadow-[0_0_30px_-5px_rgba(124,58,237,0.6)] hover:-translate-y-1",
-      "secondary": "h-12 px-8 rounded-full bg-slate-800/50 hover:bg-slate-800 text-white border border-white/10 hover:border-violet-500/50 transition-all duration-300 backdrop-blur-sm",
-      "ghost": "h-10 px-4 rounded-lg hover:bg-white/5 text-slate-300 hover:text-white transition-colors"
-    },
-    "cards": {
-      "service_card": "group relative p-8 rounded-2xl bg-slate-900/50 border border-white/5 hover:border-violet-500/30 transition-all duration-500 hover:bg-slate-900/80 overflow-hidden",
-      "feature_highlight": "absolute inset-0 bg-gradient-to-br from-violet-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-    },
-    "inputs": {
-      "base": "h-12 rounded-lg bg-slate-950/50 border border-white/10 focus:border-violet-500 focus:ring-1 focus:ring-violet-500 transition-all text-white placeholder:text-slate-600"
-    }
-  },
-  "motion_guidelines": {
-    "library": "framer-motion",
-    "default_transition": {
-      "type": "spring",
-      "stiffness": 100,
-      "damping": 20
-    },
-    "scroll_reveal": {
-      "initial": { "opacity": 0, "y": 40 },
-      "whileInView": { "opacity": 1, "y": 0 },
-      "viewport": { "once": true, "margin": "-100px" },
-      "transition": { "duration": 0.6, "ease": "easeOut" }
-    },
-    "parallax_hero": {
-      "description": "The mobile mockup in the hero section must float and the content inside it (screen) should scroll at a different speed than the page scroll to simulate depth."
-    }
-  },
-  "assets_and_media": {
-    "image_search_queries": [
-      {
-        "category": "hero_background",
-        "query": "abstract futuristic digital wave dark purple background",
-        "usage": "Hero Section Background (Low opacity overlay)"
+    "rule_60_30_10": {
+      "base_60": {
+        "name": "Cold White / Off-White",
+        "hex": "#F5F7FA",
+        "role": "60% of composition: main page backgrounds, reading surfaces, clear cards and open breathing room",
+        "variants": {
+          "pure_white": "#FFFFFF",
+          "subtle_surface": "#EAF0F5",
+          "border_light": "#D7E1EA"
+        }
       },
-      {
-        "category": "service_icons",
-        "query": "3d render abstract shape glass purple cyan",
-        "usage": "Service Card Icons (Use distinct shapes for each)"
+      "anchor_30": {
+        "name": "Deep Midnight Navy (Azul Noche)",
+        "hex": "#071827",
+        "role": "30% of composition: floating navbar, footer, high-contrast sections, primary headings, dark surfaces",
+        "variants": {
+          "dark_surface": "#102638",
+          "dark_border": "#294354",
+          "text_on_dark": "#FFFFFF",
+          "muted_on_dark": "#B8C8D5"
+        }
       },
-      {
-        "category": "team",
-        "query": "creative diverse digital agency team meeting modern office",
-        "usage": "About/Team Section"
-      },
-      {
-        "category": "mockup",
-        "query": "iphone 15 pro titanium mockup floating perspective",
-        "usage": "Hero Section Main Visual (Remove background if needed or use CSS masking)"
+      "tech_accent_10": {
+        "name": "Tech Cyan/Blue Accent (Azul Tecnológico)",
+        "hex": "#00A9E8",
+        "role": "10% of composition: brand identity accents, active markers, selected functional icons, logo gradient bars",
+        "action_cta": {
+          "primary": "#006DA8",
+          "hover": "#005B8D",
+          "active": "#004B75",
+          "text_color": "#FFFFFF"
+        }
       }
+    },
+    "forbidden_colors": [
+      "#7C3AED (violet/purple)",
+      "#6D28D9",
+      "#E879F9 (fuchsia)",
+      "cream / beige / warm ivory",
+      "multi-colored rainbow gradients",
+      "neon green pulse dots without real status"
     ],
-    "icons": {
-      "library": "lucide-react",
-      "style": "Stroke width 1.5px, size 24px (standard) or 32px (feature)"
+    "semantic_tokens": {
+      "bg_primary": "#F5F7FA",
+      "bg_surface": "#FFFFFF",
+      "bg_surface_subtle": "#EAF0F5",
+      "text_primary": "#071827",
+      "text_muted": "#526576",
+      "border_default": "#D7E1EA",
+      "border_dark": "#294354",
+      "nav_bg": "#071827",
+      "footer_bg": "#071827",
+      "action_primary": "#006DA8",
+      "action_hover": "#005B8D",
+      "focus_ring": "#007DBA"
     }
   },
-  "implementation_steps": {
-    "step_1": "Install dependencies: `yarn add framer-motion @fontsource/outfit @fontsource/dm-sans`",
-    "step_2": "Configure Tailwind theme in `tailwind.config.js` with the specific color palette.",
-    "step_3": "Update `index.css` with base font settings and dark mode defaults.",
-    "step_4": "Build the `Navbar` with glassmorphism and the `Footer` with massive typography.",
-    "step_5": "Develop the `Hero` section with the specific mobile parallax animation.",
-    "step_6": "Implement `Services` section using the Bento Grid layout.",
-    "step_7": "Build the `ContactForm` with the webhook integration.",
-    "step_8": "Integrate images using `image_selector_tool` (Must retry if previously failed)."
+
+  "typography": {
+    "primary_sans": "DM Sans, sans-serif",
+    "display_headings": "Outfit, sans-serif",
+    "monospace": "JetBrains Mono, monospace",
+    "rules": {
+      "hero_h1": "text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#071827] leading-[1.08]",
+      "section_h2": "text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#071827] leading-tight",
+      "subsection_h3": "text-xl sm:text-2xl font-semibold text-[#071827]",
+      "body_text": "text-base leading-relaxed text-[#526576]",
+      "eyebrow_label": "text-xs font-semibold uppercase tracking-[0.18em] text-[#006DA8]",
+      "banned_patterns": [
+        "No tiny centered subheadings with oversized H1",
+        "Do NOT abuse overlines/antetítulos over every single heading",
+        "Never use Inter or generic default font for headings",
+        "Avoid repetitive 2-word slogans"
+      ]
+    }
   },
-  "universal_guidelines": [
-    "You tend to converge toward generic outputs. Avoid this.",
-    "Don't make generic centered layouts. Use asymmetry.",
-    "Create depth through layered design elements with z-index hierarchy.",
-    "Use glass-morphism effects with backdrop filters (12-24px blur).",
-    "NEVER use complete `transparent` background in header/overlays.",
-    "All interactive elements MUST include `data-testid` attribute.",
-    "Use `sonner` for toasts.",
-    "Marketing pages -> Custom HTML/Tailwind. Dashboards -> Shadcn."
-  ]
+
+  "layout_and_components": {
+    "floating_navbar": {
+      "style": "Floating architectural island positioned top-4 to top-6 with fixed max-w-7xl mx-auto z-50",
+      "background": "#071827",
+      "border": "1px solid #294354",
+      "border_radius": "rounded-[22px] md:rounded-[24px]",
+      "box_shadow": "0 10px 30px -5px rgba(7, 24, 39, 0.25)",
+      "height": "h-20 md:h-22",
+      "padding": "px-6 md:px-8",
+      "brand_logo": {
+        "src": "https://customer-assets-v7afamib.emergentagent.net/job_lead-convert-13/artifacts/f10c3c825efc819f_destaca-en-linea-logo-transparente.png",
+        "height_class": "h-10 md:h-12 w-auto",
+        "alt": "Destaca en Línea"
+      },
+      "links_color": "text-[#FFFFFF] hover:text-[#00A9E8] font-medium transition-colors",
+      "cta_portal": {
+        "background": "bg-[#006DA8] hover:bg-[#005B8D] text-white font-medium rounded-full px-6 py-2.5 transition-all",
+        "test_id": "nav-portal-btn",
+        "no_arrows": true
+      },
+      "mobile_dropdown": "Solid Navy bg-[#071827] border border-[#294354] rounded-2xl mt-2 p-4 text-white shadow-xl"
+    },
+
+    "hero_section": {
+      "background": "Clean Cold White #F5F7FA without radial purple gradients, blobs or glowing halos",
+      "structure": "Balanced 50/50 2-column grid (text on left, 3 phones on right)",
+      "badge": "Subtle corporate badge without sparkle icons or purple glow",
+      "heading": "Transformamos tu presencia digital en <span className='text-[#006DA8]'>resultados</span>",
+      "cta_primary": "Solicitar Consultoría Gratuita - Solid #006DA8 with white text, no decorative arrow",
+      "cta_whatsapp": "WhatsApp button with official icon, border border-[#D7E1EA] text-[#071827] hover:border-[#006DA8]",
+      "mobile_mockups": {
+        "keep_original_phones": true,
+        "clean_shadow": "shadow-xl no glowing halos or colored drop shadows",
+        "images": [
+          "https://assets.zyrosite.com/YyvDQR7w2xsGZbE9/1-YBgjQr64eJFLqWok.png",
+          "https://assets.zyrosite.com/YyvDQR7w2xsGZbE9/2-Yle4avJyLpsVp7rG.png",
+          "https://assets.zyrosite.com/YyvDQR7w2xsGZbE9/3-A85Mvwx420UDKzD9.png"
+        ]
+      }
+    },
+
+    "footer_section": {
+      "background": "Deep Midnight Navy #071827",
+      "border_top": "1px solid #294354",
+      "logo": "https://customer-assets-v7afamib.emergentagent.net/job_lead-convert-13/artifacts/f10c3c825efc819f_destaca-en-linea-logo-transparente.png",
+      "text": "text-[#B8C8D5] hover:text-white transition-colors",
+      "social_icons": "Rounded white buttons with navy icons hover:bg-[#00A9E8] hover:text-white",
+      "google_partner": "Preserve official partner badge with high fidelity"
+    },
+
+    "chat_bot_ivan": {
+      "launcher_btn": "Deep Navy #071827 or Action Blue #006DA8 with functional chat icon (MessageSquare), no sparkles, no fake pulsing green dots unless real online state",
+      "window_header": "bg-[#071827] text-white border-b border-[#294354]",
+      "window_body": "bg-[#F5F7FA]",
+      "user_bubble": "bg-[#006DA8] text-white",
+      "assistant_bubble": "bg-white text-[#071827] border border-[#D7E1EA]",
+      "send_btn": "bg-[#006DA8] hover:bg-[#005B8D] text-white"
+    },
+
+    "private_and_admin_surfaces": {
+      "client_portal": "Cold White #F5F7FA background, Navy cards/tables, clean crisp borders (#D7E1EA), action buttons #006DA8",
+      "admin_crm_cms": "Cardless or dense crisp borders, zero purple accents replaced by #006DA8 and #00A9E8, high contrast legibility"
+    }
+  },
+
+  "thirteen_mandatory_rules": [
+    "1. Evitar las flechas en todos los botones (usarlas solo para navegación justificada como prev/next).",
+    "2. No utilizar puntos como separadores decorativos entre palabras.",
+    "3. No abusar de los antetítulos encima de cada encabezado.",
+    "4. Evitar los fondos de color crema, beige o marfil cálido; usar paleta 60-30-10.",
+    "5. No utilizar iconos de destellos o chispas (Sparkles) genéricos de IA.",
+    "6. No estructurar todo el contenido mediante tarjetas uniformes; alternar con retículas editoriales y bandas abiertas.",
+    "7. Evitar el uso de la palabra 'silencioso' o adjetivos artificiales.",
+    "8. No numerar secciones innecesariamente salvo procesos con orden secuencial estricto.",
+    "9. No utilizar puntos verdes parpadeantes sin estado real del sistema.",
+    "10. Evitar resplandores, halos luminosos o blobs detrás del Hero.",
+    "11. No colocar etiquetas en forma de píldora encima de los titulares.",
+    "12. Evitar el uso innecesario de la palabra 'real'.",
+    "13. Evitar frases de dos palabras como recurso publicitario repetitivo."
+  ],
+
+  "universal_guidelines_for_main_agent": {
+    "do_not_change_backend": "NEVER change backend, routes, database, environment, email templates or auth logic. Maintain email sender as notificaciones.destacaenlinea.com.",
+    "keep_all_functionalities": "Retain 6 languages, Ivan chat, cookie banner, promotion popup, contact form submissions, Elfsight reviews, and client portal authentication.",
+    "data_test_ids": "Preserve all existing data-testid attributes and ensure any new interactive element has descriptive kebab-case data-testid.",
+    "no_universal_transition": "Never use 'transition: all'; specify transition-colors, transition-transform or transition-opacity.",
+    "accessibility_apca_wcag": "Text contrast must meet at least 4.5:1 on normal body and 3:1 on large text. Action blue #006DA8 with white text achieves 5.2:1 contrast ratio."
+  }
 }

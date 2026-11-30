@@ -17,6 +17,7 @@ import ProjectsModule from '@/components/admin/ProjectsModule';
 import ClientsModule from '@/components/admin/ClientsModule';
 import SiteModule from '@/components/admin/SiteModule';
 import MarketingModule from '@/components/admin/marketing/MarketingModule';
+import { BRAND_LOGO } from '@/lib/brand';
 
 const MODULES = [
   { id: 'overview', label: 'Panel Principal', icon: LayoutDashboard },
@@ -81,15 +82,16 @@ const AdminDashboard = () => {
   };
 
   if (checking) {
-    return <div className="min-h-screen bg-slate-950 flex items-center justify-center text-slate-500">Cargando...</div>;
+    return <div className="brand-view min-h-screen flex items-center justify-center" data-testid="admin-loading">Cargando...</div>;
   }
 
   // Login Screen
   if (!user) {
     return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4" data-testid="admin-login-page">
+      <div className="brand-view brand-workspace flex items-center justify-center p-4" data-testid="admin-login-page">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-md">
-          <div className="bg-slate-900/80 backdrop-blur-xl border border-white/10 rounded-2xl p-8">
+          <div className="brand-auth-panel brand-surface border rounded-xl p-8">
+            <div className="brand-logo-support mx-auto mb-8"><img src={BRAND_LOGO} className="brand-logo" width="156" height="62" alt="Destaca en Línea" data-testid="admin-login-logo" /></div>
             <div className="text-center mb-8">
               <h1 className="font-outfit font-bold text-3xl text-white mb-2">Panel de Control</h1>
               <p className="text-slate-400">Destaca en Línea</p>
@@ -124,14 +126,14 @@ const AdminDashboard = () => {
               {authError && <div className="text-red-400 text-sm text-center" data-testid="admin-error">{authError}</div>}
               <button
                 type="submit"
-                className="w-full py-3 bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white font-semibold rounded-xl hover:opacity-90 transition-opacity"
+                className="brand-button w-full"
                 data-testid="admin-login-button"
               >
                 Iniciar Sesión
               </button>
             </form>
             <div className="mt-6 text-center">
-              <button onClick={() => navigate('/')} className="text-slate-400 hover:text-white text-sm transition-colors">
+              <button onClick={() => navigate('/')} className="text-slate-400 hover:text-white text-sm transition-colors" data-testid="admin-back-to-site">
                 ← Volver al sitio
               </button>
             </div>
@@ -147,7 +149,8 @@ const AdminDashboard = () => {
   const Sidebar = () => (
     <div className="flex flex-col h-full">
       <div className="p-5 border-b border-white/5">
-        <h1 className="font-outfit font-bold text-lg text-white">Destaca en Línea</h1>
+        <img src={BRAND_LOGO} className="brand-logo mb-3" width="156" height="62" alt="Destaca en Línea" data-testid="admin-sidebar-logo" />
+        <h1 className="sr-only">Destaca en Línea</h1>
         <p className="text-[11px] text-slate-500 uppercase tracking-widest mt-0.5">Panel de Control</p>
       </div>
       <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
@@ -170,7 +173,7 @@ const AdminDashboard = () => {
         })}
       </nav>
       <div className="p-3 border-t border-white/5 space-y-1">
-        <a href="/" target="_blank" rel="noopener noreferrer" className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-slate-400 hover:bg-white/5 hover:text-white transition-colors">
+        <a href="/" target="_blank" rel="noopener noreferrer" className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-slate-400 hover:bg-white/5 hover:text-white transition-colors" data-testid="admin-view-site-link">
           <Globe size={17} /> Ver sitio web
         </a>
         <button onClick={logout} className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-slate-400 hover:bg-red-900/30 hover:text-red-300 transition-colors" data-testid="logout-button">
@@ -181,9 +184,9 @@ const AdminDashboard = () => {
   );
 
   return (
-    <div className="min-h-screen bg-slate-950 flex" data-testid="admin-dashboard">
+    <div className="brand-view brand-workspace flex" data-testid="admin-dashboard">
       {/* Desktop sidebar */}
-      <aside className="hidden lg:block w-64 bg-slate-900/60 border-r border-white/5 fixed inset-y-0 left-0 z-40">
+      <aside className="brand-dark hidden lg:block w-64 border-r border-white/5 fixed inset-y-0 left-0 z-40">
         <Sidebar />
       </aside>
 
@@ -191,8 +194,8 @@ const AdminDashboard = () => {
       {sidebarOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex">
           <div className="absolute inset-0 bg-black/60" onClick={() => setSidebarOpen(false)} />
-          <aside className="relative w-64 bg-slate-900 border-r border-white/10">
-            <button onClick={() => setSidebarOpen(false)} className="absolute top-4 right-3 p-1 text-slate-400"><X size={18} /></button>
+          <aside className="brand-dark relative w-64 border-r border-white/10">
+            <button onClick={() => setSidebarOpen(false)} className="absolute top-4 right-3 p-3 text-slate-400" aria-label="Cerrar menú" data-testid="admin-sidebar-close"><X size={18} /></button>
             <Sidebar />
           </aside>
         </div>

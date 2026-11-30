@@ -70,11 +70,7 @@ const ContactForm = () => {
   };
 
   return (
-    <section id="contacto" className="relative py-24 md:py-32" data-testid="contacto-section">
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-violet-600/20 rounded-full blur-[150px]" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-cyan-500/20 rounded-full blur-[150px]" />
-      </div>
+    <section id="contacto" className="brand-section relative" data-testid="contacto-section">
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-12">
         <motion.div
@@ -82,10 +78,10 @@ const ContactForm = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-100px' }}
           transition={{ duration: 0.6 }}
-          className="text-center mb-16"
+          className="brand-section-heading"
         >
-          <div className="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-violet-950/50 border border-violet-500/20 mb-6">
-            <span className="text-sm text-violet-300">{t('contact.badge')}</span>
+          <div className="brand-eyebrow">
+            <span>{t('contact.badge')}</span>
           </div>
           <h2 className="font-outfit font-bold text-4xl md:text-5xl tracking-tight mb-6" data-testid="contacto-title">
             <span className="bg-clip-text text-transparent bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-400">
@@ -105,7 +101,7 @@ const ContactForm = () => {
             transition={{ duration: 0.6 }}
             className="space-y-8"
           >
-            <div className="p-8 rounded-2xl bg-slate-900/50 border border-white/5 backdrop-blur-sm">
+            <div className="brand-contact-details">
               <h3 className="font-outfit font-semibold text-2xl text-white mb-6">
                 {t('contact.methods')}
               </h3>
@@ -117,7 +113,7 @@ const ContactForm = () => {
                   </div>
                   <div>
                     <h4 className="font-semibold text-white mb-1">{t('contact.phone')}</h4>
-                    <a href="tel:+34611436663" className="text-slate-400 hover:text-violet-400 transition-colors">
+                    <a href="tel:+34611436663" className="text-slate-400 hover:text-violet-400 transition-colors" data-testid="contact-phone-link">
                       +34 611 436 663
                     </a>
                   </div>
@@ -129,7 +125,7 @@ const ContactForm = () => {
                   </div>
                   <div>
                     <h4 className="font-semibold text-white mb-1">{t('contact.email')}</h4>
-                    <a href="mailto:info@destacaenlinea.com" className="text-slate-400 hover:text-cyan-400 transition-colors">
+                    <a href="mailto:info@destacaenlinea.com" className="brand-muted break-all" data-testid="contact-email-link">
                       info@destacaenlinea.com
                     </a>
                   </div>
@@ -137,7 +133,7 @@ const ContactForm = () => {
               </div>
             </div>
 
-            <div className="p-8 rounded-2xl bg-gradient-to-r from-violet-600/20 to-fuchsia-600/20 border border-violet-500/20 backdrop-blur-sm">
+            <div className="brand-contact-details brand-divider pt-8">
               <h3 className="font-outfit font-semibold text-xl text-white mb-3">
                 {t('contact.preferWhatsapp')}
               </h3>
@@ -148,7 +144,7 @@ const ContactForm = () => {
                 href="https://wa.me/34611436663?text=Hola,%20me%20gustaría%20saber%20más%20sobre%20sus%20servicios"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-block w-full h-12 px-6 rounded-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-medium transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-1 text-center leading-[3rem]"
+                className="brand-secondary"
                 data-testid="whatsapp-direct-btn"
               >
                 {t('contact.openWhatsapp')}
@@ -163,7 +159,7 @@ const ContactForm = () => {
             transition={{ duration: 0.6 }}
           >
             {/* Formulario */}
-            <form onSubmit={handleSubmit} className="p-8 rounded-2xl bg-slate-900/50 border border-white/5 backdrop-blur-sm" data-testid="contact-form">
+            <form onSubmit={handleSubmit} className="brand-contact-form" data-testid="contact-form">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                 <div>
                   <label htmlFor="nombre" className="block text-sm font-medium text-slate-300 mb-2">
@@ -186,6 +182,7 @@ const ContactForm = () => {
                     {t('contact.form.phone')}
                   </label>
                   <PhoneInput
+                    id="telefono"
                     international
                     defaultCountry="ES"
                     value={formData.telefono}
@@ -294,7 +291,7 @@ const ContactForm = () => {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full h-14 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white font-medium transition-all duration-300 shadow-[0_0_30px_-5px_rgba(124,58,237,0.6)] hover:shadow-[0_0_40px_-5px_rgba(124,58,237,0.8)] hover:-translate-y-1 flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="brand-button w-full disabled:opacity-50 disabled:cursor-not-allowed"
                 data-testid="form-submit"
               >
                 {isSubmitting ? (
@@ -323,7 +320,7 @@ const ContactForm = () => {
         .phone-input-custom input {
           background: transparent !important;
           border: none !important;
-          color: white !important;
+          color: var(--brand-ink) !important;
           height: 100%;
           flex: 1;
         }
@@ -336,15 +333,15 @@ const ContactForm = () => {
           margin-right: 8px;
         }
         .phone-input-custom .PhoneInputCountrySelect {
-          background-color: #0f172a !important;
-          color: white !important;
-          border: 1px solid rgba(255, 255, 255, 0.1) !important;
+          background-color: var(--brand-surface) !important;
+          color: var(--brand-ink) !important;
+          border: 1px solid var(--brand-border) !important;
           border-radius: 8px;
           padding: 4px 8px;
         }
         .phone-input-custom .PhoneInputCountrySelect option {
-          background-color: #0f172a !important;
-          color: white !important;
+          background-color: var(--brand-surface) !important;
+          color: var(--brand-ink) !important;
         }
         .phone-input-custom .PhoneInputCountryIcon {
           box-shadow: none !important;

@@ -1,17 +1,50 @@
 # Destaca en Línea - PRD
 
+## Estado vigente — 2026-11-30 (prevalece sobre el historial)
+
+### Solicitud actual y decisiones del usuario
+- «Ya no hagas los cambios de correos, que siga saliendo desde notificaciones.destacaenlinea.com y tampoco cambies el logo de los correos, comprueba que nada se haya movido y que todo funcione bien».
+- «Vamos a Cambiar los colores de la web, vamos a cambiar el logo de la empresa [...] tocaremos unicamnete el frontend», siguiendo `prompt_rediseno_destaca_en_linea.md` y PNG/JSON adjuntos.
+- Aprobó restaurar únicamente el remitente anterior si fuese necesario. **No hizo falta:** el remitente efectivo ya era `notificaciones@notificaciones.destacaenlinea.com`. Reply-to `info@destacaenlinea.com`; logo de correo original `q28vbdrh_logo_blanco_2000x800.png`. No retomar avatar Gmail, BIMI ni cambio a info@.
+- Aprobó dos correcciones frontend adicionales: Escape en menú móvil y control del error al copiar un cupón cuando el navegador impide el clipboard.
+- **Rechazó expresamente** modificar la configuración de vista previa para filtrar el aviso ResizeObserver de las reseñas: «No, dejarlo documentado». No suprimir el aviso, cambiar craco, dependencias o integración sin una nueva autorización.
+
+### Implementado
+- Identidad web blanco frío `#F5F7FA`, navy `#071827`, cian `#00A9E8`, acción accesible `#006DA8`; logo oficial en cabecera/pie/admin/portal y símbolo en referencias favicon/manifest.
+- Nuevos tokens y estilos en `frontend/src/styles/brand-{tokens,compat,layout}.css`; URLs públicas persistentes en `src/lib/brand.js`. Uploads privados NO copiados a la app ni expuestos con URLs temporales.
+- Cabecera flotante, hero original con 3 imágenes también en móvil, superficies claras, bandas navy, botones sólidos, formularios/tablas/estados/gráficos, blog y legales. Sin halos ni degradados corporativos violetas/fucsia. `brand-view` y `brand-dark` adaptan el sistema existente sin alterar contenido ni datos del CMS.
+- Todas las superficies públicas y privadas incluidas. Emails y previsualizaciones de campañas conservan su logo y colores originales, independientemente del tema web.
+- Corregidos subtítulo del chat, reflow interno de Ecommerce320px, paneles cálidos de Automatización, contraste de anticipo seleccionado, focus/Escape móvil, clipboard seguro y toast bajo navbar. Chat se oculta visualmente durante consentimiento/menú sin desmontarse ni perder borrador.
+- No cambios en backend, endpoints, DB, contratos, hooks de negocio, rutas, auth, pagos, traducciones, scripts SEO, `.env` ni dependencias. Excepciones de interacción solo las autorizadas. JWT continúa en localStorage según decisión anterior.
+
+### Verificación y evidencia
+- `test_reports/iteration_14.json`: regresión extensa; admin real read-only11 módulos, navegación pública/servicios/blog/legales/6idiomas, cookies, FAQ y dos mensajes de chat reales sin PII. `iteration_15.json`: correcciones específicas. `iteration_15_followup.md`: últimos controles y toast aprobados con navegador.
+- `tests/test_redesign_readonly.py`: **14/14**. Backend idéntico a `504b13f`; funciones de plantillas de correo iguales a `de54d41` por comparación AST. Remitente/logo/adjuntos/cabeceras verificados con transporte **MOCKED**, no entrega real.
+- Pruebas visuales320/360/390/768/1024/1440/1920 y reflow200% equivalente. Cuatro controles WebDevGuide pasan20 selecciones finales a320/360/390/768/960 con hit-testing estable; no fallo de estado confirmado.
+- Build final `/tmp/rediseno-final-build.log`: compilación correcta, prerender **12/12**, JS438.75kB gzip y CSS22.87kB gzip,40.61s. Sin nuevas dependencias; no Lighthouse ni comparación previa de rendimiento.
+- Formulario/promoción y portal/pagos: **SIMULADOS/MOCKED solo en las pruebas del navegador**, para evitar envíos y cobros LIVE. La aplicación mantiene APIs reales. No checkout ni envío real ejecutado.
+- Credenciales admin existentes válidas; credenciales de ejemplo del portal devolvieron401. Marcadas NO válidas en `memory/test_credentials.md`. No se creó ni reseteó ninguna cuenta.
+- Informe entregable detallado, mini sistema, inventario de archivos y capturas: `docs/REDISENO_FRONTEND.md`. Capturas nuevas escritorio/móvil en `test_reports/`; referencia anterior solo escritorio entregada en chat, no comparación pixel a pixel ni captura móvil anterior.
+
+### Pendientes priorizados
+- **P0 aceptado/documentado:** aviso ResizeObserver del widget externo Elfsight v3.59.1 al cambiar repetidamente idiomas/anclas y redimensionar1920→768. Reproduce2/2 y el overlay de desarrollo tapa la vista previa. Observadores del proveedor identificados; callback exacto desconocido. NO corregido ni ocultado, por decisión explícita del usuario. No hay evidencia de caída en web compilada; no afirmar garantía de producción.
+- **P1 verificación del propietario:** revisar nueva identidad en móvil/escritorio; entrar con cuenta real de cliente y Google. Panel/anticipos probados visualmente con fixtures, no con credenciales reales válidas.
+- **P1 externo si se solicita:** confirmar recepción real de correos manteniendo remitente anterior; las pruebas realizadas solo comprueban código/payloads, no entrega.
+- **P2 aplazado:** migración httpOnly, solo si el usuario vuelve a solicitarla. No retomar el cambio de remitente/avatar cancelado.
+- **Sugerencia opcional:** comparar conversión del CTA principal a formulario con la analítica existente, sin añadir seguimiento ni reescribir textos ahora.
+
 ## Problem Statement
 Full-stack marketing website for "Destaca en Línea" digital marketing agency (services: custom web development, digital marketing & SEO, SAP development/integration, process automation) with lead generation, AI chatbot, centralized admin dashboard (CMS + CRM + analytics), and multi-language support. **Deployed to production at destacaenlinea.com by the user.**
 
 ## Tech Stack
-- **Frontend**: React 18, Tailwind CSS (+typography), Framer Motion, react-i18next, recharts
+- **Frontend**: React 19, Tailwind CSS 3 (+typography), Framer Motion 12, react-i18next, recharts
 - **Backend**: FastAPI (Python) - Modular routers
 - **Database**: MongoDB
 - **AI**: Google Gemini 2.5 Flash (via Emergent LLM Key)
-- **Email**: Hostinger SMTP
+- **Email**: Resend principal; Hostinger SMTP de respaldo (identidad de correo separada de la marca web)
 - **Auth**: JWT + bcrypt, DB users with roles (admin/editor)
 
-## Current Features (All Complete ✅)
+## Historical Feature Inventory (see latest verification status above)
 
 ### Admin Dashboard v2 (REDESIGNED Aug 2, 2026) ✅
 Sidebar layout with 7 modules (`/admin`), role-aware, sonner toasts, responsive (mobile hamburger):

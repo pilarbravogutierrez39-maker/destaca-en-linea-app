@@ -162,7 +162,7 @@ const BlogsModule = () => {
                     </div>
                   </div>
                   <div className="flex gap-1 flex-shrink-0">
-                    <a href={`/blog/${blog.slug}`} target="_blank" rel="noopener noreferrer" className="p-2 text-slate-400 hover:text-violet-400 transition-colors" title="Ver blog">
+                    <a href={`/blog/${blog.slug}`} target="_blank" rel="noopener noreferrer" className="p-2 text-slate-400 hover:text-violet-400 transition-colors" title="Ver blog" data-testid={`preview-blog-${blog.id}`}>
                       <ExternalLink size={16} />
                     </a>
                     <button onClick={() => openModal(blog)} className="p-2 text-slate-400 hover:text-violet-400 transition-colors" data-testid={`edit-blog-${blog.id}`}>
@@ -244,16 +244,16 @@ const BlogsModule = () => {
               {!showPreview ? (
                 <>
                   <div className="mb-2 flex flex-wrap gap-1">
-                    <button type="button" onClick={() => insertFormatting('h2')} className={toolbarBtn}>H2</button>
-                    <button type="button" onClick={() => insertFormatting('h3')} className={toolbarBtn}>H3</button>
-                    <button type="button" onClick={() => insertFormatting('p')} className={toolbarBtn}>P</button>
-                    <button type="button" onClick={() => insertFormatting('bold')} className={toolbarBtn}><Bold size={12} /></button>
-                    <button type="button" onClick={() => insertFormatting('italic')} className={toolbarBtn}><Italic size={12} /></button>
-                    <button type="button" onClick={() => insertFormatting('ul')} className={toolbarBtn}><List size={12} /></button>
-                    <button type="button" onClick={() => insertFormatting('link')} className={toolbarBtn}><LinkIcon size={12} /></button>
-                    <button type="button" onClick={() => insertFormatting('blockquote')} className={toolbarBtn}><Quote size={12} /></button>
-                    <button type="button" onClick={() => insertFormatting('image')} className={toolbarBtn}><ImagePlus size={12} /></button>
-                    <button type="button" onClick={() => insertFormatting('code')} className={toolbarBtn}><Code size={12} /></button>
+                    <button type="button" onClick={() => insertFormatting('h2')} className={toolbarBtn} data-testid="blog-format-h2">H2</button>
+                    <button type="button" onClick={() => insertFormatting('h3')} className={toolbarBtn} data-testid="blog-format-h3">H3</button>
+                    <button type="button" onClick={() => insertFormatting('p')} className={toolbarBtn} data-testid="blog-format-paragraph">P</button>
+                    <button type="button" onClick={() => insertFormatting('bold')} className={toolbarBtn} data-testid="blog-format-bold" title="Negrita"><Bold size={12} /></button>
+                    <button type="button" onClick={() => insertFormatting('italic')} className={toolbarBtn} data-testid="blog-format-italic" title="Cursiva"><Italic size={12} /></button>
+                    <button type="button" onClick={() => insertFormatting('ul')} className={toolbarBtn} data-testid="blog-format-list" title="Lista"><List size={12} /></button>
+                    <button type="button" onClick={() => insertFormatting('link')} className={toolbarBtn} data-testid="blog-format-link" title="Enlace"><LinkIcon size={12} /></button>
+                    <button type="button" onClick={() => insertFormatting('blockquote')} className={toolbarBtn} data-testid="blog-format-quote" title="Cita"><Quote size={12} /></button>
+                    <button type="button" onClick={() => insertFormatting('image')} className={toolbarBtn} data-testid="blog-format-image" title="Imagen"><ImagePlus size={12} /></button>
+                    <button type="button" onClick={() => insertFormatting('code')} className={toolbarBtn} data-testid="blog-format-code" title="Código"><Code size={12} /></button>
                   </div>
                   <textarea
                     id="blog-content-textarea"

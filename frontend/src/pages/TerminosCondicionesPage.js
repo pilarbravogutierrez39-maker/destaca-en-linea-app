@@ -14,12 +14,12 @@ const TerminosCondicionesPage = () => {
   });
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="brand-view min-h-screen" data-testid="terms-page">
       <Navbar />
       
-      <div className="pt-32 pb-24">
+      <div className="brand-page-heading pb-24">
         <div className="max-w-4xl mx-auto px-6 md:px-12">
-          <Link to="/" className="inline-flex items-center space-x-2 text-violet-400 hover:text-violet-300 mb-8">
+          <Link to="/" className="inline-flex items-center space-x-2 text-violet-400 hover:text-violet-300 mb-8" data-testid="terms-home-link">
             <ArrowLeft size={20} />
             <span>Volver al inicio</span>
           </Link>
@@ -32,7 +32,7 @@ const TerminosCondicionesPage = () => {
             <div className="w-16 h-16 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 flex items-center justify-center mb-6">
               <FileText size={32} className="text-white" />
             </div>
-            <h1 className="font-outfit font-bold text-5xl md:text-6xl text-white mb-6">
+            <h1 className="brand-detail-title font-outfit font-bold text-5xl md:text-6xl text-white mb-6">
               Términos y Condiciones
             </h1>
             <p className="text-slate-400">Última actualización: 26 de Febrero de 2025</p>
@@ -209,8 +209,8 @@ const TerminosCondicionesPage = () => {
                 Para cualquier consulta relacionada con estos Términos y Condiciones, puede contactarnos en:
               </p>
               <div className="bg-slate-900/50 border border-white/5 rounded-xl p-6 my-6">
-                <p className="text-slate-300 mb-2">Email: <a href="mailto:info@destacaenlinea.com" className="text-violet-400 hover:text-violet-300">info@destacaenlinea.com</a></p>
-                <p className="text-slate-300">Teléfono: <a href="tel:+34611436663" className="text-violet-400 hover:text-violet-300">+34 611 436 663</a></p>
+                <p className="text-slate-300 mb-2">Email: <a href="mailto:info@destacaenlinea.com" className="text-violet-400 hover:text-violet-300" data-testid="terms-contact-email">info@destacaenlinea.com</a></p>
+                <p className="text-slate-300">Teléfono: <a href="tel:+34611436663" className="text-violet-400 hover:text-violet-300" data-testid="terms-contact-phone">+34 611 436 663</a></p>
               </div>
             </section>
           </motion.div>

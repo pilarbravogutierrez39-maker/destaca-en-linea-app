@@ -18,7 +18,7 @@ const LogoCarousel = () => {
   const duplicatedLogos = [...logos, ...logos];
 
   return (
-    <section className="relative py-20 bg-background overflow-hidden" data-testid="logo-carousel-section">
+    <section className="brand-dark relative py-12 overflow-hidden" data-testid="logo-carousel-section">
       <div className="max-w-7xl mx-auto px-6 md:px-12 mb-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -36,8 +36,6 @@ const LogoCarousel = () => {
       </div>
 
       <div className="relative">
-        <div className="absolute left-0 top-0 bottom-0 w-[15%] bg-gradient-to-r from-[#020617] via-[#020617] to-transparent z-10 pointer-events-none" />
-        <div className="absolute right-0 top-0 bottom-0 w-[15%] bg-gradient-to-l from-[#020617] via-[#020617] to-transparent z-10 pointer-events-none" />
         
         <div className="flex overflow-hidden whitespace-nowrap py-4">
           <motion.div
@@ -62,10 +60,7 @@ const LogoCarousel = () => {
                 <img
                   src={logo}
                   alt={`Logo ${index + 1}`}
-                  className="h-16 w-auto object-contain opacity-70 hover:opacity-100 transition-all duration-300 hover:scale-110"
-                  style={{
-                    filter: 'grayscale(65%)',
-                  }}
+                  className="h-16 w-auto object-contain"
                 />
               </div>
             ))}

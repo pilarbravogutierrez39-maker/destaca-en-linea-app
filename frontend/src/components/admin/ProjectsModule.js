@@ -125,7 +125,7 @@ const ProjectForm = ({ clients, editing, onSaved, onClose }) => {
         )}
 
         <div className="flex justify-end gap-2 pt-2">
-          <button type="button" onClick={onClose} className="px-4 py-2.5 text-sm text-slate-400 hover:text-white">Cancelar</button>
+          <button type="button" onClick={onClose} className="px-4 py-2.5 text-sm text-slate-400 hover:text-white" data-testid="project-edit-cancel">Cancelar</button>
           <button type="submit" disabled={saving} className={btnPrimary} data-testid="project-save-btn">
             {saving ? 'Guardando…' : editing ? 'Guardar cambios' : 'Crear proyecto'}
           </button>

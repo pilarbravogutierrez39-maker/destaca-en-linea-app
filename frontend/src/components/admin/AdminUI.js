@@ -7,7 +7,7 @@ export const inputCls =
   'w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-violet-500 text-sm';
 
 export const btnPrimary =
-  'flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white text-sm font-semibold rounded-xl hover:opacity-90 transition-opacity';
+  'brand-button text-sm';
 
 export const Field = ({ label, children, className = '' }) => (
   <div className={className}>

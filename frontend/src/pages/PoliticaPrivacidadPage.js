@@ -14,12 +14,12 @@ const PoliticaPrivacidadPage = () => {
   });
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="brand-view min-h-screen" data-testid="privacy-page">
       <Navbar />
       
-      <div className="pt-32 pb-24">
+      <div className="brand-page-heading pb-24">
         <div className="max-w-4xl mx-auto px-6 md:px-12">
-          <Link to="/" className="inline-flex items-center space-x-2 text-violet-400 hover:text-violet-300 mb-8">
+          <Link to="/" className="inline-flex items-center space-x-2 text-violet-400 hover:text-violet-300 mb-8" data-testid="privacy-home-link">
             <ArrowLeft size={20} />
             <span>Volver al inicio</span>
           </Link>
@@ -32,7 +32,7 @@ const PoliticaPrivacidadPage = () => {
             <div className="w-16 h-16 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 flex items-center justify-center mb-6">
               <Shield size={32} className="text-white" />
             </div>
-            <h1 className="font-outfit font-bold text-5xl md:text-6xl text-white mb-6">
+            <h1 className="brand-detail-title font-outfit font-bold text-5xl md:text-6xl text-white mb-6">
               Política de Privacidad
             </h1>
             <p className="text-slate-400">Última actualización: 26 de Marzo de 2026</p>
@@ -138,7 +138,7 @@ const PoliticaPrivacidadPage = () => {
                 <li><strong className="text-white">No ser objeto de decisiones automatizadas:</strong> Incluyendo la elaboración de perfiles</li>
               </ul>
               <p className="text-slate-300 leading-relaxed mt-6">
-                Para ejercer estos derechos, puede enviar un correo electrónico a <a href="mailto:info@destacaenlinea.com" className="text-violet-400 hover:text-violet-300">info@destacaenlinea.com</a> adjuntando copia de su DNI o documento identificativo.
+                Para ejercer estos derechos, puede enviar un correo electrónico a <a href="mailto:info@destacaenlinea.com" className="text-violet-400 hover:text-violet-300" data-testid="privacy-rights-email">info@destacaenlinea.com</a> adjuntando copia de su DNI o documento identificativo.
               </p>
               <p className="text-slate-300 leading-relaxed mt-4">
                 Además, tiene derecho a presentar una reclamación ante la Agencia Española de Protección de Datos (AEPD) si considera que el tratamiento de sus datos vulnera la normativa vigente.
@@ -205,10 +205,10 @@ const PoliticaPrivacidadPage = () => {
                 Puede configurar sus preferencias de cookies en cualquier momento haciendo clic en el icono de cookie que aparece en la esquina inferior izquierda de la pantalla, o configurando su navegador:
               </p>
               <ul className="list-disc list-inside space-y-2 text-slate-300">
-                <li><a href="https://support.google.com/chrome/answer/95647" target="_blank" rel="noopener noreferrer" className="text-violet-400 hover:text-violet-300">Chrome</a></li>
-                <li><a href="https://support.mozilla.org/es/kb/habilitar-y-deshabilitar-cookies-sitios-web-rastrear-preferencias" target="_blank" rel="noopener noreferrer" className="text-violet-400 hover:text-violet-300">Firefox</a></li>
-                <li><a href="https://support.apple.com/es-es/guide/safari/sfri11471/mac" target="_blank" rel="noopener noreferrer" className="text-violet-400 hover:text-violet-300">Safari</a></li>
-                <li><a href="https://support.microsoft.com/es-es/windows/eliminar-y-administrar-cookies-168dab11-0753-043d-7c16-ede5947fc64d" target="_blank" rel="noopener noreferrer" className="text-violet-400 hover:text-violet-300">Edge</a></li>
+                <li><a href="https://support.google.com/chrome/answer/95647" target="_blank" rel="noopener noreferrer" className="text-violet-400 hover:text-violet-300" data-testid="privacy-chrome-help">Chrome</a></li>
+                <li><a href="https://support.mozilla.org/es/kb/habilitar-y-deshabilitar-cookies-sitios-web-rastrear-preferencias" target="_blank" rel="noopener noreferrer" className="text-violet-400 hover:text-violet-300" data-testid="privacy-firefox-help">Firefox</a></li>
+                <li><a href="https://support.apple.com/es-es/guide/safari/sfri11471/mac" target="_blank" rel="noopener noreferrer" className="text-violet-400 hover:text-violet-300" data-testid="privacy-safari-help">Safari</a></li>
+                <li><a href="https://support.microsoft.com/es-es/windows/eliminar-y-administrar-cookies-168dab11-0753-043d-7c16-ede5947fc64d" target="_blank" rel="noopener noreferrer" className="text-violet-400 hover:text-violet-300" data-testid="privacy-edge-help">Edge</a></li>
               </ul>
               <p className="text-slate-300 leading-relaxed mt-4">
                 Tenga en cuenta que desactivar ciertas cookies puede afectar la funcionalidad del sitio web.
@@ -228,8 +228,8 @@ const PoliticaPrivacidadPage = () => {
                 Para cualquier consulta relacionada con esta Política de Privacidad, puede contactarnos en:
               </p>
               <div className="bg-slate-900/50 border border-white/5 rounded-xl p-6 my-6">
-                <p className="text-slate-300 mb-2">Email: <a href="mailto:info@destacaenlinea.com" className="text-violet-400 hover:text-violet-300">info@destacaenlinea.com</a></p>
-                <p className="text-slate-300">Teléfono: <a href="tel:+34611436663" className="text-violet-400 hover:text-violet-300">+34 611 436 663</a></p>
+                <p className="text-slate-300 mb-2">Email: <a href="mailto:info@destacaenlinea.com" className="text-violet-400 hover:text-violet-300" data-testid="privacy-contact-email">info@destacaenlinea.com</a></p>
+                <p className="text-slate-300">Teléfono: <a href="tel:+34611436663" className="text-violet-400 hover:text-violet-300" data-testid="privacy-contact-phone">+34 611 436 663</a></p>
               </div>
             </section>
           </motion.div>

@@ -14,12 +14,7 @@ const ElfsightReviews = () => {
   }, []);
 
   return (
-    <section className="relative py-20 md:py-28 bg-transparent overflow-hidden" data-testid="elfsight-reviews-section">
-      {/* Background decoration */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-violet-600/5 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-fuchsia-600/5 rounded-full blur-3xl" />
-      </div>
+    <section className="brand-section relative bg-white overflow-hidden" data-testid="elfsight-reviews-section">
 
       <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
         {/* Section Header */}
@@ -28,9 +23,9 @@ const ElfsightReviews = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="text-center mb-12"
+          className="brand-section-heading"
         >
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-6">
+          <div className="brand-eyebrow flex items-center gap-2">
             <Star className="w-4 h-4 text-yellow-400 fill-yellow-400" />
             <span className="text-sm text-slate-300">Opiniones de Clientes</span>
           </div>
@@ -83,7 +78,7 @@ const ElfsightReviews = () => {
         
         /* Force all text to be white */
         .elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4 *:not(svg):not(path) {
-          color: #ffffff !important;
+          color: var(--brand-ink) !important;
         }
         
         /* Review cards - NO borders, NO backgrounds */
@@ -119,30 +114,30 @@ const ElfsightReviews = () => {
         /* Review text slightly muted */
         .elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4 [class*="text"],
         .elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4 [class*="content"] p {
-          color: #e2e8f0 !important;
+          color: var(--brand-ink) !important;
         }
         
         /* Date/time muted */
         .elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4 [class*="date"],
         .elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4 [class*="time"],
         .elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4 [class*="ago"] {
-          color: #94a3b8 !important;
+          color: var(--brand-text-muted) !important;
         }
         
         /* Buttons - clean style without box */
         .elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4 button,
         .elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4 [class*="button"],
         .elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4 a[class*="button"] {
-          background: linear-gradient(to right, #7c3aed, #d946ef) !important;
+          background: var(--brand-action) !important;
           border: none !important;
           box-shadow: none !important;
           color: #ffffff !important;
-          border-radius: 9999px !important;
+          border-radius: 8px !important;
         }
         
         /* Links */
         .elfsight-app-77683cb6-ff3f-4578-881b-686a07efeca4 a {
-          color: #a78bfa !important;
+          color: var(--brand-action) !important;
         }
         
         /* Navigation arrows - minimal style */

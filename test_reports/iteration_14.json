@@ -1,0 +1,93 @@
+{
+  "summary": "Frontend-only redesign reviewed against 504b13f. Final safe pytest: 14/14 pass. Production yarn build compiled successfully and prerendered 12/12 pages. Real public data, all six service pages, blog/detail/legal/missing routes, six languages, anchors, FAQ keyboard, carousels, cookies, two real harmless chat messages and authorized read-only access to all 11 admin modules were exercised. Contact submissions/promotion and portal dashboard/payment visuals were BROWSER SIMULATED to avoid mail, leads and LIVE Stripe. Confirmed redesign defects: invisible chatbot subtitle, Ecommerce internal clipping at 320px, cream/orange decorative automation panels, and insufficient deposit selected-state distinction. Additional pre-existing/preview issues below. No app/backend/environment files changed by tester.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "ChatBot header",
+        "issue": "Confirmed computed text/background both rgb(7,24,39), contrast 1:1: 'Asesor de Crecimiento' is invisible. brand-compat.css:55 remaps text-white/80 to light-view --ui-text, while brand-layout.css:49 fixes only .text-white, not this subtitle. Scope header variables to the dark theme or explicitly style the subtitle.",
+        "selector": ".brand-chat-header p.text-white\\/80",
+        "priority": "MEDIUM"
+      },
+      {
+        "component": "EcommerceGuide mobile content",
+        "issue": "At 320px the platform flex row has clientWidth 222 and scrollWidth 330; 'Custom' is cut off beyond the viewport. Feature cards also overflow internally (103px cards with 114-138px content), causing overlapping labels. Global horizontal clipping hides this from document.scrollWidth checks. ServiceGuides.js:609-624 and 628-643 need responsive wrapping/min-width/text layout, not more overflow hiding. Also visibly cramped at 390px.",
+        "selector": "[data-testid='service-detail-page'] .flex.gap-3.mb-6; EcommerceGuide .grid.grid-cols-2",
+        "priority": "MEDIUM"
+      },
+      {
+        "component": "DepositModal selected percentage",
+        "issue": "SIMULATED UI: selecting 30/50/100 changes the selected class and amount, but the selected border remains rgb(215,225,234), identical neutral border; only a very subtle #e1f0f8 background distinguishes it. brand-compat.css:12 has greater specificity through :not(.cms-article *) than the intended selected-state override at :65, so the action-colored border loses. Keep selected state clearly distinguishable.",
+        "selector": "[data-testid^='deposit-pct-']",
+        "priority": "LOW"
+      },
+      {
+        "component": "Navbar mobile menu (pre-existing)",
+        "issue": "Escape does not close the open mobile menu (reproduced twice); anchors and toggle close it correctly. Navbar.js has no Escape listener in either baseline or current implementation. This is not a redesign regression, but does not meet the guide's keyboard criterion.",
+        "selector": "[data-testid='mobile-menu']",
+        "priority": "LOW"
+      },
+      {
+        "component": "PromoPopup clipboard failure (pre-existing)",
+        "issue": "SIMULATED promotion with browser clipboard permission denied: clicking coupon throws unhandled NotAllowedError and triggers CRA's full-screen runtime overlay. PromoPopup.js:83-85 only handles .then(), not rejection. With clipboard permissions granted, actual copy, success toast, CTA scroll and close all pass. No DB promotion was created.",
+        "selector": "[data-testid='promo-coupon-btn']",
+        "priority": "MEDIUM"
+      },
+      {
+        "component": "Development preview resize overlay",
+        "issue": "Observed once after six language changes, desktop anchor scrolling and resizing 1920 to 768: full-screen CRA overlay 'ResizeObserver loop completed with undelivered notifications.' blocked subsequent UI checks. Fresh direct page checks passed. Origin not isolated; do not assert an Elfsight/backend failure. No application ResizeObserver implementation found. Investigate observer source and scheduling; narrowly filtering this known browser notification in development is an option after checking the cause.",
+        "selector": "iframe#webpack-dev-server-client-overlay",
+        "priority": "MEDIUM"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {
+        "screen": "/servicios/automatizacion",
+        "issues": ["ServiceGuides.js:777,781,796 retains non-semantic bg-orange-500/10 and /20 decorative panels, producing warm cream/orange surfaces. Screenshot confirms this conflicts with the requested cool white/navy/cyan direction. Remap only these decorative guide elements; preserve genuine amber warning states elsewhere."]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/tests/test_redesign_readonly.py",
+    "/app/tests/redesign_ui_checks.py",
+    "/app/test_reports/pytest/redesign_readonly.xml",
+    "/tmp/redesign-qa-build.log"
+  ],
+  "action_items": [
+    "Fix dark chatbot subtitle scope and Ecommerce internal responsive clipping; retest at 320/360/390 and 200%-equivalent reflow.",
+    "Strengthen selected deposit border specificity and cool the decorative AutomationGuide backgrounds without altering semantic statuses.",
+    "Record pre-existing mobile Escape and denied-clipboard behavior separately from frontend color regressions; changing handlers requires respecting the visual-only scope.",
+    "Investigate the single ResizeObserver development overlay event; keep real errors visible. Technical references: https://sentry.io/answers/react-resizeobserver-loop-completed-with-undelivered-notifications/ and https://github.com/webpack/webpack-dev-server/issues/4812 .",
+    "Provide valid authorized portal QA credentials for a real client-dashboard retest. Documented qa.b2b account returned 401 once; no password resets, new accounts, forged JWTs or DB changes were attempted.",
+    "Obtain baseline screenshots from the main agent's browser artifact location for pixel comparison; supplied /root/.emergent/automation_output paths contained no local PNG/JPEG matches in this test workspace."
+  ],
+  "critical_code_review_comments": [
+    "PASS git diff 504b13f -- backend is empty. EmailService and marketing_service import successfully. All template/render function ASTs including literal HTML match de54d41. Controlled monkeypatches intercepted resend.Emails.send and resend.Batch.send: old effective sender notificaciones@notificaciones.destacaenlinea.com, reply_to info@destacaenlinea.com, original q28vbdrh logo, violet email colors, base64 attachment bytes and campaign List-Unsubscribe headers are correct. Actual delivery/provider authorization was intentionally NOT tested.",
+    "Real marketing preview POST renders the original logo and colors inside its sandboxed iframe; typing a TEST_ subject/title updated preview without creating/saving a campaign. Contact search/status filter, contact/import modals, overview periods, project/promo/blog/user modal open-close, portfolio tabs and CRM filters/tabs pass read-only.",
+    "Pre-existing auth deviations from optional playbook, not modified: auth.py:113-117 can overwrite an existing admin password/role during startup when env password differs; login returns localStorage bearer JWT, not an httpOnly cookie; server.py CORS uses '*' with credentials disabled. Brute-force threshold is 5 in source; not actively lockout-tested to avoid locking shared accounts. No seed/reset was executed.",
+    "Preview React console warns that instrumented span data-ve-dynamic is nested inside ContactForm option, and Framer reports a non-static scroll container. The option span is visual-editor instrumentation, not authored ContactForm JSX. Contact inputs/select submission still worked.",
+    "Cookie rejection persisted across reload; accept/custom choices wrote the correct consent values; settings reopen works but intentionally deletes the consent cookie and reloads, resetting prior choices (existing CookieSettingsButton behavior). Initial cookie banner overlaps the auto-open chat at 390px, hiding its lower portion/input; banner has higher z-index, and accepting/rejecting cookies restores chat usability. This is existing overlay behavior, not a new backend issue.",
+    "ServiceGuides.js is 890 lines (pre-existing oversized module), and WebDevGuide feature buttons lack data-testid. The email guide component is unreachable through /servicios/email-marketing because App.js routes that URL to the separate EmailMarketingPage; this routing predates redesign, so email guide tabs could not be exercised on a real route.",
+    "No dedicated lint script in package.json. yarn build's compile checks passed, with only stale Browserslist and Node fs.F_OK deprecation notices. git diff --check flags a trailing blank-space line in design_guidelines.json:8; not changed by tester.",
+    "The reusable smoke contrast diagnostic returned a transparent ancestor and its early 'color differs' message is NOT an accessibility pass. The independent detail-audit browser call directly measured header text/background rgb(7,24,39), confirming the reported 1:1 defect. The saved helper's informational wording was corrected afterward; that wording-only edit was not rerun."
+  ],
+  "updated_files": [
+    "/app/tests/test_redesign_readonly.py",
+    "/app/tests/redesign_ui_checks.py",
+    "/app/test_reports/iteration_14.json",
+    "/app/test_reports/pytest/redesign_readonly.xml"
+  ],
+  "success_rate": {
+    "backend": "100% (14/14 final safe pytest cases)",
+    "frontend": "Core tested flows work; visual acceptance NOT complete. See confirmed issues; no artificial aggregate percentage."
+  },
+  "test_credentials": "Admin credentials from memory file work (not reproduced here). Existing documented portal QA credentials returned 401. Protected anonymous portal redirected to login normally.",
+  "seed_data_creation": "No seed, lead, campaign, contact, user or payment record created. Two explicitly requested real non-PII chat messages are stored by the app in chat_conversations; no email was supplied/captured. Routine page visits also produce normal existing analytics. All other test content was browser-local/intercepted or pure email payload dry-runs.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use only safe tests/test_redesign_readonly.py; do NOT run older mail/payment/CRUD suites. Browser scripts and screenshots are under test_reports/redesign_* (separate from report links). Real coverage: home 320/360/390/768/1024/1440/1920; equivalent 200% reflow 960x540; email/google-ads services 320/390/768/1024/1440/1920, other four services all seven widths; all 11 admin modules all seven widths; campaign editor and SIMULATED portal all seven widths. All desktop languages fit navbar and all six mobile language choices update title/label. Original dynamic hero images, moving logo/case strips, FAQ Enter/Space, WhatsApp target, public legal/blog images and main anchors verified. Existing blog slug works; invalid blog redirects to /blog by existing handler, invalid service shows not-found. SEO titles/canonical/JSON-LD observed on representative routes; source SEO/hooks/App route definitions unchanged by diff. Contacts success/error payloads BROWSER SIMULATED; promo BROWSER SIMULATED with real clipboard success/failure paths; portal auth/data entirely BROWSER SIMULATED after failed real QA login, with a clearly non-JWT fixture token and every portal API intercepted. No checkout confirm/subscription/campaign send/save/test-email action was clicked. Negative keyword add appeared, but removal could not be reliably verified in two attempts because animation/auto-open chat interfered; no functionality defect asserted. Web guide feature switching and funnel hover tooltip not exercised. Elfsight reviews rendered in a later direct check; no confirmed external Elfsight failure in this run. Production build JS gzip438.53kB, CSS22.72kB, 12/12 prerender,40.78s."
+}

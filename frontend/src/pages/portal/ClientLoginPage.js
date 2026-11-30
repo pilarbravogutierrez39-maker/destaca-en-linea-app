@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Mail, Lock, Loader2, ArrowRight } from 'lucide-react';
+import { Mail, Lock, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useClientAuth, formatApiErrorDetail } from '@/context/ClientAuthContext';
 import { GoogleSignInButton, OrDivider } from '@/components/portal/GoogleSignInButton';
 
-const LOGO = 'https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/q28vbdrh_logo_blanco_2000x800.png';
+import { BRAND_LOGO as LOGO } from '@/lib/brand';
 
 export default function ClientLoginPage() {
   const { login } = useClientAuth();
@@ -33,9 +33,7 @@ export default function ClientLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center px-6 py-16 relative overflow-hidden">
-      <div className="absolute top-0 left-1/4 w-96 h-96 bg-violet-600/20 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-pink-600/10 rounded-full blur-[120px] pointer-events-none" />
+    <div className="brand-view brand-workspace flex flex-col items-center justify-center px-5 py-16 relative" data-testid="client-login-page">
 
       <motion.div
         initial={{ opacity: 0, y: 24 }}
@@ -43,11 +41,11 @@ export default function ClientLoginPage() {
         transition={{ duration: 0.5 }}
         className="w-full max-w-md relative z-10"
       >
-        <Link to="/" className="flex justify-center mb-8">
-          <img src={LOGO} alt="Destaca en Línea" className="h-16 w-auto" />
+        <Link to="/" className="brand-logo-support mx-auto mb-8 block" data-testid="login-home-link">
+          <img src={LOGO} alt="Destaca en Línea" className="brand-logo" width="156" height="62" data-testid="login-brand-logo" />
         </Link>
 
-        <div className="bg-slate-900/70 backdrop-blur-xl border border-white/10 rounded-3xl p-5 sm:p-8 shadow-2xl">
+        <div className="brand-auth-panel brand-surface border rounded-xl p-5 sm:p-8">
           <h1 className="text-2xl font-bold text-white mb-1" data-testid="login-title">
             Área de Clientes
           </h1>
@@ -102,10 +100,10 @@ export default function ClientLoginPage() {
             <Button
               type="submit"
               disabled={loading}
-              className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-500 hover:to-pink-500 text-white font-semibold rounded-full py-6"
+              className="brand-button w-full"
               data-testid="login-submit-button"
             >
-              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : (<>Iniciar sesión <ArrowRight className="w-4 h-4 ml-1" /></>)}
+              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : (<>Iniciar sesión</>)}
             </Button>
           </form>
 

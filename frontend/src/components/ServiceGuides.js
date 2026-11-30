@@ -55,6 +55,7 @@ export const EmailMarketingGuide = () => {
       <div className="flex flex-wrap gap-2 mb-6">
         {tabs.map((tab, idx) => (
           <button
+            data-testid={`email-guide-tab-${idx}`}
             key={idx}
             onClick={() => setActiveTab(idx)}
             className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all ${
@@ -209,8 +210,8 @@ export const EmailMarketingGuide = () => {
                         : 'bg-white/5 border-white/10'
                     }`}
                     style={{
-                      backgroundColor: hoveredItem === idx ? `rgba(139, 92, 246, 0.2)` : undefined,
-                      borderColor: hoveredItem === idx ? `rgba(139, 92, 246, 0.5)` : undefined
+                      backgroundColor: hoveredItem === idx ? 'var(--brand-surface-subtle)' : undefined,
+                      borderColor: hoveredItem === idx ? 'var(--brand-action)' : undefined
                     }}
                   >
                     <div className="flex justify-between items-center">
@@ -224,7 +225,7 @@ export const EmailMarketingGuide = () => {
                         className="mt-2 pt-2 border-t border-white/10"
                       >
                         <p className="text-sm text-violet-300">
-                          {idx === 0 && '✨ Usa personalización: "[Nombre], tu oferta expira hoy"'}
+                          {idx === 0 && 'Usa personalización: "[Nombre], tu oferta expira hoy"'}
                           {idx === 1 && '📝 Complementa con beneficio: "Ahorra 30% en favoritos"'}
                           {idx === 2 && '🖼️ Imagen relevante que conecte emocionalmente'}
                           {idx === 3 && '🎯 Botón grande, color contrastante, texto accionable'}
@@ -281,6 +282,7 @@ export const GoogleAdsGuide = () => {
       <div className="flex flex-wrap gap-2 mb-6">
         {sections.map((section, idx) => (
           <button
+            data-testid={`ads-guide-tab-${idx}`}
             key={idx}
             onClick={() => setActiveSection(idx)}
             className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all ${
@@ -364,7 +366,9 @@ export const GoogleAdsGuide = () => {
                     className="bg-red-500/20 text-red-300 px-3 py-1 rounded-full text-sm flex items-center gap-1"
                   >
                     <span>-{kw}</span>
-                    <button 
+                    <button
+                      data-testid={`ads-remove-keyword-${idx}`}
+                      aria-label={`Eliminar ${kw}`}
                       onClick={() => setNegativeKeywords(prev => prev.filter((_, i) => i !== idx))}
                       className="hover:text-red-100"
                     >
@@ -373,6 +377,7 @@ export const GoogleAdsGuide = () => {
                   </motion.span>
                 ))}
                 <button
+                  data-testid="ads-add-keyword"
                   onClick={() => {
                     const options = ['segunda mano', 'imitación', 'oferta', 'descuento'];
                     const available = options.filter(o => !negativeKeywords.includes(o));
@@ -439,18 +444,18 @@ export const GoogleAdsGuide = () => {
                   whileHover={{ scale: 1.02, y: -5 }}
                   className={`bg-${strategy.color}-500/10 border border-${strategy.color}-500/30 rounded-xl p-5`}
                   style={{
-                    backgroundColor: strategy.color === 'violet' ? 'rgba(139, 92, 246, 0.1)' : 'rgba(16, 185, 129, 0.1)',
-                    borderColor: strategy.color === 'violet' ? 'rgba(139, 92, 246, 0.3)' : 'rgba(16, 185, 129, 0.3)'
+                    backgroundColor: strategy.color === 'violet' ? 'var(--brand-surface-subtle)' : 'rgba(16, 185, 129, 0.1)',
+                    borderColor: strategy.color === 'violet' ? 'var(--brand-border)' : 'rgba(16, 185, 129, 0.3)'
                   }}
                 >
                   <div className="flex items-center gap-3 mb-4">
                     <div 
                       className="w-12 h-12 rounded-xl flex items-center justify-center"
                       style={{
-                        backgroundColor: strategy.color === 'violet' ? 'rgba(139, 92, 246, 0.2)' : 'rgba(16, 185, 129, 0.2)'
+                        backgroundColor: strategy.color === 'violet' ? 'var(--brand-surface-subtle)' : 'rgba(16, 185, 129, 0.2)'
                       }}
                     >
-                      <strategy.icon size={24} style={{ color: strategy.color === 'violet' ? '#a78bfa' : '#34d399' }} />
+                      <strategy.icon size={24} style={{ color: strategy.color === 'violet' ? 'var(--brand-action)' : 'var(--ui-success)' }} />
                     </div>
                     <h5 className="text-white font-semibold">{strategy.name}</h5>
                   </div>
@@ -460,7 +465,7 @@ export const GoogleAdsGuide = () => {
                   <ul className="space-y-2">
                     {strategy.features.map((feature, fIdx) => (
                       <li key={fIdx} className="flex items-center gap-2 text-sm text-slate-400">
-                        <CheckCircle size={14} style={{ color: strategy.color === 'violet' ? '#a78bfa' : '#34d399' }} />
+                        <CheckCircle size={14} style={{ color: strategy.color === 'violet' ? 'var(--brand-action)' : 'var(--ui-success)' }} />
                         {feature}
                       </li>
                     ))}
@@ -511,17 +516,19 @@ export const WebDevGuide = () => {
   const techStack = ['React', 'Next.js', 'Tailwind', 'Node.js', 'MongoDB', 'AI/ML'];
 
   return (
-    <div className="bg-slate-900/50 rounded-2xl p-6 border border-white/10">
+    <div className="bg-slate-900/50 rounded-2xl p-6 border border-white/10" data-testid="web-guide">
       <h4 className="text-lg font-semibold text-white mb-6">🚀 Desarrollo Web Inteligente</h4>
       
       {/* Features grid */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mb-6">
         {features.map((feature, idx) => (
           <motion.button
             key={idx}
+            data-testid={`web-guide-feature-${idx}`}
+            aria-pressed={activeFeature === idx}
             onClick={() => setActiveFeature(idx)}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
+            whileHover={{ y: -2 }}
+            whileTap={{ y: 0 }}
             className={`p-4 rounded-xl text-left transition-all ${
               activeFeature === idx 
                 ? 'bg-gradient-to-br from-fuchsia-600/20 to-pink-600/20 border border-fuchsia-500/50' 
@@ -538,6 +545,7 @@ export const WebDevGuide = () => {
       {/* Active feature detail */}
       <motion.div
         key={activeFeature}
+        data-testid="web-guide-active-detail"
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         className="bg-gradient-to-br from-fuchsia-600/10 to-pink-600/10 rounded-xl p-5 border border-fuchsia-500/30 mb-6"
@@ -584,9 +592,9 @@ export const EcommerceGuide = () => {
   const [showRecovery, setShowRecovery] = useState(false);
 
   const platforms = [
-    { name: 'Shopify', color: '#96bf48' },
-    { name: 'WooCommerce', color: '#7f54b3' },
-    { name: 'Custom', color: '#06b6d4' }
+    { name: 'Shopify', color: '#006da8' },
+    { name: 'WooCommerce', color: '#007f88' },
+    { name: 'Custom', color: '#075985' }
   ];
 
   const features = [
@@ -601,12 +609,13 @@ export const EcommerceGuide = () => {
       <h4 className="text-lg font-semibold text-white mb-6">🛒 Tienda Online Completa</h4>
       
       {/* Platforms */}
-      <div className="flex gap-3 mb-6">
+      <div className="flex flex-wrap gap-3 mb-6" data-testid="ecommerce-platforms">
         {platforms.map((platform, idx) => (
           <motion.div
             key={idx}
-            whileHover={{ scale: 1.05, y: -3 }}
-            className="flex-1 bg-white/5 rounded-xl p-4 text-center border border-white/10 hover:border-white/20 cursor-pointer"
+            whileHover={{ y: -2 }}
+            className="flex-1 basis-[140px] min-w-0 bg-white/5 rounded-xl p-4 text-center border border-white/10 hover:border-white/20"
+            data-testid={`ecommerce-platform-${idx}`}
           >
             <div 
               className="w-10 h-10 rounded-lg mx-auto mb-2 flex items-center justify-center"
@@ -620,14 +629,15 @@ export const EcommerceGuide = () => {
       </div>
 
       {/* Features */}
-      <div className="grid grid-cols-2 gap-3 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6" data-testid="ecommerce-features">
         {features.map((feature, idx) => (
           <motion.div
             key={idx}
-            whileHover={{ scale: 1.02 }}
-            className="bg-white/5 rounded-lg p-4 border border-white/10 flex items-center gap-3"
+            whileHover={{ y: -2 }}
+            className="bg-white/5 rounded-lg p-4 border border-white/10 flex items-center gap-3 min-w-0"
+            data-testid={`ecommerce-feature-${idx}`}
           >
-            <div className="w-10 h-10 rounded-lg bg-emerald-500/20 flex items-center justify-center">
+            <div className="w-10 h-10 shrink-0 rounded-lg bg-emerald-500/20 flex items-center justify-center">
               <feature.icon size={20} className="text-emerald-400" />
             </div>
             <div>
@@ -640,9 +650,10 @@ export const EcommerceGuide = () => {
 
       {/* Cart recovery demo */}
       <div className="bg-gradient-to-br from-emerald-600/10 to-teal-600/10 rounded-xl p-5 border border-emerald-500/30">
-        <div className="flex justify-between items-center mb-4">
+        <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
           <h5 className="text-white font-medium">Demo: Recuperación de Carrito</h5>
           <button
+            data-testid="ecommerce-recovery-toggle"
             onClick={() => setShowRecovery(!showRecovery)}
             className="text-xs bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-full hover:bg-emerald-500/30"
           >
@@ -709,7 +720,7 @@ export const AutomationGuide = () => {
       <h4 className="text-lg font-semibold text-white mb-6">⚙️ Automatización Inteligente</h4>
       
       {/* Integrations */}
-      <div className="flex justify-center gap-4 mb-8">
+      <div className="flex flex-wrap justify-center gap-4 mb-8">
         {integrations.map((int, idx) => (
           <motion.div
             key={idx}
@@ -722,17 +733,17 @@ export const AutomationGuide = () => {
             <div 
               className="w-14 h-14 rounded-xl mx-auto mb-2 flex items-center justify-center"
               style={{
-                backgroundColor: int.color === 'violet' ? 'rgba(139, 92, 246, 0.2)' :
+                backgroundColor: int.color === 'violet' ? 'var(--brand-surface-subtle)' :
                                int.color === 'blue' ? 'rgba(59, 130, 246, 0.2)' :
-                               int.color === 'pink' ? 'rgba(236, 72, 153, 0.2)' :
+                               int.color === 'pink' ? '#d6eafa' :
                                'rgba(16, 185, 129, 0.2)'
               }}
             >
               <int.icon size={24} style={{
-                color: int.color === 'violet' ? '#a78bfa' :
-                       int.color === 'blue' ? '#60a5fa' :
-                       int.color === 'pink' ? '#f472b6' :
-                       '#34d399'
+                color: int.color === 'violet' ? 'var(--brand-action)' :
+                       int.color === 'blue' ? '#005b8d' :
+                       int.color === 'pink' ? '#075985' :
+                       'var(--ui-success)'
               }} />
             </div>
             <p className="text-slate-300 text-xs">{int.name}</p>
@@ -768,27 +779,27 @@ export const AutomationGuide = () => {
             onHoverStart={() => setAutomationStep(idx)}
             className={`flex items-center gap-3 p-3 rounded-lg border transition-all cursor-pointer ${
               automationStep === idx 
-                ? 'bg-orange-500/10 border-orange-500/30' 
+                ? 'bg-slate-800/50 border-violet-500'
                 : 'bg-white/5 border-white/10'
             }`}
           >
-            <div className="w-8 h-8 rounded-full bg-orange-500/20 flex items-center justify-center text-orange-400 text-sm font-bold">
+            <div className="w-8 h-8 shrink-0 rounded-lg bg-slate-800/50 flex items-center justify-center brand-link text-sm font-bold">
               {idx + 1}
             </div>
-            <div className="flex-1 flex items-center gap-2">
+            <div className="flex-1 flex flex-wrap items-center gap-2 min-w-0">
               <span className="text-slate-400 text-sm">{step.trigger}</span>
-              <ArrowRight size={14} className="text-orange-400" />
+              <ArrowRight size={14} className="brand-link shrink-0" />
               <span className="text-white text-sm">{step.action}</span>
             </div>
             {automationStep === idx && (
-              <Zap size={16} className="text-orange-400 animate-pulse" />
+              <Zap size={16} className="brand-link shrink-0" />
             )}
           </motion.div>
         ))}
       </div>
 
-      <div className="mt-6 bg-orange-500/10 border border-orange-500/30 rounded-lg p-4">
-        <p className="text-orange-300 text-sm">💡 <strong>Resultado:</strong> Reduce un 70% las tareas manuales y aumenta la velocidad de respuesta a leads.</p>
+      <div className="mt-6 bg-slate-800/50 border border-white/10 rounded-lg p-4">
+        <p className="brand-ink text-sm">💡 <strong>Resultado:</strong> Reduce un 70% las tareas manuales y aumenta la velocidad de respuesta a leads.</p>
       </div>
     </div>
   );
@@ -829,7 +840,7 @@ export const ScalingGuide = () => {
               transition={{ delay: idx * 0.2, duration: 0.5 }}
               onHoverStart={() => setActiveFunnel(idx)}
               onHoverEnd={() => setActiveFunnel(null)}
-              className="relative cursor-pointer"
+              className="relative cursor-pointer min-w-[170px] max-w-full"
               style={{ width: stage.width }}
             >
               <div 
@@ -838,8 +849,8 @@ export const ScalingGuide = () => {
                 }`}
                 style={{
                   backgroundColor: stage.color === 'slate' ? 'rgba(100, 116, 139, 0.3)' :
-                                 stage.color === 'violet' ? 'rgba(139, 92, 246, 0.3)' :
-                                 stage.color === 'fuchsia' ? 'rgba(217, 70, 239, 0.3)' :
+                                 stage.color === 'violet' ? '#c8e6f5' :
+                                 stage.color === 'fuchsia' ? '#9fd7ed' :
                                  'rgba(16, 185, 129, 0.3)'
                 }}
               >

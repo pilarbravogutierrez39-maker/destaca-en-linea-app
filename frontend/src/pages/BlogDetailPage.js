@@ -81,7 +81,7 @@ const BlogDetailPage = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-950">
+      <div className="brand-view min-h-screen" data-testid="blog-loading">
         <Navbar />
         <main className="pt-24 pb-20">
           <div className="container mx-auto px-6 py-20 text-center">
@@ -96,12 +96,12 @@ const BlogDetailPage = () => {
 
   if (error || !blog) {
     return (
-      <div className="min-h-screen bg-slate-950">
+      <div className="brand-view min-h-screen" data-testid="blog-error-page">
         <Navbar />
         <main className="pt-24 pb-20">
           <div className="container mx-auto px-6 py-20 text-center">
             <p className="text-red-400 mb-4">{t('common.error')}</p>
-            <Link to="/blog" className="text-violet-400 hover:text-violet-300">
+            <Link to="/blog" className="text-violet-400 hover:text-violet-300" data-testid="blog-error-back-link">
               {t('common.back')} → {t('nav.blog')}
             </Link>
           </div>
@@ -112,15 +112,12 @@ const BlogDetailPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950">
+    <div className="brand-view min-h-screen" data-testid="blog-detail-page">
       <Navbar />
       
-      <main className="pt-24 pb-20">
+      <main className="brand-page-heading pb-20">
         {/* Hero Section */}
-        <section className="relative py-12 md:py-20 overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-b from-violet-900/20 via-transparent to-transparent" />
-          <div className="absolute top-20 left-1/4 w-96 h-96 bg-violet-600/10 rounded-full blur-3xl" />
-          <div className="absolute bottom-0 right-1/4 w-80 h-80 bg-fuchsia-600/10 rounded-full blur-3xl" />
+        <section className="relative py-8 md:py-12">
           
           <div className="container mx-auto px-6 relative z-10">
             {/* Back Button */}
@@ -131,6 +128,7 @@ const BlogDetailPage = () => {
             >
               <Link
                 to="/blog"
+                data-testid="blog-back-link"
                 className="inline-flex items-center gap-2 text-slate-400 hover:text-violet-400 transition-colors"
               >
                 <ArrowLeft size={18} />
@@ -146,12 +144,12 @@ const BlogDetailPage = () => {
               className="max-w-4xl"
             >
               {blog.category && (
-                <span className="inline-block px-4 py-2 rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-400 text-sm font-medium mb-6">
+                <span className="brand-eyebrow" data-testid="blog-category">
                   {blog.category}
                 </span>
               )}
               
-              <h1 className="font-outfit text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-6 leading-tight">
+              <h1 className="font-outfit text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-6 leading-tight" data-testid="blog-detail-title">
                 {blog.title}
               </h1>
               
@@ -192,7 +190,7 @@ const BlogDetailPage = () => {
               <img
                 src={blog.cover_image}
                 alt={blog.title}
-                className="w-full h-64 md:h-96 object-cover"
+                className="w-full max-h-[520px] object-contain"
               />
             </motion.div>
           </section>
@@ -207,7 +205,8 @@ const BlogDetailPage = () => {
             className="max-w-4xl mx-auto"
           >
             <div 
-              className="prose prose-lg prose-invert prose-violet max-w-none
+              data-testid="blog-article-content"
+              className="cms-article prose prose-lg max-w-none
                 prose-headings:font-outfit prose-headings:text-white
                 prose-h2:text-2xl prose-h2:md:text-3xl prose-h2:font-bold prose-h2:mt-12 prose-h2:mb-6
                 prose-h3:text-xl prose-h3:md:text-2xl prose-h3:font-semibold prose-h3:mt-8 prose-h3:mb-4
@@ -250,10 +249,8 @@ const BlogDetailPage = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-violet-900/50 to-fuchsia-900/50 border border-white/10 p-8 md:p-12"
+            className="brand-dark relative p-8 md:p-12"
           >
-            <div className="absolute top-0 right-0 w-64 h-64 bg-violet-500/20 rounded-full blur-3xl" />
-            <div className="absolute bottom-0 left-0 w-64 h-64 bg-fuchsia-500/20 rounded-full blur-3xl" />
             
             <div className="relative z-10 text-center max-w-2xl mx-auto">
               <h2 className="font-outfit text-2xl md:text-3xl font-bold text-white mb-4">
@@ -264,7 +261,8 @@ const BlogDetailPage = () => {
               </p>
               <Link
                 to="/#contacto"
-                className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white font-medium transition-all duration-300 shadow-lg hover:shadow-violet-500/25"
+                className="brand-button"
+                data-testid="blog-detail-contact-link"
               >
                 {t('blog.cta.button')}
               </Link>

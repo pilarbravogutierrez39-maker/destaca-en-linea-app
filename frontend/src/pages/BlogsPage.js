@@ -56,27 +56,24 @@ const BlogsPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950">
+    <div className="brand-view min-h-screen" data-testid="blog-list-page">
       <Navbar />
       
-      <main className="pt-24 pb-20">
+      <main className="brand-page-heading pb-20">
         {/* Hero Section */}
-        <section className="relative py-16 md:py-24 overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-b from-violet-900/20 via-transparent to-transparent" />
-          <div className="absolute top-20 left-1/4 w-96 h-96 bg-violet-600/10 rounded-full blur-3xl" />
-          <div className="absolute bottom-0 right-1/4 w-80 h-80 bg-fuchsia-600/10 rounded-full blur-3xl" />
+        <section className="relative py-8 md:py-12">
           
           <div className="container mx-auto px-6 relative z-10">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
-              className="text-center max-w-3xl mx-auto"
+              className="brand-section-heading max-w-3xl"
             >
-              <span className="inline-block px-4 py-2 rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-400 text-sm font-medium mb-6">
+              <span className="brand-eyebrow">
                 {t('blog.badge')}
               </span>
-              <h1 className="font-outfit text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6">
+              <h1 className="font-outfit text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6" data-testid="blog-list-title">
                 {t('blog.title')}{' '}
                 <span className="bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-400 bg-clip-text text-transparent">
                   {t('blog.titleHighlight')}
@@ -113,21 +110,20 @@ const BlogsPage = () => {
               transition={{ duration: 0.6, delay: 0.2 }}
               className="relative group"
             >
-              <Link to={`/blog/${featuredPost.slug}`} className="block">
-                <div className="grid md:grid-cols-2 gap-8 bg-slate-900/50 rounded-3xl overflow-hidden border border-white/5 hover:border-violet-500/30 transition-all duration-500">
-                  <div className="relative h-64 md:h-auto overflow-hidden">
+              <Link to={`/blog/${featuredPost.slug}`} className="block" data-testid="blog-featured-link">
+                <div className="grid md:grid-cols-2 gap-8 border-b border-white/5 pb-12">
+                  <div className="relative aspect-[4/3] overflow-hidden rounded-lg">
                     <img
                       src={featuredPost.cover_image || 'https://images.unsplash.com/photo-1551434678-e076c223a692?w=800'}
                       alt={featuredPost.title}
-                      className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
+                      className="w-full h-full object-contain"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent md:bg-gradient-to-r" />
                     <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-violet-600 text-white text-xs font-medium">
                       {featuredPost.category}
                     </span>
                   </div>
                   
-                  <div className="p-8 flex flex-col justify-center">
+                  <div className="py-4 flex flex-col justify-center">
                     <div className="flex items-center gap-4 text-sm text-slate-400 mb-4">
                       <span className="flex items-center gap-1">
                         <User size={14} />
@@ -174,21 +170,20 @@ const BlogsPage = () => {
                   transition={{ duration: 0.5, delay: 0.1 * index }}
                   className="group"
                 >
-                  <Link to={`/blog/${post.slug}`} className="block">
-                    <div className="bg-slate-900/30 rounded-2xl overflow-hidden border border-white/5 hover:border-violet-500/30 transition-all duration-300 h-full flex flex-col">
-                      <div className="relative h-48 overflow-hidden">
+                  <Link to={`/blog/${post.slug}`} className="block" data-testid={`blog-post-link-${post.slug}`}>
+                    <div className="border-b border-white/5 h-full flex flex-col">
+                      <div className="relative aspect-video overflow-hidden rounded-lg">
                         <img
                           src={post.cover_image || 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800'}
                           alt={post.title}
-                          className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500"
+                          className="w-full h-full object-contain"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent" />
                         <span className="absolute top-3 left-3 px-2 py-1 rounded-full bg-violet-600/80 text-white text-xs font-medium">
                           {post.category}
                         </span>
                       </div>
                       
-                      <div className="p-6 flex-1 flex flex-col">
+                      <div className="py-6 flex-1 flex flex-col">
                         <div className="flex items-center gap-3 text-xs text-slate-500 mb-3">
                           <span className="flex items-center gap-1">
                             <User size={12} />
@@ -237,10 +232,8 @@ const BlogsPage = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
-              className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-violet-900/50 to-fuchsia-900/50 border border-white/10 p-8 md:p-12"
+              className="brand-dark relative p-8 md:p-12"
             >
-              <div className="absolute top-0 right-0 w-64 h-64 bg-violet-500/20 rounded-full blur-3xl" />
-              <div className="absolute bottom-0 left-0 w-64 h-64 bg-fuchsia-500/20 rounded-full blur-3xl" />
               
               <div className="relative z-10 text-center max-w-2xl mx-auto">
                 <h2 className="font-outfit text-2xl md:text-3xl font-bold text-white mb-4">
@@ -251,10 +244,10 @@ const BlogsPage = () => {
                 </p>
                 <Link
                   to="/#contacto"
-                  className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white font-medium transition-all duration-300 shadow-lg hover:shadow-violet-500/25"
+                  className="brand-button"
+                  data-testid="blog-contact-link"
                 >
                   {t('blog.cta.button')}
-                  <ArrowRight size={18} />
                 </Link>
               </div>
             </motion.div>

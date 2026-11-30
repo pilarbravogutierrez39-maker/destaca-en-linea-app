@@ -20,11 +20,11 @@
 - Payment status: GET /api/portal/payments/status/{session_id}
 - Stripe webhook: POST /api/webhook/stripe
 
-### Test client account (create fresh via /portal/registro, e.g.)
+### Historical example only — NOT an available test account
 - Email: qa.b2b@example.com
 - Password: secret123
 - Razón Social: Acme Global SL / NIF: B12345678
-- Note: new clients start with no projects (admin assigns them).
+- Verification 2026-11-30: these example credentials returned 401. No account was created or reset. Do not retry as a valid login. Client-dashboard visual checks used browser-only intercepted fixtures; real authorized portal verification is pending. New clients start with no projects (admin assigns them).
 
 ## Client Portal — Google sign-in (Emergent managed)
 - No app password: any Google account can sign in at /portal/login → "Continuar con Google".
@@ -38,4 +38,4 @@
 - Stripe: BYOK (Flow B) using the user's OWN LIVE keys in backend/.env (STRIPE_API_KEY = rk_live_...).
   IMPORTANT: Do NOT complete real payments during testing (live mode). Only verify that
   checkout session creation returns a valid checkout_url + session_id.
-- Email: Resend (user's own account, RESEND_API_KEY), sender info@destacaenlinea.com. Best-effort / non-blocking.
+- Email: Resend (user's own account, RESEND_API_KEY), effective sender notificaciones@notificaciones.destacaenlinea.com; reply-to info@destacaenlinea.com. Original email logo preserved. Verified 2026-11-30 with intercepted transport; no actual delivery claimed.

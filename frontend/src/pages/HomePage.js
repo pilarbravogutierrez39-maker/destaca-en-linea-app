@@ -36,7 +36,7 @@ const HomePage = () => {
   }, [location]);
 
   return (
-    <div>
+    <div className="brand-view" data-testid="home-page">
       <Navbar />
       <main>
         <Hero />

@@ -5,7 +5,6 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import { motion } from 'framer-motion';
-import { HelpCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 const FAQ = () => {
@@ -57,18 +56,17 @@ const FAQ = () => {
   ];
 
   return (
-    <section id="faq" className="relative py-24 md:py-32 bg-slate-950/30" data-testid="faq-section">
+    <section id="faq" className="brand-section relative bg-white" data-testid="faq-section">
       <div className="max-w-4xl mx-auto px-6 md:px-12">
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-100px' }}
           transition={{ duration: 0.6 }}
-          className="text-center mb-16"
+          className="brand-section-heading"
         >
-          <div className="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-violet-950/50 border border-violet-500/20 mb-6">
-            <HelpCircle size={16} className="text-violet-400" />
-            <span className="text-sm text-violet-300">{t('faq.badge')}</span>
+          <div className="brand-eyebrow">
+            <span>{t('faq.badge')}</span>
           </div>
           <h2 className="font-outfit font-bold text-4xl md:text-5xl tracking-tight mb-6" data-testid="faq-title">
             <span className="bg-clip-text text-transparent bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-400">
@@ -87,18 +85,18 @@ const FAQ = () => {
           transition={{ duration: 0.6, delay: 0.2 }}
           data-testid="faq-accordion"
         >
-          <Accordion type="single" collapsible className="space-y-4">
+          <Accordion type="single" collapsible>
             {faqs.map((faq, index) => (
               <AccordionItem
                 key={index}
                 value={`item-${index}`}
-                className="rounded-2xl bg-slate-900/50 border border-white/5 px-8 py-2 hover:border-violet-500/30 transition-all duration-300"
+                className="brand-faq-row"
                 data-testid={`faq-item-${index}`}
               >
-                <AccordionTrigger className="text-left font-outfit font-semibold text-lg text-white hover:text-violet-400 transition-colors">
+                <AccordionTrigger className="text-left font-outfit font-semibold text-lg text-white hover:text-violet-400 transition-colors" data-testid={`faq-trigger-${index}`}>
                   {faq.pregunta}
                 </AccordionTrigger>
-                <AccordionContent className="text-slate-400 leading-relaxed pt-2">
+                <AccordionContent className="text-slate-400 leading-relaxed pt-2" data-testid={`faq-answer-${index}`}>
                   {faq.respuesta}
                 </AccordionContent>
               </AccordionItem>

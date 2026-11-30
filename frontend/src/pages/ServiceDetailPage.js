@@ -196,10 +196,10 @@ const ServiceDetailPage = () => {
 
   if (!service) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="brand-view min-h-screen flex items-center justify-center" data-testid="service-not-found">
         <div className="text-center">
           <h1 className="text-4xl font-bold text-white mb-4">Servicio no encontrado</h1>
-          <Link to="/" className="text-violet-400 hover:text-violet-300">Volver al inicio</Link>
+          <Link to="/" className="text-violet-400 hover:text-violet-300" data-testid="missing-service-home-link">Volver al inicio</Link>
         </div>
       </div>
     );
@@ -213,12 +213,12 @@ const ServiceDetailPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="brand-view min-h-screen" data-testid="service-detail-page">
       <Navbar />
       
-      <div className="pt-32 pb-24">
+      <div className="brand-page-heading pb-24">
         <div className="max-w-4xl mx-auto px-6 md:px-12">
-          <Link to="/" className="inline-flex items-center space-x-2 text-violet-400 hover:text-violet-300 mb-8">
+          <Link to="/" className="inline-flex items-center space-x-2 text-violet-400 hover:text-violet-300 mb-8" data-testid="service-back-link">
             <ArrowLeft size={20} />
             <span>Volver al inicio</span>
           </Link>
@@ -228,10 +228,10 @@ const ServiceDetailPage = () => {
             animate={{ opacity: 1, y: 0 }}
             className="mb-12"
           >
-            <div className={`w-16 h-16 rounded-xl bg-gradient-to-r ${service.gradient} flex items-center justify-center mb-6`}>
+            <div className="brand-icon w-16 h-16 rounded-lg flex items-center justify-center mb-6">
               <Icon size={32} className="text-white" />
             </div>
-            <h1 className="font-outfit font-bold text-5xl md:text-6xl text-white mb-6">
+            <h1 className="brand-detail-title font-outfit font-bold text-5xl md:text-6xl text-white mb-6" data-testid="service-detail-title">
               {service.title}
             </h1>
             <p className="text-xl text-slate-300 leading-relaxed">
@@ -275,7 +275,8 @@ const ServiceDetailPage = () => {
               </p>
               <button
                 onClick={scrollToContact}
-                className="h-14 px-10 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white font-medium transition-all duration-300 shadow-[0_0_30px_-5px_rgba(124,58,237,0.6)] hover:shadow-[0_0_40px_-5px_rgba(124,58,237,0.8)] hover:-translate-y-1"
+                className="brand-button"
+                data-testid="service-contact-button"
               >
                 Solicitar Consultoría Gratuita
               </button>

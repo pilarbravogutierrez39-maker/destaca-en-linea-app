@@ -4,13 +4,13 @@ import { motion } from 'framer-motion';
 import {
   LogOut, Loader2, CreditCard, RefreshCw, Store, Globe, Layers,
   CheckCircle2, Clock, Building2, X, FileText, Download, Receipt,
-  Wrench, Bug, Search, Sparkles, Headphones,
+  Wrench, Bug, Search, FilePenLine, Headphones,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { useClientAuth, portalApi } from '@/context/ClientAuthContext';
 
-const LOGO = 'https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/q28vbdrh_logo_blanco_2000x800.png';
+import { BRAND_LOGO as LOGO } from '@/lib/brand';
 
 const PRODUCT_META = {
   online_store: { icon: Store, label: 'Tienda Online' },
@@ -28,7 +28,7 @@ const MAINT_FEATURES = [
   { icon: Bug, text: 'Solución de bugs y errores del sitio' },
   { icon: RefreshCw, text: 'Actualizaciones de seguridad y plugins' },
   { icon: Search, text: 'Mejoras de posicionamiento (SEO)' },
-  { icon: Sparkles, text: 'Cambios y ajustes de contenido' },
+  { icon: FilePenLine, text: 'Cambios y ajustes de contenido' },
   { icon: Headphones, text: 'Soporte técnico prioritario' },
 ];
 
@@ -86,7 +86,7 @@ function DepositModal({ project, onClose, onConfirm, busy }) {
           <Button
             disabled={!!busy}
             onClick={() => onConfirm(selected)}
-            className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-500 hover:to-pink-500 text-white rounded-full py-6"
+            className="brand-button w-full"
             data-testid="deposit-confirm-btn"
           >
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : (<><CreditCard className="w-4 h-4 mr-2" /> Continuar al pago seguro</>)}
@@ -160,7 +160,7 @@ function ProjectCard({ project, onDeposit, busy }) {
         <Button
           disabled={!canPay || !!busy}
           onClick={() => onDeposit(project)}
-          className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-500 hover:to-pink-500 text-white rounded-full disabled:opacity-40 disabled:cursor-not-allowed"
+          className="brand-button w-full disabled:opacity-40 disabled:cursor-not-allowed"
           data-testid={`pay-deposit-btn-${project.id}`}
         >
           {busy === 'deposit' ? <Loader2 className="w-4 h-4 animate-spin" /> : (<><CreditCard className="w-4 h-4 mr-2" /> Pagar Anticipo del Proyecto</>)}
@@ -249,7 +249,7 @@ function MaintenanceCard({ active, busy, onSubscribe }) {
           <Button
             disabled={!!busy}
             onClick={onSubscribe}
-            className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-500 hover:to-pink-500 text-white rounded-full py-6"
+            className="brand-button w-full"
             data-testid="maintenance-subscribe-btn"
           >
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : (<><CreditCard className="w-4 h-4 mr-2" /> Suscribirme al Mantenimiento</>)}
@@ -336,10 +336,10 @@ export default function ClientDashboardPage() {
   const displayName = client?.razon_social || client?.name || client?.contact_name;
 
   return (
-    <div className="min-h-screen bg-slate-950">
-      <header className="border-b border-white/10 bg-slate-950/80 backdrop-blur sticky top-0 z-40">
+    <div className="brand-view brand-workspace" data-testid="client-dashboard-page">
+      <header className="brand-dark border-b border-white/10 sticky top-0 z-40">
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
-          <img src={LOGO} alt="Destaca en Línea" className="h-11 w-auto" />
+          <img src={LOGO} alt="Destaca en Línea" className="brand-logo" width="156" height="62" data-testid="client-dashboard-logo" />
           <div className="flex items-center gap-4">
             <div className="text-right hidden sm:block">
               <p className="text-white text-sm font-medium flex items-center gap-1.5 justify-end" data-testid="client-company-name">

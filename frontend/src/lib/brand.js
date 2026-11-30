@@ -1,0 +1,3 @@
+// Web identity only. Transactional and marketing email branding is independent.
+export const BRAND_LOGO = 'https://customer-assets-v7afamib.emergentagent.net/job_lead-convert-13/artifacts/f10c3c825efc819f_destaca-en-linea-logo-transparente.png';
+export const BRAND_SYMBOL = 'https://customer-assets-v7afamib.emergentagent.net/job_lead-convert-13/artifacts/68ffe9945c2d3818_destaca-en-linea-simbolo.png';

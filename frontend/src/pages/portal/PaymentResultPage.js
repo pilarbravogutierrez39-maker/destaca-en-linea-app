@@ -5,7 +5,7 @@ import { CheckCircle2, XCircle, Loader2, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { portalApi } from '@/context/ClientAuthContext';
 
-const LOGO = 'https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/q28vbdrh_logo_blanco_2000x800.png';
+import { BRAND_LOGO as LOGO } from '@/lib/brand';
 
 export default function PaymentResultPage({ status }) {
   const [params] = useSearchParams();
@@ -74,27 +74,26 @@ export default function PaymentResultPage({ status }) {
   const c = CONTENT[state];
 
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center px-6 py-16 relative overflow-hidden">
-      <div className="absolute top-0 left-1/3 w-96 h-96 bg-violet-600/15 rounded-full blur-[120px] pointer-events-none" />
+    <div className="brand-view brand-workspace flex flex-col items-center justify-center px-5 py-16 relative">
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         className="w-full max-w-md relative z-10 text-center"
         data-testid="payment-result"
       >
-        <Link to="/" className="flex justify-center mb-8">
-          <img src={LOGO} alt="Destaca en Línea" className="h-14 w-auto" />
+        <Link to="/" className="brand-logo-support mx-auto mb-8 block" data-testid="payment-home-link">
+          <img src={LOGO} alt="Destaca en Línea" className="brand-logo" width="156" height="62" data-testid="payment-brand-logo" />
         </Link>
-        <div className="bg-slate-900/70 backdrop-blur-xl border border-white/10 rounded-3xl p-10 shadow-2xl">
+        <div className="brand-auth-panel brand-surface border rounded-xl p-8">
           <div className="flex justify-center mb-6">{c.icon}</div>
           <h1 className="text-2xl font-bold text-white mb-3" data-testid="payment-result-title">{c.title}</h1>
           <p className="text-slate-400 text-sm leading-relaxed mb-8">{c.text}</p>
           <Button
             asChild
-            className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-500 hover:to-pink-500 text-white rounded-full py-6"
+            className="brand-button w-full"
             data-testid="back-to-dashboard-button"
           >
-            <Link to="/portal/dashboard"><ArrowLeft className="w-4 h-4 mr-2" /> Volver a mi panel</Link>
+            <Link to="/portal/dashboard" data-testid="payment-back-link"><ArrowLeft className="w-4 h-4 mr-2" /> Volver a mi panel</Link>
           </Button>
         </div>
       </motion.div>

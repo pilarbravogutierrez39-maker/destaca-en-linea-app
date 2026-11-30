@@ -119,7 +119,7 @@ const ChatBot = () => {
   if (isPrerender()) return null;
 
   return (
-    <div className="fixed bottom-4 right-4 z-[9999] flex flex-col items-end">
+    <div className="brand-view brand-chat fixed bottom-4 right-4 flex flex-col items-end bg-transparent" data-testid="chatbot-widget">
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -130,19 +130,20 @@ const ChatBot = () => {
             className="mb-3 w-[calc(100vw-2rem)] sm:w-96 h-[min(550px,calc(100dvh-6.5rem))] bg-slate-900 rounded-2xl shadow-2xl border border-white/10 flex flex-col overflow-hidden"
             data-testid="chatbot-panel"
           >
-            <div className="bg-gradient-to-r from-violet-600 to-fuchsia-600 p-4 flex items-center justify-between">
+            <div className="brand-chat-header brand-dark p-4 flex items-center justify-between">
               <div className="flex items-center space-x-3">
                 <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
                   <MessageCircle size={20} className="text-white" />
                 </div>
                 <div>
                   <h3 className="font-semibold text-white">{t('chatbot.title')}</h3>
-                  <p className="text-xs text-white/80">{t('chatbot.subtitle')}</p>
+                  <p className="text-xs text-white/80" data-testid="chatbot-subtitle">{t('chatbot.subtitle')}</p>
                 </div>
               </div>
               <button
                 onClick={() => setIsOpen(false)}
-                className="text-white hover:bg-white/20 rounded-full p-1 transition-colors"
+                className="text-white hover:bg-white/20 rounded-lg p-3 transition-colors"
+                aria-label="Cerrar chat"
                 data-testid="chatbot-close-btn"
               >
                 <X size={20} />
@@ -156,6 +157,7 @@ const ChatBot = () => {
                   className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
                 >
                   <div
+                    data-testid={`chatbot-message-${index}`}
                     className={`max-w-[85%] rounded-2xl px-4 py-3 ${
                       message.role === 'user'
                         ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white'
@@ -202,7 +204,8 @@ const ChatBot = () => {
                 <button
                   onClick={handleSend}
                   disabled={!input.trim()}
-                  className="bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-full w-10 h-10 flex items-center justify-center transition-all"
+                    className="brand-button disabled:opacity-50 disabled:cursor-not-allowed w-12 h-12 !p-0 shrink-0"
+                    aria-label="Enviar mensaje"
                   data-testid="chatbot-send-btn"
                 >
                   <Send size={18} />
@@ -214,10 +217,10 @@ const ChatBot = () => {
       </AnimatePresence>
 
       <motion.button
-        whileHover={{ scale: 1.03 }}
+        whileHover={{ scale: 1 }}
         whileTap={{ scale: 0.98 }}
         onClick={() => setIsOpen(!isOpen)}
-        className="ml-auto bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white rounded-full px-5 sm:px-6 py-3 flex items-center gap-2 sm:gap-3 shadow-lg hover:shadow-xl transition-[box-shadow,background-color] justify-center"
+        className="brand-button ml-auto"
         data-testid="chatbot-toggle-btn"
       >
         {isOpen ? (

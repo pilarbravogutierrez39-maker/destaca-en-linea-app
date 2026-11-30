@@ -87,7 +87,7 @@ const ClientEditForm = ({ client, onSaved, onClose }) => {
           <input value={form.phone} onChange={set('phone')} className={inputCls} data-testid="client-phone-input" />
         </Field>
         <div className="flex justify-end gap-2 pt-2">
-          <button type="button" onClick={onClose} className="px-4 py-2.5 text-sm text-slate-400 hover:text-white">Cancelar</button>
+          <button type="button" onClick={onClose} className="px-4 py-2.5 text-sm text-slate-400 hover:text-white" data-testid="client-edit-cancel">Cancelar</button>
           <button type="submit" disabled={saving} className={btnPrimary} data-testid="client-save-btn">
             {saving ? 'Guardando…' : 'Guardar cambios'}
           </button>

@@ -1,0 +1,65 @@
+/* Audited legacy UI utilities, opt-in via brand-view. Neutral surfaces and the
+   old corporate accents are mapped by role; semantic statuses stay distinct.
+   Rich CMS content, charts and email iframe documents retain their own data/styles. */
+.brand-view :where(.text-white, .text-slate-100, .text-slate-200, .text-slate-300):not(.cms-article *) { color: var(--ui-text); }
+.brand-view :where(.text-slate-400, .text-slate-500, .text-slate-600):not(.cms-article *) { color: var(--ui-muted); }
+.brand-view :where(.bg-background, .bg-slate-950, .bg-slate-950\/30, .bg-slate-950\/50, .bg-slate-950\/80, .bg-slate-950\/95):not(.cms-article *) { background-color: var(--ui-bg); }
+.brand-view :where(.bg-slate-900, .bg-slate-900\/30, .bg-slate-900\/40, .bg-slate-900\/50, .bg-slate-900\/60, .bg-slate-900\/70, .bg-slate-900\/80, .bg-slate-900\/95):not(.cms-article *) { background-color: var(--ui-surface); }
+.brand-view :where(.bg-slate-800, .bg-slate-800\/50, .bg-slate-800\/60, .bg-slate-800\/80, .bg-slate-700, .bg-white\/5, .bg-white\/10):not(.cms-article *) { background-color: var(--ui-subtle); }
+.brand-view :where(.border-white\/5, .border-white\/10, .border-white\/20, .border-slate-700, .border-slate-600, .divide-white\/5, .divide-white\/10):not(.cms-article *) { border-color: var(--ui-border); }
+.brand-view :where(.text-violet-100, .text-violet-200, .text-violet-300, .text-violet-400, .text-violet-500, .text-violet-600, .text-fuchsia-300, .text-fuchsia-400, .text-pink-400):not(.cms-article *) { color: var(--ui-link); }
+.brand-view :where(.bg-violet-500\/10, .bg-violet-500\/20, .bg-violet-600\/10, .bg-violet-600\/20, .bg-violet-950\/50, .bg-fuchsia-500\/10, .bg-pink-500\/10):not(.cms-article *) { background-color: var(--ui-subtle); }
+.brand-view :where(.border-violet-500, .border-violet-500\/20, .border-violet-500\/30, .border-violet-500\/50, .border-violet-400\/50, .border-fuchsia-500\/30):not(.cms-article *) { border-color: var(--ui-border); }
+.brand-view :where(.bg-violet-600, .bg-violet-500, .bg-violet-600\/80, .bg-fuchsia-600):not(.cms-article *) {
+  background-color: var(--brand-action); color: #fff; --ui-text: #fff;
+}
+/* Only the previously branded gradients; not semantic success/error backgrounds. */
+.brand-view :where(.from-violet-600, .from-violet-500, .from-fuchsia-600):not(.cms-article *) {
+  background-image: none; background-color: var(--brand-action); color: #fff; --ui-text: #fff;
+  box-shadow: none;
+}
+.brand-view :where(.from-violet-600\/20, .from-violet-600\/10, .from-violet-900\/20, .from-violet-900\/50, .from-fuchsia-600\/10, .from-fuchsia-600\/20, .from-indigo-600\/10):not(.cms-article *) {
+  background-image: none; background-color: var(--ui-subtle);
+}
+.brand-view :where(.bg-clip-text.text-transparent):not(.cms-article *) { background: none; color: var(--ui-link); -webkit-text-fill-color: currentColor; }
+.brand-view :where(.hover\:text-white:hover):not(.cms-article *) { color: var(--ui-text); }
+.brand-view :where(.hover\:text-violet-300:hover, .hover\:text-violet-400:hover, .group:hover .group-hover\:text-violet-400):not(.cms-article *) { color: var(--ui-link); }
+.brand-view :where(.hover\:bg-white\/5:hover, .hover\:bg-white\/10:hover, .hover\:bg-slate-800:hover, .hover\:bg-slate-800\/60:hover, .hover\:bg-slate-700:hover, .hover\:bg-slate-600:hover):not(.cms-article *) { background-color: var(--ui-subtle); }
+.brand-view :where(.hover\:border-violet-500:hover, .hover\:border-violet-500\/30:hover, .focus\:border-violet-500:focus) { border-color: var(--brand-focus); }
+.brand-view :where(.focus\:ring-violet-500:focus, .focus-within\:ring-violet-500:focus-within) { --tw-ring-color: var(--ui-focus); }
+.brand-view :where(.text-red-400, .text-red-300) { color: var(--ui-danger); }
+.brand-view :where(.text-emerald-400, .text-green-400, .text-emerald-300) { color: var(--ui-success); }
+.brand-view :where(.text-amber-400, .text-amber-300, .text-yellow-400) { color: var(--ui-warning); }
+.brand-view :where(input, select, textarea) { color-scheme: light; accent-color: var(--brand-action); }
+.brand-view :where(input, textarea)::placeholder { color: var(--ui-muted); opacity: 1; }
+.brand-view :where(.rounded-3xl, .rounded-2xl):not(.cms-article *, .brand-nav) { border-radius: 12px; }
+.brand-view :where(.prose) {
+  --tw-prose-body: var(--ui-text); --tw-prose-headings: var(--ui-text);
+  --tw-prose-bold: var(--ui-text); --tw-prose-links: var(--ui-link);
+  --tw-prose-bullets: var(--ui-muted); --tw-prose-counters: var(--ui-muted);
+}
+.brand-view .prose:not(.cms-article) :where(h1,h2,h3,h4,strong,p,li) { color: var(--ui-text); }
+.brand-view .brand-button, .brand-view .brand-button :where(span,svg) { color: #fff; }
+.brand-view .brand-button:hover { background-color: var(--brand-action-hover); }
+.brand-view .brand-secondary { color: var(--ui-text); }
+.brand-view .brand-icon { background: var(--brand-action); color: #fff; --ui-text: #fff; }
+.brand-view .brand-icon svg { color: #fff; }
+.brand-view .brand-surface { background: var(--ui-surface); border-color: var(--ui-border); }
+.brand-view .brand-flat { background: transparent; border-radius: 0; border: 0; box-shadow: none; backdrop-filter: none; }
+.brand-view .brand-divider { border-top: 1px solid var(--ui-border); }
+
+/* Remaining audited states: account selection, table filters, import control. */
+.brand-view :where(.bg-slate-950\/40) { background-color: var(--ui-bg); }
+.brand-view :where(.bg-slate-800\/40, .bg-slate-600\/30, .bg-slate-500\/20, .bg-slate-500\/30, .bg-violet-500\/15, .bg-violet-600\/30, .bg-violet-600\/50) { background-color: var(--ui-subtle); }
+.brand-view :where(.text-sky-200, .text-sky-300, .text-sky-400, .text-cyan-300, .text-cyan-400, .text-blue-300, .text-indigo-300, .text-indigo-400) { color: var(--ui-link); }
+.brand-view :where(.text-white\/80) { color: var(--ui-text); }
+.brand-view :where(.text-orange-300, .text-orange-400, .text-yellow-300) { color: var(--ui-warning); }
+.brand-view :where(.text-emerald-200, .text-green-300, .text-teal-300, .text-teal-400) { color: var(--ui-success); }
+.brand-view :where(.from-blue-600, .from-emerald-600, .bg-cyan-600, .bg-emerald-600) { color: #fff; --ui-text: #fff; }
+.brand-view :where(.hover\:bg-violet-600\/30:hover, .group:hover .group-hover\:bg-violet-600\/30) { background: var(--ui-subtle); }
+.brand-view :where(.group:hover .group-hover\:text-violet-100, .group:hover .group-hover\:text-violet-300, .hover\:text-violet-200:hover) { color: var(--ui-link); }
+.brand-view :where(.bg-violet-400) { background-color: var(--brand-accent); }
+.brand-view :where(.border-fuchsia-500\/50, .border-indigo-500\/30) { border-color: var(--ui-border); }
+.brand-view :where(.bg-indigo-500\/10) { background-color: var(--ui-subtle); }
+.brand-view [data-testid="import-file-input"]::file-selector-button { background: var(--brand-action); color: #fff; }
+.brand-view :where(.bg-violet-500\/15.border-violet-500) { background: #e1f0f8; border-color: var(--brand-action); }

@@ -8,7 +8,7 @@ export default function PortalProtectedRoute({ children }) {
   if (loading) {
     return (
       <div
-        className="min-h-screen flex items-center justify-center bg-slate-950"
+        className="brand-view min-h-screen flex items-center justify-center"
         data-testid="portal-loading"
       >
         <Loader2 className="w-8 h-8 text-violet-500 animate-spin" />

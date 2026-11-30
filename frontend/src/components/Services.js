@@ -34,8 +34,7 @@ const Services = () => {
   const getDesc = (s) => s.description || (s.desc_key ? t(s.desc_key) : '');
 
   return (
-    <section id="servicios" className="relative py-24 md:py-32" data-testid="services-section">
-      <div className="absolute inset-0 bg-gradient-to-b from-background via-slate-950/50 to-background" />
+    <section id="servicios" className="brand-section relative bg-white" data-testid="services-section">
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-12">
         <motion.div
@@ -43,10 +42,10 @@ const Services = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-100px' }}
           transition={{ duration: 0.6 }}
-          className="text-center mb-16"
+          className="brand-section-heading"
         >
-          <div className="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-violet-950/50 border border-violet-500/20 mb-6">
-            <span className="text-sm text-violet-300">{t('services.badge')}</span>
+          <div className="brand-eyebrow">
+            <span>{t('services.badge')}</span>
           </div>
           <h2 className="font-outfit font-bold text-4xl md:text-5xl tracking-tight mb-6" data-testid="services-title">
             <span className="bg-clip-text text-transparent bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-400">
@@ -72,14 +71,12 @@ const Services = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: '-50px' }}
                   transition={{ duration: 0.5, delay: index * 0.08, ease: 'easeOut' }}
-                  whileHover={{ y: -8 }}
-                  className="group relative p-8 rounded-2xl bg-slate-900/40 backdrop-blur-sm border border-white/5 transition-all duration-300 ease-out hover:bg-slate-800/60 hover:border-violet-500/20 hover:shadow-xl hover:shadow-violet-500/5 cursor-pointer h-full"
+                  whileHover={{ y: -2 }}
+                  className="brand-service group relative"
                 >
-                  <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-violet-500/5 via-transparent to-fuchsia-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-
                   <div className="relative z-10">
-                    <div className={`w-14 h-14 rounded-xl bg-gradient-to-r ${servicio.gradient} flex items-center justify-center mb-6 transition-all duration-300 ease-out group-hover:scale-105 group-hover:shadow-lg`}>
-                      <Icon size={28} className="text-white" />
+                    <div className="brand-service-icon">
+                      <Icon size={30} strokeWidth={1.5} />
                     </div>
 
                     <h3 className="font-outfit font-semibold text-2xl text-white mb-4 transition-colors duration-300 group-hover:text-violet-100">

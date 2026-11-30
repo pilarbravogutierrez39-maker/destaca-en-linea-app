@@ -2,6 +2,7 @@ import { Mail, Phone, Instagram, Facebook } from 'lucide-react';
 import { SiTiktok } from 'react-icons/si';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { BRAND_LOGO } from '@/lib/brand';
 
 const Footer = () => {
   const { t } = useTranslation();
@@ -11,14 +12,15 @@ const Footer = () => {
   };
 
   return (
-    <footer className="bg-slate-950 border-t border-white/5" data-testid="footer">
+    <footer className="brand-dark border-t border-white/5" data-testid="footer">
       <div className="max-w-7xl mx-auto px-6 md:px-12 py-16">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12 mb-12">
           <div className="col-span-1 sm:col-span-2">
             <img
-              src="https://customer-assets.emergentagent.com/job_lead-convert-13/artifacts/q28vbdrh_logo_blanco_2000x800.png"
+              src={BRAND_LOGO}
               alt="Destaca en Línea"
-              className="h-20 w-auto mb-6"
+              className="brand-logo mb-6"
+              width="156" height="62"
               data-testid="footer-logo"
             />
             <p className="text-slate-400 leading-relaxed mb-6 max-w-md">
@@ -29,28 +31,31 @@ const Footer = () => {
                 href="https://www.instagram.com/destacaenlinea_/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 rounded-full bg-white hover:bg-gradient-to-r hover:from-violet-600 hover:to-fuchsia-600 flex items-center justify-center transition-all duration-300 hover:-translate-y-1"
+                className="brand-social"
+                aria-label="Instagram"
                 data-testid="footer-instagram-link"
               >
-                <Instagram size={20} className="text-slate-900 hover:text-white" />
+                <Instagram size={20} />
               </a>
               <a
                 href="https://www.facebook.com/destacaenlinea"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 rounded-full bg-white hover:bg-gradient-to-r hover:from-violet-600 hover:to-fuchsia-600 flex items-center justify-center transition-all duration-300 hover:-translate-y-1"
+                className="brand-social"
+                aria-label="Facebook"
                 data-testid="footer-facebook-link"
               >
-                <Facebook size={20} className="text-slate-900 hover:text-white" />
+                <Facebook size={20} />
               </a>
               <a
                 href="https://www.tiktok.com/@destacaenlinea"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 rounded-full bg-white hover:bg-gradient-to-r hover:from-violet-600 hover:to-fuchsia-600 flex items-center justify-center transition-all duration-300 hover:-translate-y-1"
+                className="brand-social"
+                aria-label="TikTok"
                 data-testid="footer-tiktok-link"
               >
-                <SiTiktok size={18} className="text-slate-900 hover:text-white" />
+                <SiTiktok size={18} />
               </a>
             </div>
             <div>
@@ -67,27 +72,27 @@ const Footer = () => {
             <h4 className="font-outfit font-semibold text-white mb-4">{t('nav.services')}</h4>
             <ul className="space-y-3 text-slate-400">
               <li>
-                <Link to="/servicios/email-marketing" onClick={handleLinkClick} className="hover:text-white transition-colors">
+                <Link to="/servicios/email-marketing" onClick={handleLinkClick} className="hover:text-white transition-colors" data-testid="footer-email-marketing-link">
                   Email Marketing
                 </Link>
               </li>
               <li>
-                <Link to="/servicios/google-ads" onClick={handleLinkClick} className="hover:text-white transition-colors">
+                <Link to="/servicios/google-ads" onClick={handleLinkClick} className="hover:text-white transition-colors" data-testid="footer-google-ads-link">
                   Google Ads
                 </Link>
               </li>
               <li>
-                <Link to="/servicios/desarrollo-web-ia" onClick={handleLinkClick} className="hover:text-white transition-colors">
+                <Link to="/servicios/desarrollo-web-ia" onClick={handleLinkClick} className="hover:text-white transition-colors" data-testid="footer-web-link">
                   Web Development
                 </Link>
               </li>
               <li>
-                <Link to="/servicios/ecommerce" onClick={handleLinkClick} className="hover:text-white transition-colors">
+                <Link to="/servicios/ecommerce" onClick={handleLinkClick} className="hover:text-white transition-colors" data-testid="footer-ecommerce-link">
                   E-commerce
                 </Link>
               </li>
               <li>
-                <Link to="/servicios/automatizacion" onClick={handleLinkClick} className="hover:text-white transition-colors">
+                <Link to="/servicios/automatizacion" onClick={handleLinkClick} className="hover:text-white transition-colors" data-testid="footer-automation-link">
                   {t('services.analytics.title')}
                 </Link>
               </li>
@@ -122,12 +127,12 @@ const Footer = () => {
             <h4 className="font-outfit font-semibold text-white mb-4 mt-6">{t('footer.legal')}</h4>
             <ul className="space-y-3 text-slate-400">
               <li>
-                <Link to="/politica-privacidad" onClick={handleLinkClick} className="hover:text-white transition-colors">
+                <Link to="/politica-privacidad" onClick={handleLinkClick} className="hover:text-white transition-colors" data-testid="footer-privacy-link">
                   {t('footer.privacy')}
                 </Link>
               </li>
               <li>
-                <Link to="/terminos-condiciones" onClick={handleLinkClick} className="hover:text-white transition-colors">
+                <Link to="/terminos-condiciones" onClick={handleLinkClick} className="hover:text-white transition-colors" data-testid="footer-terms-link">
                   {t('footer.terms')}
                 </Link>
               </li>

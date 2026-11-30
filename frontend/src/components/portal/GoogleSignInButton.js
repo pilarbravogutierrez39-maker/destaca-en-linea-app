@@ -18,7 +18,7 @@ export const GoogleSignInButton = ({ label = 'Continuar con Google', testId = 'g
     <button
       type="button"
       onClick={startGoogleAuth}
-      className="w-full flex items-center justify-center gap-2.5 sm:gap-3 rounded-full bg-white text-slate-800 text-[15px] sm:text-base font-semibold py-3.5 px-4 sm:px-6 whitespace-nowrap hover:bg-slate-100 transition-colors shadow-lg"
+      className="brand-secondary w-full gap-2.5 sm:gap-3 bg-white"
       data-testid={testId}
     >
       <GoogleIcon />
